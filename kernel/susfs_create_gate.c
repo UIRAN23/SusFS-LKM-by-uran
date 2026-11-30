@@ -201,8 +201,14 @@ int susfs_create_gate_init(void)
 	int i;
 
 	rc = susfs_create_vfs_init();
-	if (rc)
-		return rc;
+	if (rc < 0) {
+		/* Not fatal: the create family then keeps the kernel's own answer (upstream
+		 * issue #232: the entries used to fault when the takeover was incomplete). */
+		pr_warn("create_gate: not ready (%d) - the create family keeps the kernel's own answer\n", rc);
+		return 0;
+	}
+	if (rc > 0)
+		pr_info("create_gate: lookup fallback in use (lookup_one_len)\n");
 
 	BUILD_BUG_ON(ARRAY_SIZE(create_hooks) != SUSFS_CREATE_COUNT);
 	for (i = 0; i < (int)ARRAY_SIZE(create_hooks); i++) {
