@@ -1,6 +1,6 @@
 {
-  "version": "v2.4.0-r7",
-  "versionCode": 20419,
-  "zipUrl": "https://github.com/UIRAN23/SusFS-LKM-by-uran/releases/download/v2.4.0-r7/SusFS-LKM-by-uran-v2.4.0-r7.zip",
+  "version": "v2.4.0-r8",
+  "versionCode": 20421,
+  "zipUrl": "https://github.com/UIRAN23/SusFS-LKM-by-uran/releases/download/v2.4.0-r8/SusFS-LKM-by-uran-v2.4.0-r8.zip",
   "changelog": "https://raw.githubusercontent.com/UIRAN23/SusFS-LKM-by-uran/main/changelog.md"
 }
