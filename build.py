@@ -25,6 +25,7 @@ MODULE_ID = "susfs_guard_lkm"
 MODULE_NAME = "SusFS LKM by uran"
 MODULE_AUTHOR = "uran"
 ARTIFACT_PREFIX = "SusFS-LKM-by-uran"
+DEFAULT_REPO = "UIRAN23/SusFS-LKM-by-uran"
 MODULE_SCRIPTS = (
     "customize.sh",
     "early-dispatch.sh",
@@ -34,6 +35,21 @@ MODULE_SCRIPTS = (
     "post-fs-data.sh",
     "uninstall.sh",
 )
+
+
+def resolve_repo(repo=None):
+    value = (repo or os.environ.get("GITHUB_REPOSITORY") or DEFAULT_REPO).strip()
+    if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", value):
+        raise ValueError(f"Invalid GitHub repository: {value!r}")
+    return value
+
+
+def update_json_url(repo=None):
+    return f"https://raw.githubusercontent.com/{resolve_repo(repo)}/main/update.json"
+
+
+def changelog_url(repo=None):
+    return f"https://raw.githubusercontent.com/{resolve_repo(repo)}/main/changelog.md"
 
 
 def inspect_elf(data):
@@ -254,6 +270,7 @@ def package_zip(loader, ko_dir, output, requested, version_str, version_code, do
         f"versionCode={version_code}\n"
         f"author={MODULE_AUTHOR}\n"
         f"description={MODULE_NAME} ({len(selected)} arm64 KMIs, {low}-{high}) - not loaded yet.\n"
+        f"updateJson={update_json_url()}\n"
     ).encode("utf-8")
     files["bin/susfs_insmod"] = loader_data
 
@@ -303,6 +320,66 @@ def package_zip(loader, ko_dir, output, requested, version_str, version_code, do
     return zip_path
 
 
+def write_update_metadata(
+    update_json_path,
+    tag,
+    version_code,
+    zip_name,
+    repo=None,
+    changelog_path=None,
+    changelog_notes_path=None,
+):
+    tag = (tag or "").strip()
+    zip_name = (zip_name or "").strip()
+    if not tag or not zip_name:
+        raise ValueError("Non-empty --tag and --zip-name are required")
+    code = int(version_code)
+    if code <= 0:
+        raise ValueError(f"versionCode must be positive: {code}")
+
+    repo_name = resolve_repo(repo)
+    payload = {
+        "version": tag,
+        "versionCode": code,
+        "zipUrl": f"https://github.com/{repo_name}/releases/download/{tag}/{zip_name}",
+        "changelog": changelog_url(repo_name),
+    }
+    Path(update_json_path).write_bytes(
+        (json.dumps(payload, indent=2) + "\n").encode("utf-8")
+    )
+
+    if changelog_path:
+        notes = ""
+        if changelog_notes_path and Path(changelog_notes_path).is_file():
+            notes = Path(changelog_notes_path).read_text(encoding="utf-8").strip()
+        if notes:
+            notes = re.sub(r"(?m)^#{1,2}\s+", "### ", notes)
+        else:
+            notes = (
+                f"- Release `{tag}` "
+                f"([GitHub Release](https://github.com/{repo_name}/releases/tag/{tag}))."
+            )
+
+        previous_sections = []
+        target_changelog = Path(changelog_path)
+        if target_changelog.is_file():
+            existing = target_changelog.read_text(encoding="utf-8").strip()
+            existing = re.sub(r"^#\s+Changelog\s*", "", existing, count=1).strip()
+            if existing:
+                for sec in re.split(r"(?m)(?=^## )", existing):
+                    sec = sec.strip()
+                    if not sec:
+                        continue
+                    header = sec.splitlines()[0].strip()
+                    if header == f"## {tag}":
+                        continue
+                    previous_sections.append(sec)
+
+        entry = f"## {tag}\n\n{notes}"
+        body = "\n\n".join([entry] + previous_sections)
+        target_changelog.write_bytes(f"# Changelog\n\n{body}\n".encode("utf-8"))
+
+
 def main():
     parser = argparse.ArgumentParser(description="SusFS LKM by uran build & packaging tool")
     parser.add_argument("--resolve", action="store_true", help="Resolve CI/release version outputs")
@@ -321,6 +398,13 @@ def main():
     parser.add_argument("--kernel", choices=("universal",) + KMIS, default="universal")
     parser.add_argument("--version-code", default="20400")
     parser.add_argument("--output", default=str(ROOT / "dist"))
+
+    parser.add_argument("--write-update-json", help="Write update.json metadata for OTA manager checks")
+    parser.add_argument("--tag", help="Release tag for --write-update-json")
+    parser.add_argument("--zip-name", help="Release ZIP filename for --write-update-json")
+    parser.add_argument("--repo", help="Optional owner/repo override for OTA metadata URLs")
+    parser.add_argument("--write-changelog", help="Optional changelog.md path to prepend release notes")
+    parser.add_argument("--changelog-notes", help="Optional markdown file with notes for --write-changelog")
     args = parser.parse_args()
 
     if args.resolve:
@@ -351,7 +435,22 @@ def main():
         )
         return
 
-    parser.error("Specify one of --resolve, --verify-ko, or --package")
+    if args.write_update_json:
+        if not args.tag or not args.zip_name:
+            parser.error("--tag and --zip-name are required with --write-update-json")
+        write_update_metadata(
+            update_json_path=args.write_update_json,
+            tag=args.tag,
+            version_code=args.version_code,
+            zip_name=args.zip_name,
+            repo=args.repo,
+            changelog_path=args.write_changelog,
+            changelog_notes_path=args.changelog_notes,
+        )
+        print(f"Wrote {args.write_update_json} for {args.tag} ({args.zip_name})")
+        return
+
+    parser.error("Specify one of --resolve, --verify-ko, --package, or --write-update-json")
 
 
 if __name__ == "__main__":
