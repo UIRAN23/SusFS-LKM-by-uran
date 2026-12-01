@@ -2,7 +2,14 @@
 
 # SusFS LKM by uran
 
-SUSFS (`v2.4.0`) loadable kernel module (`susfs_guard_lkm`) for arm64 Android GKI kernels (`android12-5.10` – `android17-6.18`), tuned for `android14-6.1` (OnePlus Ace 5) with HooKern inline hooks, supercall/kstat/path optimizations, and full `.modinfo` build metadata.
+SUSFS (`v2.4.0`, synced with upstream `feat/2.4.0` @ `a08a2fe`) loadable kernel module (`susfs_guard_lkm`) for arm64 Android GKI kernels (`android12-5.10` – `android17-6.18`), featuring:
+
+- Pre-load inline hook probe caching via `susfs_insmod -P` / `-p` (`/data/adb/susfs_probe_map`)
+- SELinux context hiding (`selinux_hide`: `inode_setxattr`, `inode_post_setxattr`, `setprocattr`)
+- Native priority UID filter (`0x60030`) with 32-bit compat hooks & KernelSU package observer auto-refresh, plus `sus_path` UID allowlist (`0x55554` for SukiSU-Nova)
+- `init_uts_ns` + `uts_sem` synchronization alongside `newuname` hooks for consistent `/proc/version`, `osrelease`, and `uname(2)` spoofing
+- Bind-mount source (`dentry_path_raw(mnt->mnt_root)`) + `mount_mnt`/`mount_fp` mount hiding
+- Early loading via `/data/adb/post-fs-data.d/00-susfs-guard-lkm.sh` + `late-load.sh` compatibility (`v2.4.0-r5`)
 
 **Website (EN/RU):** enable GitHub Pages for this repo (see [docs/](docs/)) and open `https://<your-name>.github.io/<repo>/`.
 

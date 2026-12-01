@@ -10,13 +10,14 @@
 #include <linux/string.h>
 #include <linux/module.h>
 
-#include "susfs.h"
+#include "sus_path.h"
 #include "susfs_create_op.h"
 #include "susfs_create_policy.h"
 #include "susfs_create_view.h"
 #include "sus_path_match.h"
 #include "ksu_umount_gate.h"
 #include "ksu_allow_gate.h"
+#include "susfs_priority_uid.h"
 
 /* P2d opt-in: take the absent mkdir through the op commit instead of the
  * kernel entry.  Default off until the hidden-absent rules are defined. */

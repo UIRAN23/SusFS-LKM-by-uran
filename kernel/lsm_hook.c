@@ -136,7 +136,7 @@ static int ksu_lsm_read_ptr(const void *addr, void *out)
  * no walk can observe a half-initialised node. */
 
 /* How many entries of a list are looked at while identifying it; a list is short and this only
- * bounds the walk. */
+ * bounds the walk of a list that was already proven to belong to the head. */
 #define KSU_LSM_HEAD_SCAN_ENTRIES	64
 
 /* How many words of a struct security_hook_list are inspected when its `head` back pointer or
@@ -230,7 +230,6 @@ static void *ksu_lsm_entry_next(const void *head, const void *entry)
     }
     return NULL;
 }
-
 
 /* Find the list head for @hook by IDENTITY instead of by the build-time offset: the offset is
  * only this hook's list when the kernel's hook order matches the tree this module was compiled
@@ -944,13 +943,13 @@ static int ksu_lsm_hook_insert_scall(struct ksu_lsm_hook *hook)
 int ksu_lsm_hook(struct ksu_lsm_hook *hook)
 {
     int ret = 0;
+    struct security_hook_list *entry;
     void *target;
     const char *target_name;
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 12, 0)
     static unsigned long scalls_addr = 0;
     struct lsm_static_call *scalls = NULL;
     static size_t scalls_count = 0;
-    struct security_hook_list *entry;
     struct security_hook_list *selected_entry = NULL;
     struct lsm_static_call *selected_scall = NULL;
     void **selected_slot = NULL;
@@ -1014,21 +1013,22 @@ int ksu_lsm_hook(struct ksu_lsm_hook *hook)
 
     /* ---- replace path: find the entry whose function slot holds the resolved symbol. ---- */
     target_name = hook->target_name;
-    if (!target_name) {
-        pr_err("lsm_hook: hook %s: target_name is required\n", hook->head_name ?: "unknown");
-        ret = -EINVAL;
-        goto out_unlock;
-    }
-
     target = hook->original;
-    if (!target)
+    if (!target && target_name)
         target = ksu_resolve_symbol_for_functable_hook(target_name);
     if (!target) {
-        pr_err("lsm_hook: failed to resolve target for %s\n", hook->head_name ?: "unknown");
-        ret = -ENOENT;
-        goto out_unlock;
+        /* An LTO copy can have a different address than the kallsyms symbol (the
+         * registered selinux_setprocattr is one example).  The replace path knows
+         * the head, so fall back to its first entry: original becomes whatever
+         * function is installed there, and the wrapper still calls it for the
+         * pass-through.  Android runs SELinux as the only provider in these
+         * lists, so the first entry is the SELinux one.  target_name may also be
+         * NULL on purpose: the consumer wants the first entry, not a symbol. */
+        SUSFS_LOGI("lsm_hook: target %s not resolvable; falling back to the first entry of head %s\n",
+                target_name ?: "(none)", hook->head_name ?: "unknown");
+    } else {
+        SUSFS_LOGI("target: 0x%lx %pSb\n", (unsigned long)target, target);
     }
-    SUSFS_LOGI("target: 0x%lx %pSb\n", (unsigned long)target, target);
 
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 12, 0)
     if (!scalls_addr) {
@@ -1179,6 +1179,43 @@ int ksu_lsm_hook(struct ksu_lsm_hook *hook)
         ret = -ENOENT;
         goto out_unlock;
     }
+    SUSFS_LOGI("heads_addr 0x%lx head_offset 0x%lx hook_offset 0x%lx\n", (unsigned long)heads_addr,
+            hook->head_offset, hook->hook_offset);
+
+    if (!target) {
+        /* An LTO copy (or a vendor rename) can hide the symbol the slot was asked for.
+         * The list is then identified the same way the insert path does it - by the
+         * SELinux implementation its entries hold - instead of trusting
+         * heads_addr + offsetof(struct security_hook_heads, member).  That trusted
+         * offset used to be dereferenced unchecked: on android12-5.10 the word at that
+         * address is not a hook list, so hlist_entry() produced a non-kernel pointer and
+         * the fault landed inside ksu_lsm_hook (5.10.149 device).  target_name may also
+         * be NULL on purpose: the consumer wants the first entry, not a symbol. */
+        ret = ksu_lsm_hook_head_at(heads_addr, hook, &head);
+        if (ret)
+            goto out_unlock;
+
+        entry = hlist_entry_safe(READ_ONCE(head->first), struct security_hook_list, list);
+        if (!entry) {
+            pr_err("lsm_hook: %s has no entries to replace\n",
+                    hook->head_name ?: "unknown");
+            ret = -ENOENT;
+            goto out_unlock;
+        }
+        selected_entry = entry;
+        selected_slot = (void **)((char *)entry + hook->hook_offset);
+        selected_origin = READ_ONCE(*selected_slot);
+        if (selected_origin == hook->replacement) {
+            ret = -EALREADY;
+            goto out_unlock;
+        }
+        SUSFS_LOGI("lsm_hook: fallback %s first entry orig %pSb\n",
+                hook->head_name ?: "unknown", selected_origin);
+        pr_warn("lsm_hook: WARNING: %s slot being taken by %s; displaced function %pSb (continuing install)\n",
+                hook->head_name ?: "unknown", "the first entry", selected_origin);
+        goto fallback_found;
+    }
+
     /* The list is identified first and only that list is walked.  Locating the target by
      * scanning every member of security_hook_heads needs that struct's member count, which is a
      * per-kernel config value: a build-time sizeof() either stops short or walks past the array
@@ -1253,6 +1290,7 @@ int ksu_lsm_hook(struct ksu_lsm_hook *hook)
         }
     }
 
+fallback_found:
     if (!selected_entry) {
         pr_err("lsm_hook: target %s not found in head %s\n", target_name, hook->head_name ?: "unknown");
         ret = -ENOENT;

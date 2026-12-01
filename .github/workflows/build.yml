@@ -95,7 +95,7 @@ jobs:
         run: |
           set -eu
           ko="out/ko/SusFS-LKM-by-uran-$SOURCE_VERSION-$KMI.ko"
-          ALLOW="init_module,susfs_layers_down,susfs_tw_func,susfs_watch_freeing,hk_own_run,hk_write_run"
+          ALLOW="init_module,susfs_layers_down,susfs_tw_func,susfs_watch_freeing,hk_own_run,hk_write_run,hk_exec_clear_stopped,hk_nx_clear_page,hk_nx_neighbours"
           if command -v python3 >/dev/null 2>&1; then PY=python3; else PY=python; fi
           "$PY" tools/cfi_sites.py --allow "$ALLOW" "$ko"
           "$PY" build.py --verify-ko "$ko" --kmi "$KMI" --expected-version "$SOURCE_VERSION"
@@ -135,9 +135,18 @@ jobs:
       - name: Compile loader (susfs_insmod)
         run: |
           set -eu
-          clang --target=aarch64-linux-gnu -O2 -nostdlib -static-pie \
-            -fno-stack-protector -fno-builtin -fuse-ld=lld -Wl,-e,_start \
+          if ! command -v ld.lld >/dev/null 2>&1; then
+            sudo apt-get update && sudo apt-get install -y lld
+          fi
+          clang --target=aarch64-linux-gnu -O2 -DSUSFS_INSMOD_FREESTANDING \
+            -nostdlib -static-pie -fno-stack-protector -fno-builtin \
+            -mno-outline-atomics -fuse-ld=lld -Wl,-e,_start -Wl,-z,max-page-size=16384 \
             -o /tmp/susfs_insmod tools/susfs_insmod.c
+          if readelf -r /tmp/susfs_insmod | grep -q 'R_AARCH64_'; then
+            echo "Unexpected dynamic relocation in freestanding susfs_insmod" >&2
+            readelf -r /tmp/susfs_insmod
+            exit 1
+          fi
       - name: Download .ko artifacts and create ZIP
         id: pkg
         env:
@@ -155,6 +164,7 @@ jobs:
             --expected-version "$SOURCE_VERSION" \
             --version-code "$VERSION_CODE" \
             --output dist
+          cp /tmp/susfs_insmod dist/susfs_insmod
       - name: Set up uploader
         uses: actions/setup-node@v7
         with:

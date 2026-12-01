@@ -12,7 +12,7 @@ if { [ -e "$HOOK" ] || [ -L "$HOOK" ]; } && ! cmp -s "$HOOK" "$MODPATH/early-dis
   [ -f "$INSTALLED/early-dispatch.sh" ] && cmp -s "$HOOK" "$INSTALLED/early-dispatch.sh" || abort "- a different early dispatcher already exists at $HOOK."
 fi
 if [ -f "$INSTALLED/no_early_load" ]; then
-  touch "$MODPATH/no_early_load" || abort "- cannot preserve early-loading opt-out."
+  touch "$MODPATH/no_early_load" || abort "- cannot preserve no_early_load."
 else
   touch "$MODPATH/early_load" || abort "- cannot enable early loading."
 fi
@@ -38,4 +38,14 @@ ui_print "- SusFS LKM by uran (arm64)"
 ui_print "- KMI is selected by the boot loader, not by this installer"
 ui_print "- Loader only; no rules are applied"
 ui_print "- Reboot to load; will not stack on an already-present susfs"
-ui_print "- Early loading (post-fs-data.d) enabled by default; create $INSTALLED/no_early_load to opt out."
+ui_print "- Early loading enabled by default (disable: create $INSTALLED/no_early_load)."
+# Pre-compute the probe map while the manager has a live tracefs: every later
+# `-p` load then reuses /data/adb/susfs_probe_map instead of probing again.
+# Failure is not fatal - the first `-p` load probes and caches it itself.
+if [ -x "$MODPATH/bin/susfs_insmod" ]; then
+  if "$MODPATH/bin/susfs_insmod" -P >/dev/null 2>&1; then
+    ui_print "- probe map pre-computed ($(uname -r 2>/dev/null))"
+  else
+    ui_print "- probe map not pre-computed; the first load will do it"
+  fi
+fi
