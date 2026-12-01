@@ -287,7 +287,7 @@ static int __init susfs_init(void)
     if (susfs_imports_guard())
         return -EINVAL;
 
-    SUSFS_LOGI("init v%s\n", SUSFS_LKM_VERSION);
+    SUSFS_LOGI("init %s%s\n", SUSFS_LKM_VERSION[0] == 'v' ? "" : "v", SUSFS_LKM_VERSION);
 
     if (ksu_init_symbol_resolver())
         return -ENODATA;

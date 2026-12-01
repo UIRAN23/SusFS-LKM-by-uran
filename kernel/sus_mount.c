@@ -463,10 +463,18 @@ static bool sus_mount_path_is_ours(const char *s);
 
 static __nocfi bool sus_mount_uid_app(uid_t uid)
 {
+    uid_t appid = uid % 100000;
+
     /* root/system uids are never in upstream's zygote-marked app set; the
      * KernelSU predicate alone would flag uid 0 (not in the allowlist). */
-    if (uid % 100000 < 10000)
+    if (appid < 10000)
         return false;
+    /* Isolated processes (99000..99999) have no per-app KernelSU profile, so
+     * ksu_uid_should_umount() falls back to default_non_root_profile.umount_modules.
+     * KernelSU's kernel_umount.c (`|| is_isolated_process`) and ksu_umount_gate.h
+     * always treat isolated UIDs as umounted so main vs isolated views stay aligned. */
+    if (appid >= 99000 && appid <= 99999)
+        return true;
     if (pfn_ksu_uid_should_umount)
         return pfn_ksu_uid_should_umount(uid);
     return true;
