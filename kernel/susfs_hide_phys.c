@@ -8,6 +8,7 @@
 #include <linux/string.h>
 #include <linux/uaccess.h>
 #include "susfs_log.h"
+#include "susfs_bti.h"
 #include "sus_path.h"
 #include "symbol_resolver.h"
 #include "susfs_kprobe.h"
@@ -179,6 +180,29 @@ static int hide_syms_m_show_pre(struct kprobe *kp, struct pt_regs *regs)
 static struct kprobe kp_s_show = { .pre_handler = hide_syms_s_show_pre };
 static struct kprobe kp_m_show = { .pre_handler = hide_syms_m_show_pre };
 
+/* Advance @addr past the landing pads of an entry thunk. */
+static int hide_syms_skip_landing_pads(unsigned long *addr, unsigned int *skipped)
+{
+	unsigned long pc = *addr;
+	u32 insn;
+	unsigned int n;
+
+	for (n = 0; n < SUSFS_ARM64_LANDING_PAD_MAX; n++) {
+		if (copy_from_kernel_nofault(&insn, (void *)pc, sizeof(insn)))
+			return -EFAULT;
+		if (!susfs_arm64_is_landing_pad(insn))
+			break;
+		pc += sizeof(insn);
+	}
+	if (n == SUSFS_ARM64_LANDING_PAD_MAX)
+		return -EINVAL;
+
+	*addr = pc;
+	if (skipped)
+		*skipped = n;
+	return 0;
+}
+
 static int __nocfi noinline hide_syms_resolve_show(struct kprobe *kp,
 		const char *table_name, const char *symbol_name,
 		const struct seq_operations **table_out)
@@ -201,13 +225,10 @@ static int __nocfi noinline hide_syms_resolve_show(struct kprobe *kp,
 	if (!ksu_symbol_is_start(show, symbol_name)) {
 
 		pc = show;
+		if (hide_syms_skip_landing_pads(&pc, NULL))
+			return -EINVAL;
 		if (copy_from_kernel_nofault(&insn, (void *)pc, sizeof(insn)))
 			return -EFAULT;
-		if (insn == 0xd503245f) {		/* bti c: the entry stub's landing pad */
-			pc += sizeof(insn);
-			if (copy_from_kernel_nofault(&insn, (void *)pc, sizeof(insn)))
-				return -EFAULT;
-		}
 		if ((insn & 0xfc000000) != 0x14000000)	/* not an unconditional branch: no jump to follow */
 			return -EINVAL;
 		target = pc + (long)((s32)(insn << 6) >> 4);
@@ -217,16 +238,9 @@ static int __nocfi noinline hide_syms_resolve_show(struct kprobe *kp,
 				table_name, (void *)show, (void *)target);
 	}
 
-	/* The indirect call that reaches this function is BTI-checked.  A kprobe
-	 * breakpoint placed on the first instruction would overwrite the `bti c`
-	 * landing pad and turn every seq_read() of the file into a BTI fault.
-	 * Keep the landing pad and probe the instruction after it. */
-	if (!copy_from_kernel_nofault(&insn, (void *)target, sizeof(insn)) &&
-	    insn == 0xd503245f) {
-		target += sizeof(insn);
-		SUSFS_LOGI("susfs_hide_syms: %s.show BTI landing pad kept, probing %px\n",
-				table_name, (void *)target);
-	}
+	/* Inline stub hooks (hk_inline_hook_stub) emit `bti jc` at detour[0] and
+	 * relocate any entry paciasp/pacibsp into the trampoline so the stub runs
+	 * before LR is PAC-signed; keep @target at the function entry. */
 	kp->addr = (kprobe_opcode_t *)target;
 	*table_out = op;
 	SUSFS_LOGI("susfs_hide_syms: %s.show=%px, probe body=%px\n",
@@ -259,7 +273,8 @@ int susfs_hide_phys_init(struct susfs_hook *s_hook, struct susfs_hook *m_hook)
 	}
 	{
 		hide_s_addr = (unsigned long)kp_s_show.addr;
-		susfs_hook_override("s_show", hide_s_addr);
+		if (hide_s_addr)
+			susfs_hook_override("s_show", hide_s_addr);
 		rc = susfs_hook_register_assign(s_hook,
 						SUSFS_HOOK_BACKEND_INLINE);
 		if (rc < 0) {

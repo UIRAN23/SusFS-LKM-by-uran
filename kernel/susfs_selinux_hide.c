@@ -2,14 +2,16 @@
 /*
  * susfs_selinux_hide.c - selinux_hide entry layer, LSM replacement form.
  *
- * SUSFS 2.4.0 hides an app's su context at three SELinux entry points:
- *   selinux_inode_setxattr / selinux_inode_post_setxattr / selinux_setprocattr
- * by running a copy of the function with susfs_security_context_to_sid(_force).
- * A loadable module cannot replace the context parser inside security/selinux/ss,
- * so this layer replaces the three SELinux hook slots instead (ksu_lsm_hook) and:
- *   - app caller (uid % 100000 >= 10000) + hide enabled + value is a su context
- *     -> succeed, exactly like the upstream force parse did (0 / size);
- *   - everything else -> call the saved original, so SELinux still decides.
+ * Managers with native KSU_FEATURE_SELINUX_HIDE (BakaSU, SukiSU-Nova,
+ * FinaSU, KernelSU) install their own LSM hooks on selinux_setprocattr and/or
+ * selinux_inode_setxattr during feature initialization and toggle
+ * ksu_selinux_hide_running in userspace/feature handlers.  Hooking those slots
+ * unconditionally during LKM load (especially with early_load) breaks the
+ * manager's own symbol lookup in feature::init_features() (-ENOENT / -ENOSYS).
+ *
+ * Therefore, by default (selinux_hide_force=0) this layer stays passive and
+ * preserves the manager's native selinux_hide hooks.  Passing
+ * selinux_hide_force=1 opts into the legacy LKM LSM replacement slots.
  */
 
 #include <linux/kernel.h>
@@ -19,6 +21,7 @@
 #include <linux/sched.h>
 #include <linux/cred.h>
 #include <linux/xattr.h>
+#include <linux/build_bug.h>
 
 #include "lsm_hook.h"
 #include "symbol_resolver.h"
@@ -26,21 +29,16 @@
 #include "susfs_selinux_hide.h"
 #include "susfs_log.h"
 
-/* 6.2 moved the first argument from user_namespace to mnt_idmap. */
-#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 2, 0)
-typedef struct mnt_idmap susfs_lsm_idmap_t;
-#else
-typedef struct user_namespace susfs_lsm_idmap_t;
-#endif
-
 #define SUSFS_SELINUX_HIDE_MIN_UID 10000
 
-/* Default: follow KernelSU's own switch; selinux_hide_force=1 makes the layer
- * effective even when that variable is not resolvable (older managers). */
+/* Default: passive so native KernelSU/BakaSU/SukiSU/FinaSU selinux_hide works
+ * cleanly; selinux_hide_force=1 enables LKM-level LSM slot takeover. */
 static bool susfs_selinux_hide_force;
 module_param_named(selinux_hide_force, susfs_selinux_hide_force, bool, 0644);
 
 static bool *pfn_ksu_selinux_hide_running;
+static bool susfs_selinux_hide_setxattr_ok;
+static bool susfs_selinux_hide_post_setxattr_ok;
 static bool susfs_selinux_hide_setprocattr_ok;
 
 static bool susfs_selinux_hide_enabled(void)
@@ -88,7 +86,23 @@ static bool susfs_selinux_should_spoof(const char *name, const void *value,
 	return susfs_selinux_is_su_context(value, size);
 }
 
-typedef int (*susfs_lsm_inode_setxattr_fn)(susfs_lsm_idmap_t *idmap,
+#ifndef SUS_XATTR_MNT_ID_DECL
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 3, 0)
+#define SUS_XATTR_MNT_ID_DECL	struct mnt_idmap *idmap,
+#define SUS_XATTR_MNT_ID_TYPE	struct mnt_idmap *,
+#define SUS_XATTR_MNT_ID_ARG	idmap,
+#elif LINUX_VERSION_CODE >= KERNEL_VERSION(5, 12, 0)
+#define SUS_XATTR_MNT_ID_DECL	struct user_namespace *mnt_userns,
+#define SUS_XATTR_MNT_ID_TYPE	struct user_namespace *,
+#define SUS_XATTR_MNT_ID_ARG	mnt_userns,
+#else	/* before idmapped mounts (v5.12) the hook never received an id mapping */
+#define SUS_XATTR_MNT_ID_DECL
+#define SUS_XATTR_MNT_ID_TYPE
+#define SUS_XATTR_MNT_ID_ARG
+#endif
+#endif
+
+typedef int (*susfs_lsm_inode_setxattr_fn)(SUS_XATTR_MNT_ID_DECL
 					   struct dentry *dentry,
 					   const char *name,
 					   const void *value, size_t size,
@@ -100,20 +114,34 @@ typedef void (*susfs_lsm_inode_post_setxattr_fn)(struct dentry *dentry,
 typedef int (*susfs_lsm_setprocattr_fn)(const char *name, void *value,
 					size_t size);
 
-/* The KSU_LSM_HOOK_INIT macros below name the replacements, so declare them
- * first. */
-static int __nocfi susfs_selinux_hide_inode_setxattr(susfs_lsm_idmap_t *idmap,
-						     struct dentry *dentry,
-						     const char *name,
-						     const void *value,
-						     size_t size, int flags);
-static void __nocfi susfs_selinux_hide_inode_post_setxattr(struct dentry *dentry,
-							   const char *name,
-							   const void *value,
-							   size_t size,
-							   int flags);
-static int __nocfi susfs_selinux_hide_setprocattr(const char *name, void *value,
-						  size_t size);
+/* LSM callbacks must NOT carry __nocfi so kCFI/CFI type hashes match
+ * union security_list_options; calls into saved originals go through
+ * dedicated __nocfi noinline trampolines below. */
+static noinline int
+susfs_selinux_hide_inode_setxattr(SUS_XATTR_MNT_ID_DECL
+				  struct dentry *dentry,
+				  const char *name,
+				  const void *value,
+				  size_t size, int flags);
+static noinline void
+susfs_selinux_hide_inode_post_setxattr(struct dentry *dentry,
+				       const char *name,
+				       const void *value,
+				       size_t size,
+				       int flags);
+static noinline int
+susfs_selinux_hide_setprocattr(const char *name, void *value,
+			       size_t size);
+
+static_assert(__builtin_types_compatible_p(LSM_HOOK_FN_TYPE(inode_setxattr),
+					   typeof(&susfs_selinux_hide_inode_setxattr)),
+	      "inode_setxattr hook signature mismatch");
+static_assert(__builtin_types_compatible_p(LSM_HOOK_FN_TYPE(inode_post_setxattr),
+					   typeof(&susfs_selinux_hide_inode_post_setxattr)),
+	      "inode_post_setxattr hook signature mismatch");
+static_assert(__builtin_types_compatible_p(LSM_HOOK_FN_TYPE(setprocattr),
+					   typeof(&susfs_selinux_hide_setprocattr)),
+	      "setprocattr hook signature mismatch");
 
 static struct ksu_lsm_hook sh_setxattr =
 	KSU_LSM_HOOK_INIT(inode_setxattr, "selinux_inode_setxattr",
@@ -132,40 +160,69 @@ static struct ksu_lsm_hook sh_setprocattr = {
 	.replacement = (void *)susfs_selinux_hide_setprocattr,
 };
 
-static int __nocfi
-susfs_selinux_hide_inode_setxattr(susfs_lsm_idmap_t *idmap, struct dentry *dentry,
+static __nocfi noinline int
+sh_call_orig_inode_setxattr(susfs_lsm_inode_setxattr_fn orig,
+			    SUS_XATTR_MNT_ID_DECL struct dentry *dentry,
+			    const char *name, const void *value, size_t size,
+			    int flags)
+{
+	return orig(SUS_XATTR_MNT_ID_ARG dentry, name, value, size, flags);
+}
+
+static __nocfi noinline void
+sh_call_orig_inode_post_setxattr(susfs_lsm_inode_post_setxattr_fn orig,
+				 struct dentry *dentry, const char *name,
+				 const void *value, size_t size, int flags)
+{
+	orig(dentry, name, value, size, flags);
+}
+
+static __nocfi noinline int
+sh_call_orig_setprocattr(susfs_lsm_setprocattr_fn orig, const char *name,
+			 void *value, size_t size)
+{
+	return orig(name, value, size);
+}
+
+static noinline int
+susfs_selinux_hide_inode_setxattr(SUS_XATTR_MNT_ID_DECL
+				  struct dentry *dentry,
 				  const char *name, const void *value,
 				  size_t size, int flags)
 {
 	susfs_lsm_inode_setxattr_fn orig =
-		(susfs_lsm_inode_setxattr_fn)sh_setxattr.original;
+		(susfs_lsm_inode_setxattr_fn)READ_ONCE(sh_setxattr.original);
 
 	if (susfs_selinux_should_spoof(name, value, size)) {
 		/* force parse + isec->sid = sid (the built-in helper's
 		 * security_context_to_sid_force + isec update). */
 		return susfs_selinux_ctx_set_inode_sid(dentry, value, size);
 	}
-	return orig ? orig(idmap, dentry, name, value, size, flags) : 0;
+	return orig ? sh_call_orig_inode_setxattr(orig, SUS_XATTR_MNT_ID_ARG
+						  dentry, name, value, size,
+						  flags)
+		    : 0;
 }
 
-static void __nocfi
+static noinline void
 susfs_selinux_hide_inode_post_setxattr(struct dentry *dentry, const char *name,
 				       const void *value, size_t size, int flags)
 {
 	susfs_lsm_inode_post_setxattr_fn orig =
-		(susfs_lsm_inode_post_setxattr_fn)sh_post_setxattr.original;
+		(susfs_lsm_inode_post_setxattr_fn)READ_ONCE(sh_post_setxattr.original);
 
 	if (susfs_selinux_should_spoof(name, value, size))
 		return;		/* the inode keeps its old label, as before */
 	if (orig)
-		orig(dentry, name, value, size, flags);
+		sh_call_orig_inode_post_setxattr(orig, dentry, name, value,
+						 size, flags);
 }
 
-static int __nocfi
+static noinline int
 susfs_selinux_hide_setprocattr(const char *name, void *value, size_t size)
 {
 	susfs_lsm_setprocattr_fn orig =
-		(susfs_lsm_setprocattr_fn)sh_setprocattr.original;
+		(susfs_lsm_setprocattr_fn)READ_ONCE(sh_setprocattr.original);
 
 	if (name && !strcmp(name, "current") &&
 	    susfs_selinux_should_spoof("current", value, size)) {
@@ -177,7 +234,8 @@ susfs_selinux_hide_setprocattr(const char *name, void *value, size_t size)
 			return rc;
 		return (int)size;
 	}
-	return orig ? orig(name, value, size) : -EINVAL;
+	return orig ? sh_call_orig_setprocattr(orig, name, value, size)
+		    : -EINVAL;
 }
 
 int susfs_selinux_hide_init(void)
@@ -185,39 +243,39 @@ int susfs_selinux_hide_init(void)
 	int ret;
 
 	/* _any: ksu_selinux_hide_running lives in the kernelsu module, and the
-	 * plain lookup deliberately ignores module symbols.  Reading it lets the
-	 * layer follow KernelSU's own switch instead of requiring the force
-	 * parameter. */
+	 * plain lookup deliberately ignores module symbols. */
 	pfn_ksu_selinux_hide_running = (bool *)find_kernel_symbol_exact_any(
 		"ksu_selinux_hide_running");
-	if (!pfn_ksu_selinux_hide_running)
-		SUSFS_LOGI("selinux_hide: ksu_selinux_hide_running not found; "
-			   "enable with selinux_hide_force=1\n");
+
+	if (!susfs_selinux_hide_force) {
+		SUSFS_LOGI("selinux_hide: passive mode (selinux_hide_force=0); "
+			   "preserving native manager selinux_hide hooks\n");
+		return 0;
+	}
 
 	ret = ksu_lsm_hook(&sh_setxattr);
 	if (ret) {
 		SUSFS_LOGI("selinux_hide: setxattr hook failed %d\n", ret);
 		return ret;
 	}
+	susfs_selinux_hide_setxattr_ok = true;
+
 	ret = ksu_lsm_hook(&sh_post_setxattr);
 	if (ret) {
 		SUSFS_LOGI("selinux_hide: post_setxattr hook failed %d\n", ret);
 		ksu_lsm_unhook(&sh_setxattr);
+		susfs_selinux_hide_setxattr_ok = false;
 		return ret;
 	}
+	susfs_selinux_hide_post_setxattr_ok = true;
+
 	ret = ksu_lsm_hook(&sh_setprocattr);
 	if (ret) {
-		/* Keep the two setxattr slots armed; attr/current writes stay with
-		 * KernelSU's own selinux_hide. */
 		SUSFS_LOGI("selinux_hide: setprocattr hook unavailable %d; "
 			   "setxattr slots stay armed\n", ret);
 		susfs_selinux_hide_setprocattr_ok = false;
 	} else {
 		susfs_selinux_hide_setprocattr_ok = true;
-		/* The first entry of this head is usually KernelSU's my_setprocattr;
-		 * we take the slot anyway and call that function on the pass-through,
-		 * so KernelSU's logic stays in place.  Say which symbol was displaced
-		 * so the log makes the layering visible. */
 		SUSFS_LOGI("selinux_hide: setprocattr slot taken; displaced %pSb "
 			   "(pass-through calls it)\n", sh_setprocattr.original);
 	}
@@ -233,8 +291,16 @@ int susfs_selinux_hide_init(void)
 
 void susfs_selinux_hide_exit(void)
 {
-	if (susfs_selinux_hide_setprocattr_ok)
+	if (susfs_selinux_hide_setprocattr_ok) {
 		ksu_lsm_unhook(&sh_setprocattr);
-	ksu_lsm_unhook(&sh_post_setxattr);
-	ksu_lsm_unhook(&sh_setxattr);
+		susfs_selinux_hide_setprocattr_ok = false;
+	}
+	if (susfs_selinux_hide_post_setxattr_ok) {
+		ksu_lsm_unhook(&sh_post_setxattr);
+		susfs_selinux_hide_post_setxattr_ok = false;
+	}
+	if (susfs_selinux_hide_setxattr_ok) {
+		ksu_lsm_unhook(&sh_setxattr);
+		susfs_selinux_hide_setxattr_ok = false;
+	}
 }

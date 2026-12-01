@@ -127,6 +127,8 @@ static __nocfi noinline long mm_check_or_orig(const struct pt_regs *regs,
 
 	if (!orig)
 		return -ENOSYS;
+	if (!sus_mount_hide_active() || (current_uid().val % 100000) < 10000)
+		return orig(regs);
 	upath = (const char __user *)regs->regs[1];
 	if (!upath)
 		return orig(regs);
@@ -227,6 +229,11 @@ int susfs_mount_mnt_init(void)
 	inline_ok += susfs_hook_register(&mount_mnt_lookup_vfs) >= 0;
 	inline_ok += susfs_hook_register(&mount_mnt_openat) >= 0;
 	SUSFS_LOGI("mount_mnt: lookup inline %d/3\n", inline_ok);
+
+	if (inline_ok == 3) {
+		SUSFS_LOGI("mount_mnt: lookup inline 3/3 active - fp fallback skipped\n");
+		return 0;
+	}
 
 	/* Fallback: syscall entries that resolve the path themselves. */
 	if (susfs_fp_init())

@@ -848,6 +848,11 @@
       "phase": 15,
       "budget": 0
     },
+    "kernel/susfs_bti.h": {
+      "layer": "legacy",
+      "phase": 0,
+      "budget": 999
+    },
     "kernel/susfs_enable_log.h": {
       "layer": "F",
       "phase": 16,

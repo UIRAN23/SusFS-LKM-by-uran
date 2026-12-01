@@ -793,7 +793,9 @@ static int sus_path_lsm_readlink(struct dentry *dentry);
  * the function then emits no hash at all.  These assertions turn any mistake into
  * a build failure instead of a reboot.  NOTE: the address-of is required -
  * typeof(fn) is the function type while the hook field is a function pointer. */
+#ifndef LSM_HOOK_FN_TYPE
 #define LSM_HOOK_FN_TYPE(member) typeof(((union security_list_options *)0)->member)
+#endif
 
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 12, 0)
 #define SUS_LSM_PASS_ORIG(hook, member, ...)						\
@@ -1247,7 +1249,7 @@ static bool sus_path_inode_hidden(struct inode *inode)
 
     /* See sus_path_resolver: the resolving task must not be answered by its own table,
      * or its walk of that very path is refused. */
-    if (sus_path_is_resolver())
+    if (sus_path_is_resolver() || unlikely(susfs_lookup_is_bypassed()))
         return false;
 
     sus_path_rule_facts_inode(inode, &f);

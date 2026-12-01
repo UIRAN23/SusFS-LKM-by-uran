@@ -4,7 +4,7 @@
 # inspected or selected here - load.sh owns detection and the override, so an
 # install can succeed even when the recovery/installer environment cannot read
 # the target kernel's release string.
-[ "$KSU" = true ] || abort "- KernelSU-compatible manager required."
+[ "$KSU" = true ] || [ "$APATCH" = true ] || abort "- KernelSU/APatch-compatible manager required."
 [ "$ARCH" = arm64 ] || abort "- arm64 only."
 INSTALLED=/data/adb/modules/susfs_guard_lkm
 HOOK=/data/adb/post-fs-data.d/00-susfs-guard-lkm.sh

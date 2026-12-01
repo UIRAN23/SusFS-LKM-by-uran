@@ -65,6 +65,7 @@
 
 #include "symbol_resolver.h"
 #include "susfs_log.h"
+#include "susfs_bti.h"
 #include "sus_path.h"
 #include "susfs_control.h"
 #include "susfs_opath.h"
@@ -92,16 +93,11 @@
  * though both slots hold the same function. */
 #define SUSFS_COMPAT_NR_OPENAT2		437
 
-/* The BTI landing pad an indirect call into this module has to land on.  fp_has_landing_pad()
- * in susfs_fp_hook.c is static and is what susfs_fp_install() refuses a wrapper with; the same
- * test is written out here so opath_dump can report it on the device for a wrapper that is not
- * installed at all - a dump whose answer only exists when the hook is already live would be
- * useless for the step it is meant for. */
-#define SUSFS_ARM64_BTI_C	0xd503245fu
-
+/* The landing pad an indirect call into this module has to land on, shared
+ * with susfs_fp_hook.c via susfs_bti.h. */
 static inline bool opath_has_landing_pad(const void *fn)
 {
-	return fn && READ_ONCE(*(const u32 *)fn) == SUSFS_ARM64_BTI_C;
+	return fn && susfs_arm64_is_landing_pad(READ_ONCE(*(const u32 *)fn));
 }
 /* ---- /proc/susfs_opath ---- */
 static int opath_proc_show(struct seq_file *m, void *v);

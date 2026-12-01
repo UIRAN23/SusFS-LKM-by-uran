@@ -27,7 +27,7 @@
 #define COMPAT_MOUNT_NR		21
 #define COMPAT_UMOUNT2_NR	52
 #define COMPAT_MOVE_MOUNT_NR	429
-#define COMPAT_UNSHARE_NR	97
+#define COMPAT_UNSHARE_NR	337
 
 enum mount_fp_syscall {
 	MOUNT_FP_MOUNT,

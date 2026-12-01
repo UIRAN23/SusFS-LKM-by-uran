@@ -20,10 +20,12 @@
  * the feature hands over its struct susfs_fp_hook.
  */
 #include <linux/kernel.h>
+#include <linux/atomic.h>
 #include <linux/bits.h>
 #include <linux/dcache.h>
 #include <linux/fs.h>
 #include <linux/kprobes.h>
+#include <linux/sched.h>
 #include <linux/seq_file.h>
 #include <linux/mutex.h>
 #include <linux/string.h>
@@ -177,6 +179,49 @@ static bool target_is_avc(enum susfs_hook_target target)
 
 /* ---- structured target: VFS inode_permission (sus_path) ---- */
 
+#define SUSFS_LOOKUP_BYPASS_SLOTS 32
+static atomic_long_t lookup_bypass_tasks[SUSFS_LOOKUP_BYPASS_SLOTS];
+static atomic_t lookup_bypass_active = ATOMIC_INIT(0);
+
+int susfs_lookup_bypass_enter(void)
+{
+	unsigned long me = (unsigned long)current;
+	int i;
+
+	for (i = 0; i < SUSFS_LOOKUP_BYPASS_SLOTS; i++) {
+		if (atomic_long_cmpxchg(&lookup_bypass_tasks[i], 0, me) == 0) {
+			atomic_inc(&lookup_bypass_active);
+			smp_mb__after_atomic();
+			return i;
+		}
+	}
+	return -1;
+}
+
+void susfs_lookup_bypass_exit(int slot)
+{
+	if (slot < 0 || slot >= SUSFS_LOOKUP_BYPASS_SLOTS)
+		return;
+	atomic_long_set(&lookup_bypass_tasks[slot], 0);
+	smp_mb__before_atomic();
+	atomic_dec(&lookup_bypass_active);
+}
+
+bool susfs_lookup_is_bypassed(void)
+{
+	unsigned long me;
+	int i;
+
+	if (likely(!atomic_read(&lookup_bypass_active)))
+		return false;
+	me = (unsigned long)current;
+	for (i = 0; i < SUSFS_LOOKUP_BYPASS_SLOTS; i++) {
+		if ((unsigned long)atomic_long_read(&lookup_bypass_tasks[i]) == me)
+			return true;
+	}
+	return false;
+}
+
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 12, 0)
 typedef int (*inode_perm_fn_t)(void *idmap, struct inode *inode, int mask);
 static inode_perm_fn_t inode_perm_orig;
@@ -187,6 +232,9 @@ inode_perm_wrapper(void *idmap, struct inode *inode, int mask)
 	struct susfs_inode_ctx ctx = { .inode = inode, .mask = mask, .ret = 0 };
 	unsigned int i;
 	int skip = 0;
+
+	if (unlikely(susfs_lookup_is_bypassed()))
+		return inode_perm_orig ? inode_perm_orig(idmap, inode, mask) : 0;
 
 	for (i = 0; i < CONSUMERS_MAX; i++) {
 		struct susfs_hook *c = READ_ONCE(targets[SUSFS_HOOK_TARGET_INODE_PERMISSION].consumers[i]);
@@ -208,6 +256,9 @@ inode_perm_wrapper(struct inode *inode, int mask)
 	struct susfs_inode_ctx ctx = { .inode = inode, .mask = mask, .ret = 0 };
 	unsigned int i;
 	int skip = 0;
+
+	if (unlikely(susfs_lookup_is_bypassed()))
+		return inode_perm_orig ? inode_perm_orig(inode, mask) : 0;
 
 	for (i = 0; i < CONSUMERS_MAX; i++) {
 		struct susfs_hook *c = READ_ONCE(targets[SUSFS_HOOK_TARGET_INODE_PERMISSION].consumers[i]);
@@ -276,7 +327,8 @@ susfs_lookup_decide(struct path *path, long ret,
 
 	/* Common case: no rule layer is armed, so the inline face costs the stub
 	 * call and nothing else. */
-	if (ret || !path || !path->dentry || !n)
+	if (ret || !path || !path->dentry || !n ||
+	    unlikely(susfs_lookup_is_bypassed()))
 		return ret;
 	ctx.inode = d_inode(path->dentry);
 	ctx.path = path;

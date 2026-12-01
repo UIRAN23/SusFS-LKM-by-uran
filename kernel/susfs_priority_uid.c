@@ -17,6 +17,7 @@
 
 #include <linux/kernel.h>
 #include <linux/module.h>
+#include <linux/dcache.h>
 #include <linux/fs.h>
 #include <linux/err.h>
 #include <linux/slab.h>
@@ -323,11 +324,10 @@ int susfs_priority_uid_set(const char *apps)
  * The rebuild reads /data/system/packages.list, which may sleep. */
 void susfs_priority_observer_hit(const void *qstr)
 {
-	const u32 *q = (const u32 *)qstr;
+	const struct qstr *q = (const struct qstr *)qstr;
 
-	/* struct qstr in 5.15: hash @0, len @4, name @8. */
-	if (!q || q[1] != 13 || memcmp(*(const void *const *)(q + 2),
-				       "packages.list", 13))
+	if (!q || q->len != 13 || !q->name ||
+	    memcmp(q->name, "packages.list", 13))
 		return;
 	if (priority_work_inited && READ_ONCE(priority_any_apps))
 		schedule_work(&priority_rebuild_work);

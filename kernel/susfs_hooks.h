@@ -181,4 +181,11 @@ int susfs_hook_register_assign(struct susfs_hook *hook,
 /* Remove one consumer; the last one tears the target down. */
 void susfs_hook_unregister(struct susfs_hook *hook);
 
+/* Re-entrancy bypass for internal VFS lookups (e.g., create_gate).  Sleep-safe
+ * and task-scoped: only the calling task bypasses susfs lookup/permission hooks
+ * between enter() and exit(). */
+int susfs_lookup_bypass_enter(void);
+void susfs_lookup_bypass_exit(int slot);
+bool susfs_lookup_is_bypassed(void);
+
 #endif /* _SUSFS_HOOKS_H */

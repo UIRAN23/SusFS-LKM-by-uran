@@ -104,6 +104,11 @@ bool susfs_create_name_hidden(int dfd, const char __user *path,
 	if (!sus_path_user_rules_present())
 		return false;
 
+	if (susfs_control_visible() && sus_path_hide_from_apps() &&
+	    (!susfs_is_current_proc_umounted_app() ||
+	     susfs_is_sus_path_uid_allowed(current_uid().val)))
+		return false;
+
 	op = susfs_create_vfs_begin(dfd, path, &rc);
 	if (!op)
 		return false;
