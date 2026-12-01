@@ -1,5 +1,9 @@
 # Changelog
 
+## v2.4.0-r7
+
+**Full Changelog**: https://github.com/UIRAN23/SusFS-LKM-by-uran/compare/v2.4.0-r6...v2.4.0-r7
+
 ## v2.4.0-r6
 
 - Replaced unsafe `filename_parentat` / `mnt_want_write` path in `create_gate` with exported `user_path_at_empty` / `user_path_at` + lookup bypass, fixing spontaneous `ProcessStablePh` kernel panics.
