@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>SusFS LKM</title>
+<link rel="stylesheet" href="/internal/insets.css">
+<style>
+:root{
+  --bg:#f5f6f8;
+  --card:#ffffff;
+  --subtle:#eef0f4;
+  --border:#e2e5ec;
+  --text:#111827;
+  --muted:#6b7280;
+  --accent:#2563eb;
+  --ok:#16a34a;
+  --ok-bg:rgba(22,163,74,.11);
+  --warn:#d97706;
+  --warn-bg:rgba(217,119,6,.12);
+  --err:#dc2626;
+  --err-bg:rgba(220,38,38,.11);
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0b0c0f;
+    --card:#14161b;
+    --subtle:#1b1e25;
+    --border:#252932;
+    --text:#f3f4f6;
+    --muted:#9ca3af;
+    --accent:#60a5fa;
+    --ok:#4ade80;
+    --ok-bg:rgba(74,222,128,.13);
+    --warn:#fbbf24;
+    --warn-bg:rgba(251,191,36,.13);
+    --err:#f87171;
+    --err-bg:rgba(248,113,113,.13);
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.45}
+body{
+  padding:calc(14px + var(--window-inset-top,env(safe-area-inset-top,0px)))
+          calc(14px + var(--window-inset-right,env(safe-area-inset-right,0px)))
+          calc(26px + var(--window-inset-bottom,env(safe-area-inset-bottom,0px)))
+          calc(14px + var(--window-inset-left,env(safe-area-inset-left,0px)));
+}
+.wrap{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 2px 4px}
+.title-row{display:flex;flex-direction:column;min-width:0}
+h1{margin:0;font-size:18px;font-weight:650;letter-spacing:-.01em}
+.sub{font-size:12px;color:var(--muted)}
+.hdr-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+button,.select-ctrl{
+  font:inherit;color:var(--text);background:var(--card);border:1px solid var(--border);
+  border-radius:10px;padding:6px 10px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;
+}
+button:active{transform:scale(.98)}
+button:disabled,.select-ctrl:disabled{opacity:.48;cursor:not-allowed}
+.icon-btn{padding:6px 9px;font-size:13px;font-weight:600}
+.card{
+  background:var(--card);border:1px solid var(--border);border-radius:14px;
+  padding:13px 14px;display:flex;flex-direction:column;gap:10px;
+}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card-title{font-size:12px;font-weight:650;letter-spacing:.03em;text-transform:uppercase;color:var(--muted)}
+.pill{
+  display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:999px;
+  font-size:12px;font-weight:600;background:var(--subtle);color:var(--muted);
+}
+.pill.ok{background:var(--ok-bg);color:var(--ok)}
+.pill.warn{background:var(--warn-bg);color:var(--warn)}
+.pill.err{background:var(--err-bg);color:var(--err)}
+.dot{width:7px;height:7px;border-radius:50%;background:currentColor;flex-shrink:0}
+.banner{
+  border-radius:10px;padding:9px 11px;font-size:12.5px;display:flex;align-items:flex-start;gap:8px;
+  background:var(--warn-bg);color:var(--warn);border:1px solid rgba(217,119,6,.28);
+}
+.banner.err{background:var(--err-bg);color:var(--err);border-color:rgba(220,38,38,.28)}
+.kv-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.kv{background:var(--subtle);border-radius:10px;padding:8px 10px;min-width:0}
+.kv-label{font-size:11px;color:var(--muted);margin-bottom:2px}
+.kv-val{font-size:13px;font-weight:600;word-break:break-word}
+.mono{font-family:var(--mono);font-size:12.2px}
+.kernel-box{
+  background:var(--subtle);border-radius:10px;padding:8px 10px;font-family:var(--mono);
+  font-size:12px;word-break:break-all;
+}
+.layers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media (max-width:380px){.layers,.kv-grid{grid-template-columns:1fr}}
+.layer{
+  background:var(--subtle);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:2px;min-width:0;
+}
+.layer-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.layer-name{font-family:var(--mono);font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.state-dot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex-shrink:0}
+.state-dot.on{background:var(--ok)}
+.state-dot.mid{background:var(--warn)}
+.state-dot.off{background:var(--muted);opacity:.55}
+.layer-meta{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctrl-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 0}
+.ctrl-row+.ctrl-row{border-top:1px solid var(--border);padding-top:10px}
+.ctrl-info{display:flex;flex-direction:column;min-width:0}
+.ctrl-title{font-size:13.5px;font-weight:550}
+.ctrl-sub{font-size:11.5px;color:var(--muted)}
+.switch{position:relative;display:inline-block;width:42px;height:24px;flex-shrink:0}
+.switch input{opacity:0;width:0;height:0}
+.slider{
+  position:absolute;inset:0;border-radius:999px;background:var(--border);transition:.18s ease;cursor:pointer;
+}
+.slider::before{
+  content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;border-radius:50%;
+  background:#fff;transition:.18s ease;box-shadow:0 1px 2px rgba(0,0,0,.22);
+}
+.switch input:checked+.slider{background:var(--accent)}
+.switch input:checked+.slider::before{transform:translateX(18px)}
+.switch input:disabled+.slider{opacity:.45;cursor:not-allowed}
+.select-ctrl{max-width:165px;padding:5px 8px;font-size:12.5px}
+details summary{
+  list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;
+  font-size:13px;font-weight:550;user-select:none;
+}
+details summary::-webkit-details-marker{display:none}
+.chev{font-size:11px;color:var(--muted);transition:transform .16s ease}
+details[open] .chev{transform:rotate(90deg)}
+pre.logbox{
+  margin:10px 0 0;padding:10px;border-radius:10px;background:var(--subtle);
+  font-family:var(--mono);font-size:11.5px;line-height:1.4;max-height:220px;overflow:auto;
+  white-space:pre-wrap;word-break:break-word;
+}
+.btn-full{width:100%;justify-content:center;font-weight:600;padding:8px 12px}
+.toast{
+  position:fixed;left:50%;bottom:calc(18px + var(--window-inset-bottom,env(safe-area-inset-bottom,0px)));
+  transform:translateX(-50%) translateY(16px);opacity:0;pointer-events:none;
+  background:var(--text);color:var(--bg);padding:7px 14px;border-radius:999px;
+  font-size:12.5px;font-weight:550;transition:.18s ease;z-index:20;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="title-row">
+      <h1>SusFS LKM</h1>
+      <span class="sub" id="subtitle">Kernel Guard</span>
+    </div>
+    <div class="hdr-actions">
+      <button type="button" class="icon-btn" id="langBtn" aria-label="Language">EN</button>
+      <button type="button" class="icon-btn" id="refreshBtn" aria-label="Refresh">↻</button>
+    </div>
+  </header>
+
+  <div class="banner err" id="noRootBanner" style="display:none"></div>
+  <div class="banner" id="rebootBanner" style="display:none"></div>
+
+  <section class="card">
+    <div class="card-head">
+      <span class="card-title" data-i18n="statusTitle">Status</span>
+      <span class="pill" id="mainStatusPill"><span class="dot"></span><span id="mainStatusText">...</span></span>
+    </div>
+    <div class="kv-grid">
+      <div class="kv">
+        <div class="kv-label" data-i18n="koVerLabel">Loaded .ko</div>
+        <div class="kv-val mono" id="koVerVal">—</div>
+      </div>
+      <div class="kv">
+        <div class="kv-label" data-i18n="modVerLabel">Module</div>
+        <div class="kv-val mono" id="modVerVal">—</div>
+      </div>
+      <div class="kv">
+        <div class="kv-label" data-i18n="probeMapLabel">Probe map (-p)</div>
+        <div class="kv-val" id="probeMapVal">—</div>
+      </div>
+      <div class="kv">
+        <div class="kv-label">/proc/modules</div>
+        <div class="kv-val" id="procModVal">—</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <span class="card-title" data-i18n="kernelTitle">Kernel & KMI</span>
+      <span class="pill" id="kmiModePill">—</span>
+    </div>
+    <div class="kernel-box" id="kernelVal">—</div>
+    <div class="kv-grid">
+      <div class="kv">
+        <div class="kv-label" data-i18n="activeKmiLabel">Active KMI</div>
+        <div class="kv-val mono" id="activeKmiVal">—</div>
+      </div>
+      <div class="kv">
+        <div class="kv-label" data-i18n="procNodesLabel">Control nodes</div>
+        <div class="kv-val mono" id="procNodesVal">—</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <span class="card-title" data-i18n="layersTitle">Layers & Rules</span>
+      <span class="mono" style="font-size:11.5px;color:var(--muted)" id="layersSummary"></span>
+    </div>
+    <div class="layers" id="layersGrid"></div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <span class="card-title" data-i18n="controlsTitle">Quick Controls</span>
+    </div>
+    <div class="ctrl-row">
+      <div class="ctrl-info">
+        <span class="ctrl-title" data-i18n="earlyLoadTitle">Early Load</span>
+        <span class="ctrl-sub" data-i18n="earlyLoadSub">Load before Zygote via post-fs-data.d (reboot)</span>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="earlySwitch">
+        <span class="slider"></span>
+      </label>
+    </div>
+    <div class="ctrl-row">
+      <div class="ctrl-info">
+        <span class="ctrl-title" data-i18n="klogTitle">Kernel Logging</span>
+        <span class="ctrl-sub" data-i18n="klogSub">Live /proc/susfs_enable_log toggle (no reboot)</span>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="klogSwitch">
+        <span class="slider"></span>
+      </label>
+    </div>
+    <div class="ctrl-row">
+      <div class="ctrl-info">
+        <span class="ctrl-title" data-i18n="kmiOverrideTitle">KMI Override</span>
+        <span class="ctrl-sub" data-i18n="kmiOverrideSub">Force specific packaged KMI (reboot)</span>
+      </div>
+      <select class="select-ctrl mono" id="kmiSelect"></select>
+    </div>
+  </section>
+
+  <section class="card">
+    <details id="logDetails">
+      <summary>
+        <span data-i18n="loadLogTitle">Load log (load.log)</span>
+        <span class="chev">▶</span>
+      </summary>
+      <pre class="logbox" id="loadLogVal">—</pre>
+    </details>
+    <button type="button" class="btn-full" id="copyDiagBtn" data-i18n="copyDiag">Copy diagnostics</button>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  const MODDIR = "/data/adb/modules/susfs_guard_lkm";
+  const UPDDIR = "/data/adb/modules_update/susfs_guard_lkm";
+  const EARLY_HOOK = "/data/adb/post-fs-data.d/00-susfs-guard-lkm.sh";
+
+  const I18N = {
+    en: {
+      subtitle: "by uran · LKM Runtime Monitor",
+      statusTitle: "Status",
+      koVerLabel: "Loaded .ko",
+      modVerLabel: "Module",
+      probeMapLabel: "Probe map (-p)",
+      kernelTitle: "Kernel & KMI",
+      activeKmiLabel: "Active KMI",
+      procNodesLabel: "Control nodes",
+      layersTitle: "Layers & Rules",
+      controlsTitle: "Quick Controls",
+      earlyLoadTitle: "Early Load",
+      earlyLoadSub: "Load via post-fs-data.d before Zygote (reboot)",
+      klogTitle: "Kernel Logging",
+      klogSub: "Live /proc/susfs_enable_log switch (no reboot)",
+      kmiOverrideTitle: "KMI Override",
+      kmiOverrideSub: "Force packaged KMI on boot (reboot)",
+      loadLogTitle: "Load log (load.log)",
+      copyDiag: "Copy diagnostics",
+      statusEarly: "Early Loaded",
+      statusLoaded: "Loaded",
+      statusBuiltin: "Built-in SUSFS",
+      statusOff: "Not Loaded",
+      present: "Active",
+      missing: "Missing",
+      hidden: "Hidden",
+      visible: "Visible",
+      rebootUpdate: "Module update staged — reboot required to apply",
+      rebootMismatch: "Version mismatch (loaded {0}, installed {1}) — reboot required",
+      rebootSetting: "Boot setting changed — reboot required to apply",
+      noKsu: "KernelSU WebUI bridge unavailable. Open inside your root manager.",
+      autoOpt: "Auto",
+      modeAuto: "auto",
+      modeCustom: "custom",
+      modeKsud: "ksud",
+      modeEarly: "early",
+      modeUnknown: "unknown",
+      exposeOff: "disabled",
+      rulesN: "{0} rule(s)",
+      selfN: "{0} self",
+      pendN: "{0} pend",
+      active: "Active",
+      standby: "Standby",
+      passive: "Passive (native)",
+      forced: "Forced LKM",
+      off: "Off",
+      on: "On",
+      spoofed: "Spoofed",
+      hitsN: "hits={0}",
+      probes: "probes",
+      prefixesN: "prefixes={0}",
+      uidsN: "{0} UID(s)",
+      namesN: "{0} hidden",
+      mapsArmed: "maps on",
+      copied: "Diagnostics copied",
+      copyFail: "Copy failed",
+      saved: "Saved",
+      saveErr: "Command failed",
+      logEmpty: "(load.log is empty or unreadable)"
+    },
+    ru: {
+      subtitle: "by uran · Монитор LKM",
+      statusTitle: "Статус",
+      koVerLabel: "В ядре (.ko)",
+      modVerLabel: "Модуль",
+      probeMapLabel: "Probe map (-p)",
+      kernelTitle: "Ядро и KMI",
+      activeKmiLabel: "Активный KMI",
+      procNodesLabel: "Узлы /proc",
+      layersTitle: "Слои и правила",
+      controlsTitle: "Быстрые настройки",
+      earlyLoadTitle: "Early Load",
+      earlyLoadSub: "Ранняя загрузка до Zygote через post-fs-data.d (ребут)",
+      klogTitle: "Логи ядра (dmesg)",
+      klogSub: "Живой переключатель /proc/susfs_enable_log (без ребута)",
+      kmiOverrideTitle: "Фиксация KMI",
+      kmiOverrideSub: "Принудительный выбор .ko при загрузке (ребут)",
+      loadLogTitle: "Лог загрузки (load.log)",
+      copyDiag: "Копировать диагностику",
+      statusEarly: "Early Loaded",
+      statusLoaded: "Загружен",
+      statusBuiltin: "Встроенный SUSFS",
+      statusOff: "Не загружен",
+      present: "Активна",
+      missing: "Нет",
+      hidden: "Скрыт",
+      visible: "Виден",
+      rebootUpdate: "Обновление модуля подготовлено — нужна перезагрузка",
+      rebootMismatch: "Версии отличаются (в ядре {0}, модуль {1}) — нужна перезагрузка",
+      rebootSetting: "Настройка загрузки изменена — нужна перезагрузка",
+      noKsu: "WebUI-мост KernelSU недоступен. Откройте страницу через менеджер рута.",
+      autoOpt: "Авто",
+      modeAuto: "auto",
+      modeCustom: "custom",
+      modeKsud: "ksud",
+      modeEarly: "early",
+      modeUnknown: "неизв.",
+      exposeOff: "выкл.",
+      rulesN: "правил: {0}",
+      selfN: "своих: {0}",
+      pendN: "ожид.: {0}",
+      active: "Активен",
+      standby: "Готов (hide=0)",
+      passive: "Пассивный (менеджер)",
+      forced: "Форсирован LKM",
+      off: "Выкл.",
+      on: "Вкл.",
+      spoofed: "Подмена вкл.",
+      hitsN: "сраб.: {0}",
+      probes: "хуки",
+      prefixesN: "преф.: {0}",
+      uidsN: "UID: {0}",
+      namesN: "скрыто: {0}",
+      mapsArmed: "maps вкл.",
+      copied: "Диагностика скопирована",
+      copyFail: "Не удалось скопировать",
+      saved: "Сохранено",
+      saveErr: "Ошибка выполнения",
+      logEmpty: "(load.log пуст или недоступен)"
+    }
+  };
+
+  let state = {
+    lang: detectBrowserLang(),
+    manualLang: !!localStorage.getItem("susfs_lang"),
+    settingDirty: false,
+    snap: null,
+    parsed: null
+  };
+
+  function detectBrowserLang(){
+    const saved = localStorage.getItem("susfs_lang");
+    if(saved === "ru" || saved === "en") return saved;
+    const list = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || "en"];
+    return String(list[0] || "en").toLowerCase().startsWith("ru") ? "ru" : "en";
+  }
+
+  function t(key){
+    const dict = I18N[state.lang] || I18N.en;
+    let str = dict[key] !== undefined ? dict[key] : (I18N.en[key] || key);
+    for(let i = 1; i < arguments.length; i++){
+      str = str.replace("{" + (i - 1) + "}", arguments[i]);
+    }
+    return str;
+  }
+
+  function $(id){ return document.getElementById(id); }
+
+  function showToast(msg){
+    try{ if(window.ksu && typeof window.ksu.toast === "function") window.ksu.toast(msg); }catch(_){}
+    const el = $("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.remove("show"), 2000);
+  }
+
+  let cbSeq = 0;
+  function execCmd(cmd){
+    return new Promise((resolve, reject) => {
+      if(!window.ksu || typeof window.ksu.exec !== "function"){
+        reject(new Error("NO_KSU"));
+        return;
+      }
+      const cbName = "__susfsCb_" + (++cbSeq) + "_" + Date.now();
+      let done = false;
+      const timer = setTimeout(() => {
+        if(done) return;
+        done = true;
+        delete window[cbName];
+        reject(new Error("TIMEOUT"));
+      }, 10000);
+      window[cbName] = function(errno, stdout, stderr){
+        if(done) return;
+        done = true;
+        clearTimeout(timer);
+        delete window[cbName];
+        resolve({ code: Number(errno), stdout: stdout == null ? "" : String(stdout), stderr: stderr == null ? "" : String(stderr) });
+      };
+      try{
+        window.ksu.exec(cmd, "{}", cbName);
+      }catch(e){
+        try{
+          const out = window.ksu.exec(cmd);
+          if(!done){
+            done = true;
+            clearTimeout(timer);
+            delete window[cbName];
+            resolve({ code: 0, stdout: out == null ? "" : String(out), stderr: "" });
+          }
+        }catch(e2){
+          if(!done){
+            done = true;
+            clearTimeout(timer);
+            delete window[cbName];
+            reject(e2);
+          }
+        }
+      }
+    });
+  }
+
+  const SNAPSHOT_CMD = [
+    ["LOCALE", "v=$(getprop persist.sys.locale 2>/dev/null); [ -n \"$v\" ] || v=$(getprop persist.sys.language 2>/dev/null); [ -n \"$v\" ] || v=$(getprop ro.product.locale 2>/dev/null); printf '%s\\n' \"$v\""],
+    ["SYS_LOADED", "[ -d /sys/module/susfs_guard_lkm ] && echo 1 || echo 0"],
+    ["PROC_BUILTIN", "[ -e /proc/susfs_path ] && echo 1 || echo 0"],
+    ["KO_VER", "cat /sys/module/susfs_guard_lkm/version 2>/dev/null"],
+    ["MOD_PROP", "cat " + MODDIR + "/module.prop 2>/dev/null"],
+    ["UPD_PROP", "cat " + UPDDIR + "/module.prop 2>/dev/null"],
+    ["UPD_PENDING", "[ -d " + UPDDIR + " ] && echo 1 || echo 0"],
+    ["BOOT_ID", "cat /proc/sys/kernel/random/boot_id 2>/dev/null"],
+    ["EARLY_STATE", "cat " + MODDIR + "/early_state 2>/dev/null"],
+    ["EARLY_CFG", "[ -f " + MODDIR + "/early_load ] && [ ! -f " + MODDIR + "/no_early_load ] && echo 1 || echo 0"],
+    ["KERNEL", "uname -r 2>/dev/null"],
+    ["KMIS", "cat " + MODDIR + "/kmis 2>/dev/null"],
+    ["KMI_OVERRIDE", "cat " + MODDIR + "/kmi_override 2>/dev/null"],
+    ["PROBE_MAP", "[ -s /data/adb/susfs_probe_map ] && echo 1 || echo 0"],
+    ["IN_PROC_MODULES", "grep -qw susfs_guard_lkm /proc/modules 2>/dev/null && echo 1 || echo 0"],
+    ["EXPOSE_PROC", "cat /sys/module/susfs_guard_lkm/parameters/expose_proc 2>/dev/null"],
+    ["PROC_NODES", "ls -1 /proc/susfs_* 2>/dev/null | wc -l"],
+    ["SUS_PATH", "cat /proc/susfs_path 2>/dev/null"],
+    ["MOUNT_STAT", "cat /sys/module/susfs_guard_lkm/parameters/mount_stat 2>/dev/null"],
+    ["HIDE_MOUNTS", "cat /proc/susfs_hide_mounts 2>/dev/null"],
+    ["KSTAT", "cat /proc/susfs_kstat 2>/dev/null"],
+    ["OPEN_REDIRECT", "cat /proc/susfs_open_redirect 2>/dev/null"],
+    ["AVC_SPOOF", "cat /proc/susfs_avc_spoof 2>/dev/null"],
+    ["ENABLE_LOG", "cat /proc/susfs_enable_log 2>/dev/null"],
+    ["PRIORITY_UID", "cat /proc/susfs_priority_uid 2>/dev/null"],
+    ["HIDE_MODULES", "cat /proc/susfs_hide_modules 2>/dev/null"],
+    ["SELINUX_FORCE", "cat /sys/module/susfs_guard_lkm/parameters/selinux_hide_force 2>/dev/null"],
+    ["UNAME_EN", "cat /sys/module/susfs_guard_lkm/parameters/uname_spoof_enabled 2>/dev/null"],
+    ["UNAME_REL", "cat /sys/module/susfs_guard_lkm/parameters/release 2>/dev/null"],
+    ["LOAD_LOG", "cat " + MODDIR + "/load.log 2>/dev/null"]
+  ].map(p => "printf '\\n@@K:" + p[0] + "@@\\n'; " + p[1]).join("; ");
+
+  function parseSections(raw){
+    const map = {};
+    let cur = null;
+    for(const line of raw.split(/\r?\n/)){
+      const m = line.match(/^@@K:([A-Z0-9_]+)@@$/);
+      if(m){
+        cur = m[1];
+        map[cur] = [];
+      }else if(cur !== null){
+        map[cur].push(line);
+      }
+    }
+    const out = {};
+    for(const k of Object.keys(map)){
+      out[k] = map[k].join("\n").trim();
+    }
+    return out;
+  }
+
+  function parseProp(txt){
+    const res = {};
+    for(const line of (txt || "").split(/\r?\n/)){
+      const idx = line.indexOf("=");
+      if(idx > 0) res[line.slice(0, idx).trim()] = line.slice(idx + 1).trim();
+    }
+    return res;
+  }
+
+  function isTrueParam(v){
+    const s = (v || "").trim().toLowerCase();
+    return s === "y" || s === "1" || s === "true";
+  }
+
+  function parseTelemetry(s){
+    const modProp = parseProp(s.MOD_PROP);
+    const updProp = parseProp(s.UPD_PROP);
+    const sysLoaded = s.SYS_LOADED === "1";
+    const procBuiltin = s.PROC_BUILTIN === "1";
+    const bootId = (s.BOOT_ID || "").trim();
+    const earlyLines = (s.EARLY_STATE || "").split(/\r?\n/).filter(Boolean);
+    const earlyBootMatch = !!(bootId && earlyLines[0] && earlyLines[0].trim() === bootId);
+
+    let loadState = "off";
+    if(sysLoaded){
+      loadState = earlyBootMatch ? "early" : "loaded";
+    }else if(procBuiltin){
+      loadState = "builtin";
+    }
+
+    const kmis = (s.KMIS || "").split(/\r?\n/).map(x => x.trim()).filter(x => /^android\d+-\d+\.\d+$/.test(x));
+    const kmiOverride = (s.KMI_OVERRIDE || "").trim();
+
+    let activeKmi = "";
+    let kmiMode = "unknown";
+    if(earlyBootMatch && earlyLines[1]){
+      activeKmi = earlyLines[1].trim().split(/\s+/)[0] || "";
+    }
+    const logLines = (s.LOAD_LOG || "").split(/\r?\n/);
+    for(const line of logLines){
+      const m = line.match(/->\s*(\S+)\s*\((\w+)\)/);
+      if(m){
+        if(!activeKmi) activeKmi = m[1];
+        kmiMode = m[2];
+      }
+    }
+    if(!activeKmi && modProp.description){
+      const dm = modProp.description.match(/\(([a-z0-9._-]+-[0-9.]+)\)/i);
+      if(dm) activeKmi = dm[1];
+    }
+    if(kmiMode === "unknown"){
+      if(kmiOverride && activeKmi === kmiOverride) kmiMode = "custom";
+      else if(earlyBootMatch) kmiMode = "early";
+      else if(sysLoaded) kmiMode = "auto";
+    }
+
+    // Layers
+    const layers = [];
+
+    // 1. sus_path
+    const spLines = (s.SUS_PATH || "").split(/\r?\n/).filter(l => l.startsWith("path="));
+    const spSelf = spLines.filter(l => l.includes("[ours:")).length;
+    const spUser = spLines.length - spSelf;
+    const spPend = spLines.filter(l => l.includes("(pending:")).length;
+    layers.push({
+      id: "sus_path",
+      dot: (sysLoaded || procBuiltin) ? "on" : "off",
+      meta: (sysLoaded || procBuiltin)
+        ? t("rulesN", spUser) + " · " + t("selfN", spSelf) + (spPend ? " · " + t("pendN", spPend) : "")
+        : t("off")
+    });
+
+    // 2. sus_mount
+    const ms = s.MOUNT_STAT || "";
+    const mHide = (ms.match(/\bhide=([01])/) || [])[1] === "1";
+    const mProbes = (ms.match(/show_probes=(\d+\/\d+)/) || [])[1];
+    const mHits = (ms.match(/ident:\s*hits=(\d+)/) || [])[1] || "0";
+    const mPref = ((s.HIDE_MOUNTS || "").match(/mount prefixes:\s*(\d+)\//) || [])[1];
+    layers.push({
+      id: "sus_mount",
+      dot: !sysLoaded ? "off" : (mHide ? "on" : "mid"),
+      meta: !sysLoaded ? t("off") : (
+        (mHide ? t("active") : t("standby")) +
+        (mProbes ? " · " + mProbes : "") +
+        (Number(mHits) > 0 ? " · " + t("hitsN", mHits) : "") +
+        (mPref !== undefined ? " · " + t("prefixesN", mPref) : "")
+      )
+    });
+
+    // 3. kstat
+    const ksRaw = s.KSTAT || "";
+    const ksRules = ksRaw.split(/\r?\n/).filter(l => l.includes(" flags=0x")).length;
+    const ksMapsArmed = /maps:\s*armed=1\b/.test(ksRaw);
+    layers.push({
+      id: "kstat",
+      dot: (sysLoaded || procBuiltin) ? ((ksRules > 0 || ksMapsArmed) ? "on" : "mid") : "off",
+      meta: (sysLoaded || procBuiltin)
+        ? t("rulesN", ksRules) + (ksMapsArmed ? " · " + t("mapsArmed") : "")
+        : t("off")
+    });
+
+    // 4. avc_spoof
+    const avcRaw = s.AVC_SPOOF || "";
+    const avcOn = /^1\b/.test(avcRaw);
+    const avcHits = (avcRaw.match(/\bhits=(\d+)/) || [])[1] || "0";
+    layers.push({
+      id: "avc_spoof",
+      dot: (sysLoaded || procBuiltin) ? (avcOn ? "on" : "off") : "off",
+      meta: (sysLoaded || procBuiltin)
+        ? (avcOn ? t("on") : t("off")) + (avcRaw ? " · " + t("hitsN", avcHits) : "")
+        : t("off")
+    });
+
+    // 5. priority_uid
+    const prRaw = s.PRIORITY_UID || "";
+    const prCount = (prRaw.match(/filtered:\s*(\d+)/) || [])[1] || "0";
+    const prHits = (prRaw.match(/hits:\s*(\d+)/) || [])[1] || "0";
+    layers.push({
+      id: "priority_uid",
+      dot: (sysLoaded || procBuiltin) ? (Number(prCount) > 0 ? "on" : "mid") : "off",
+      meta: (sysLoaded || procBuiltin)
+        ? t("uidsN", prCount) + " · " + t("hitsN", prHits)
+        : t("off")
+    });
+
+    // 6. selinux_hide
+    const selForced = isTrueParam(s.SELINUX_FORCE);
+    layers.push({
+      id: "selinux_hide",
+      dot: !sysLoaded ? "off" : (selForced ? "on" : "mid"),
+      meta: !sysLoaded ? t("off") : (selForced ? t("forced") : t("passive"))
+    });
+
+    // 7. open_redirect
+    const orRules = (s.OPEN_REDIRECT || "").split(/\r?\n/).filter(l => l.includes(" -> ") && !l.startsWith("hooks:")).length;
+    layers.push({
+      id: "open_redirect",
+      dot: (sysLoaded || procBuiltin) ? (orRules > 0 ? "on" : "mid") : "off",
+      meta: (sysLoaded || procBuiltin) ? t("rulesN", orRules) : t("off")
+    });
+
+    // 8. uname
+    const unameOn = isTrueParam(s.UNAME_EN);
+    layers.push({
+      id: "uname",
+      dot: !sysLoaded ? "off" : (unameOn ? "on" : "off"),
+      meta: !sysLoaded ? t("off") : (unameOn ? (s.UNAME_REL || t("spoofed")) : t("off"))
+    });
+
+    // 9. hide_syms
+    const hmRaw = s.HIDE_MODULES || "";
+    const hmCount = (hmRaw.match(/hide_modules:\s*(\d+)\/\d+/) || [])[1] || "0";
+    const hmRemoved = (hmRaw.match(/\/proc\/modules lines removed=(\d+)/) || [])[1] || "0";
+    layers.push({
+      id: "hide_syms",
+      dot: (sysLoaded || procBuiltin) ? (Number(hmCount) > 0 ? "on" : "mid") : "off",
+      meta: (sysLoaded || procBuiltin)
+        ? t("namesN", hmCount) + (Number(hmRemoved) > 0 ? " · -/proc:" + hmRemoved : "")
+        : t("off")
+    });
+
+    return {
+      locale: s.LOCALE || "",
+      sysLoaded,
+      procBuiltin,
+      loadState,
+      koVer: s.KO_VER || "",
+      modVer: modProp.version || "",
+      updPending: s.UPD_PENDING === "1",
+      updVer: updProp.version || "",
+      probeMap: s.PROBE_MAP === "1",
+      inProcModules: s.IN_PROC_MODULES === "1",
+      kernel: s.KERNEL || "",
+      kmis,
+      kmiOverride,
+      activeKmi,
+      kmiMode,
+      exposeProc: s.EXPOSE_PROC ? isTrueParam(s.EXPOSE_PROC) : null,
+      procNodes: Number(s.PROC_NODES || "0") || 0,
+      earlyCfg: s.EARLY_CFG === "1",
+      klogOn: (s.ENABLE_LOG || "").trim() === "1",
+      hasKlogNode: (s.ENABLE_LOG || "").trim() !== "",
+      loadLog: s.LOAD_LOG || "",
+      layers
+    };
+  }
+
+  function applyStaticLabels(){
+    document.documentElement.lang = state.lang;
+    $("subtitle").textContent = t("subtitle");
+    $("langBtn").textContent = state.lang.toUpperCase();
+    for(const el of document.querySelectorAll("[data-i18n]")){
+      const k = el.getAttribute("data-i18n");
+      if(k) el.textContent = t(k);
+    }
+  }
+
+  function render(){
+    applyStaticLabels();
+    const p = state.parsed;
+    if(!p) return;
+
+    // Status pill
+    const pill = $("mainStatusPill");
+    pill.className = "pill " + (p.loadState === "early" || p.loadState === "loaded" ? "ok" : p.loadState === "builtin" ? "warn" : "err");
+    $("mainStatusText").textContent =
+      p.loadState === "early" ? t("statusEarly") :
+      p.loadState === "loaded" ? t("statusLoaded") :
+      p.loadState === "builtin" ? t("statusBuiltin") : t("statusOff");
+
+    // Reboot banner
+    const rb = $("rebootBanner");
+    let rbMsg = "";
+    if(p.updPending){
+      rbMsg = t("rebootUpdate") + (p.updVer ? " (" + p.updVer + ")" : "");
+    }else if(p.koVer && p.modVer && p.koVer !== p.modVer){
+      rbMsg = t("rebootMismatch", p.koVer, p.modVer);
+    }else if(state.settingDirty){
+      rbMsg = t("rebootSetting");
+    }
+    if(rbMsg){
+      rb.textContent = "⚠ " + rbMsg;
+      rb.style.display = "flex";
+    }else{
+      rb.style.display = "none";
+    }
+
+    $("koVerVal").textContent = p.koVer || "—";
+    $("modVerVal").textContent = p.modVer || "—";
+    $("probeMapVal").textContent = p.probeMap ? t("present") : t("missing");
+    $("procModVal").textContent = p.sysLoaded ? (p.inProcModules ? t("visible") : t("hidden")) : "—";
+
+    // Kernel & KMI
+    $("kernelVal").textContent = p.kernel || "—";
+    $("activeKmiVal").textContent = p.activeKmi || "—";
+    const modeKey = "mode" + p.kmiMode.charAt(0).toUpperCase() + p.kmiMode.slice(1);
+    $("kmiModePill").textContent = I18N[state.lang][modeKey] ? t(modeKey) : p.kmiMode;
+    $("procNodesVal").textContent = p.exposeProc === false ? t("exposeOff") : (p.procNodes ? p.procNodes + " /proc/susfs_*" : "0");
+
+    // Layers
+    const activeCount = p.layers.filter(l => l.dot === "on").length;
+    $("layersSummary").textContent = activeCount + "/" + p.layers.length;
+    const grid = $("layersGrid");
+    grid.innerHTML = "";
+    for(const l of p.layers){
+      const card = document.createElement("div");
+      card.className = "layer";
+      const top = document.createElement("div");
+      top.className = "layer-top";
+      const name = document.createElement("span");
+      name.className = "layer-name";
+      name.textContent = l.id;
+      const dot = document.createElement("span");
+      dot.className = "state-dot " + l.dot;
+      top.appendChild(name);
+      top.appendChild(dot);
+      const meta = document.createElement("div");
+      meta.className = "layer-meta";
+      meta.textContent = l.meta;
+      card.appendChild(top);
+      card.appendChild(meta);
+      grid.appendChild(card);
+    }
+
+    // Controls
+    $("earlySwitch").checked = p.earlyCfg;
+    $("earlySwitch").disabled = false;
+    $("klogSwitch").checked = p.klogOn;
+    $("klogSwitch").disabled = !p.hasKlogNode;
+
+    const sel = $("kmiSelect");
+    sel.innerHTML = "";
+    const autoOpt = document.createElement("option");
+    autoOpt.value = "";
+    autoOpt.textContent = t("autoOpt");
+    sel.appendChild(autoOpt);
+    for(const k of p.kmis){
+      const o = document.createElement("option");
+      o.value = k;
+      o.textContent = k;
+      sel.appendChild(o);
+    }
+    sel.value = (p.kmiOverride && p.kmis.includes(p.kmiOverride)) ? p.kmiOverride : "";
+    sel.disabled = p.kmis.length === 0;
+
+    // Log
+    $("loadLogVal").textContent = p.loadLog || t("logEmpty");
+  }
+
+  async function refresh(){
+    $("refreshBtn").disabled = true;
+    try{
+      const res = await execCmd(SNAPSHOT_CMD);
+      state.snap = parseSections(res.stdout);
+      if(!("SYS_LOADED" in state.snap)) throw new Error("BAD_OUT");
+      $("noRootBanner").style.display = "none";
+      state.parsed = parseTelemetry(state.snap);
+      if(!state.manualLang && state.parsed.locale){
+        state.lang = state.parsed.locale.toLowerCase().startsWith("ru") ? "ru" : "en";
+      }
+      render();
+    }catch(e){
+      applyStaticLabels();
+      const nb = $("noRootBanner");
+      nb.textContent = t("noKsu");
+      nb.style.display = "flex";
+    }finally{
+      $("refreshBtn").disabled = false;
+    }
+  }
+
+  $("langBtn").addEventListener("click", () => {
+    state.lang = state.lang === "ru" ? "en" : "ru";
+    state.manualLang = true;
+    localStorage.setItem("susfs_lang", state.lang);
+    render();
+  });
+
+  $("refreshBtn").addEventListener("click", refresh);
+
+  $("earlySwitch").addEventListener("change", async (ev) => {
+    const on = ev.target.checked;
+    ev.target.disabled = true;
+    const cmd = on
+      ? "rm -f " + MODDIR + "/no_early_load && touch " + MODDIR + "/early_load && mkdir -p /data/adb/post-fs-data.d && { [ -f " + EARLY_HOOK + " ] || { cp " + MODDIR + "/early-dispatch.sh " + EARLY_HOOK + " && chmod 0755 " + EARLY_HOOK + "; }; }"
+      : "rm -f " + MODDIR + "/early_load && touch " + MODDIR + "/no_early_load";
+    try{
+      const r = await execCmd(cmd);
+      if(r.code !== 0) throw new Error(r.stderr || "rc=" + r.code);
+      state.settingDirty = true;
+      showToast(t("saved"));
+    }catch(_){
+      ev.target.checked = !on;
+      showToast(t("saveErr"));
+    }finally{
+      ev.target.disabled = false;
+      refresh();
+    }
+  });
+
+  $("klogSwitch").addEventListener("change", async (ev) => {
+    const on = ev.target.checked;
+    ev.target.disabled = true;
+    try{
+      const r = await execCmd("printf '%s\\n' " + (on ? "1" : "0") + " > /proc/susfs_enable_log");
+      if(r.code !== 0) throw new Error(r.stderr || "rc=" + r.code);
+      showToast(t("saved"));
+    }catch(_){
+      ev.target.checked = !on;
+      showToast(t("saveErr"));
+    }finally{
+      ev.target.disabled = false;
+      refresh();
+    }
+  });
+
+  $("kmiSelect").addEventListener("change", async (ev) => {
+    const val = ev.target.value;
+    const p = state.parsed;
+    if(val !== "" && (!/^android\d+-\d+\.\d+$/.test(val) || !p || !p.kmis.includes(val))){
+      showToast(t("saveErr"));
+      return;
+    }
+    ev.target.disabled = true;
+    const cmd = val === ""
+      ? ": > " + MODDIR + "/kmi_override"
+      : "printf '%s\\n' '" + val + "' > " + MODDIR + "/kmi_override";
+    try{
+      const r = await execCmd(cmd);
+      if(r.code !== 0) throw new Error(r.stderr || "rc=" + r.code);
+      state.settingDirty = true;
+      showToast(t("saved"));
+    }catch(_){
+      showToast(t("saveErr"));
+    }finally{
+      ev.target.disabled = false;
+      refresh();
+    }
+  });
+
+  $("copyDiagBtn").addEventListener("click", async () => {
+    const p = state.parsed;
+    const lines = p ? [
+      "SusFS LKM Diagnostics",
+      "Status: " + p.loadState,
+      "Loaded .ko: " + (p.koVer || "-"),
+      "Module: " + (p.modVer || "-"),
+      "Update pending: " + (p.updPending ? ("yes (" + (p.updVer || "?") + ")") : "no"),
+      "Kernel: " + (p.kernel || "-"),
+      "KMI: " + (p.activeKmi || "-") + " (mode=" + p.kmiMode + ", override=" + (p.kmiOverride || "auto") + ")",
+      "Early load config: " + (p.earlyCfg ? "on" : "off"),
+      "Probe map: " + (p.probeMap ? "present" : "missing"),
+      "/proc/modules: " + (p.inProcModules ? "VISIBLE" : "hidden"),
+      "Control nodes: " + p.procNodes + " (expose_proc=" + p.exposeProc + ")",
+      "Layers:",
+      ...p.layers.map(l => "  - " + l.id + ": [" + l.dot + "] " + l.meta),
+      "",
+      "--- load.log ---",
+      p.loadLog || "(empty)"
+    ] : ["SusFS LKM Diagnostics", "(unavailable)"];
+    const text = lines.join("\n");
+
+    let ok = false;
+    try{
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        await navigator.clipboard.writeText(text);
+        ok = true;
+      }
+    }catch(_){}
+    if(!ok){
+      try{
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+      }catch(_){}
+    }
+    showToast(ok ? t("copied") : t("copyFail"));
+  });
+
+  applyStaticLabels();
+  refresh();
+})();
+</script>
+</body>
+</html>

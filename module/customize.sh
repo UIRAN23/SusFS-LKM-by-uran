@@ -16,6 +16,9 @@ if [ -f "$INSTALLED/no_early_load" ]; then
 else
   touch "$MODPATH/early_load" || abort "- cannot enable early loading."
 fi
+if [ -s "$INSTALLED/kmi_override" ]; then
+  cp -f "$INSTALLED/kmi_override" "$MODPATH/kmi_override" || ui_print "- warning: cannot preserve kmi_override"
+fi
 set_perm_recursive "$MODPATH" 0 0 0755 0644
 set_perm "$MODPATH/bin/susfs_insmod" 0 0 0755
 for script in early-dispatch.sh late-load.sh load.sh post-fs-data.sh uninstall.sh; do

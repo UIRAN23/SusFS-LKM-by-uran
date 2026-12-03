@@ -260,6 +260,17 @@ def package_zip(loader, ko_dir, output, requested, version_str, version_code, do
     files = {}
     for script in MODULE_SCRIPTS:
         files[script] = (ROOT / "module" / script).read_bytes().replace(b"\r\n", b"\n")
+    webroot_dir = ROOT / "module" / "webroot"
+    if webroot_dir.is_dir():
+        text_exts = {".html", ".css", ".js", ".json", ".svg", ".txt"}
+        for path in sorted(webroot_dir.rglob("*")):
+            if not path.is_file():
+                continue
+            rel = "webroot/" + path.relative_to(webroot_dir).as_posix()
+            raw = path.read_bytes()
+            if path.suffix.lower() in text_exts:
+                raw = raw.replace(b"\r\n", b"\n")
+            files[rel] = raw
     files["LICENSE"] = (ROOT / "LICENSE").read_bytes().replace(b"\r\n", b"\n")
     files["kmis"] = ("\n".join(selected) + "\n").encode("utf-8")
     files["kmi_override"] = b""
