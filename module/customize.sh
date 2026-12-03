@@ -19,6 +19,11 @@ fi
 if [ -s "$INSTALLED/kmi_override" ]; then
   cp -f "$INSTALLED/kmi_override" "$MODPATH/kmi_override" || ui_print "- warning: cannot preserve kmi_override"
 fi
+for state_file in early_state load.log; do
+  if [ -f "$INSTALLED/$state_file" ]; then
+    cp -f "$INSTALLED/$state_file" "$MODPATH/$state_file" 2>/dev/null || true
+  fi
+done
 set_perm_recursive "$MODPATH" 0 0 0755 0644
 set_perm "$MODPATH/bin/susfs_insmod" 0 0 0755
 for script in early-dispatch.sh late-load.sh load.sh post-fs-data.sh uninstall.sh; do
@@ -37,10 +42,42 @@ if mkdir -p /data/adb/post-fs-data.d; then
 else
   ui_print "- warning: common script directory unavailable; module post-fs-data still loads"
 fi
+
+# Refresh module.prop description immediately if SusFS is already active on this boot
+REL=$(cat /proc/sys/kernel/osrelease 2>/dev/null) || REL=""
+[ -n "$REL" ] || REL="unknown"
+BOOT_ID=$(cat /proc/sys/kernel/random/boot_id 2>/dev/null) || BOOT_ID=""
+NEW_VER=$(sed -n 's/^version=//p' "$MODPATH/module.prop" 2>/dev/null | head -n 1 | tr -d '\r\n')
+DESC=""
+if [ -d /sys/module/susfs_guard_lkm ]; then
+  KO_VER=$(cat /sys/module/susfs_guard_lkm/version 2>/dev/null | tr -d '\r\n')
+  if [ -n "$BOOT_ID" ] && [ -f "$MODPATH/early_state" ] &&
+     [ "$(head -n 1 "$MODPATH/early_state" 2>/dev/null)" = "$BOOT_ID" ]; then
+    EKMI=$(sed -n '2s/ .*//p' "$MODPATH/early_state" 2>/dev/null)
+    if [ -n "$KO_VER" ] && [ -n "$NEW_VER" ] && [ "$KO_VER" != "$NEW_VER" ]; then
+      DESC="✅ early loaded (${EKMI:-unknown}, ${KO_VER} -> reboot for ${NEW_VER}) | kernel ${REL}"
+    else
+      DESC="✅ early loaded (${EKMI:-unknown}) | kernel ${REL}"
+    fi
+  else
+    if [ -n "$KO_VER" ] && [ -n "$NEW_VER" ] && [ "$KO_VER" != "$NEW_VER" ]; then
+      DESC="✅ loaded (${KO_VER} -> reboot for ${NEW_VER}) | kernel ${REL}"
+    else
+      DESC="✅ loaded | kernel ${REL}"
+    fi
+  fi
+elif [ -e /proc/susfs_path ]; then
+  DESC="✅ present (built-in) | kernel ${REL}"
+fi
+if [ -n "$DESC" ] && [ -f "$MODPATH/module.prop" ]; then
+  DESC=$(printf '%s' "$DESC" | tr -d '#\r\n')
+  sed -i "s#^description=.*#description=${DESC}#" "$MODPATH/module.prop" 2>/dev/null || true
+fi
+
 ui_print "- SusFS LKM by uran (arm64)"
 ui_print "- KMI is selected by the boot loader, not by this installer"
 ui_print "- Loader only; no rules are applied"
-ui_print "- Reboot to load; will not stack on an already-present susfs"
+ui_print "- Will not stack on an already-present susfs"
 ui_print "- Early loading enabled by default (disable: create $INSTALLED/no_early_load)."
 # Pre-compute the probe map while the manager has a live tracefs: every later
 # `-p` load then reuses /data/adb/susfs_probe_map instead of probing again.
@@ -50,5 +87,31 @@ if [ -x "$MODPATH/bin/susfs_insmod" ]; then
     ui_print "- probe map pre-computed ($(uname -r 2>/dev/null))"
   else
     ui_print "- probe map not pre-computed; the first load will do it"
+  fi
+fi
+
+# Hot-apply WebUI & metadata without reboot (never touch/unload the live .ko;
+# SukiSU-Nova/FinaSU use native MODULE_HOT_INSTALL_REQUEST, BakaSU/APatch sync webroot).
+if [ "$KSU_HAS_HOT_INSTALL" = "true" ]; then
+  MODULE_HOT_INSTALL_REQUEST=true
+  ui_print "- hot install requested (WebUI active immediately; reboot to load updated .ko)"
+elif [ -d "$MODPATH/webroot" ]; then
+  if mkdir -p "$INSTALLED" &&
+     rm -rf "$INSTALLED/webroot.tmp" "$INSTALLED/webroot.old" &&
+     cp -r "$MODPATH/webroot" "$INSTALLED/webroot.tmp" &&
+     set_perm_recursive "$INSTALLED/webroot.tmp" 0 0 0755 0644; then
+    [ ! -d "$INSTALLED/webroot" ] || mv -f "$INSTALLED/webroot" "$INSTALLED/webroot.old"
+    if mv -f "$INSTALLED/webroot.tmp" "$INSTALLED/webroot"; then
+      rm -rf "$INSTALLED/webroot.old"
+      [ -s "$INSTALLED/kmis" ] || cp -f "$MODPATH/kmis" "$INSTALLED/kmis" 2>/dev/null || true
+      ui_print "- WebUI hot-applied (no reboot required to open WebUI)"
+    else
+      [ ! -d "$INSTALLED/webroot.old" ] || mv -f "$INSTALLED/webroot.old" "$INSTALLED/webroot"
+      rm -rf "$INSTALLED/webroot.tmp"
+      ui_print "- warning: WebUI hot-apply failed; will apply on reboot"
+    fi
+  else
+    rm -rf "$INSTALLED/webroot.tmp"
+    ui_print "- warning: WebUI hot-apply failed; will apply on reboot"
   fi
 fi

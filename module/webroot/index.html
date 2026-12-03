@@ -478,7 +478,7 @@ pre.logbox{
     ["EARLY_STATE", "cat " + MODDIR + "/early_state 2>/dev/null"],
     ["EARLY_CFG", "[ -f " + MODDIR + "/early_load ] && [ ! -f " + MODDIR + "/no_early_load ] && echo 1 || echo 0"],
     ["KERNEL", "uname -r 2>/dev/null"],
-    ["KMIS", "cat " + MODDIR + "/kmis 2>/dev/null"],
+    ["KMIS", "[ -s " + MODDIR + "/kmis ] && cat " + MODDIR + "/kmis 2>/dev/null || cat " + UPDDIR + "/kmis 2>/dev/null"],
     ["KMI_OVERRIDE", "cat " + MODDIR + "/kmi_override 2>/dev/null"],
     ["PROBE_MAP", "[ -s /data/adb/susfs_probe_map ] && echo 1 || echo 0"],
     ["IN_PROC_MODULES", "grep -qw susfs_guard_lkm /proc/modules 2>/dev/null && echo 1 || echo 0"],
@@ -841,9 +841,13 @@ pre.logbox{
   $("earlySwitch").addEventListener("change", async (ev) => {
     const on = ev.target.checked;
     ev.target.disabled = true;
-    const cmd = on
-      ? "rm -f " + MODDIR + "/no_early_load && touch " + MODDIR + "/early_load && mkdir -p /data/adb/post-fs-data.d && { [ -f " + EARLY_HOOK + " ] || { cp " + MODDIR + "/early-dispatch.sh " + EARLY_HOOK + " && chmod 0755 " + EARLY_HOOK + "; }; }"
-      : "rm -f " + MODDIR + "/early_load && touch " + MODDIR + "/no_early_load";
+    const setDirEarly = (d) => on
+      ? "rm -f " + d + "/no_early_load && touch " + d + "/early_load"
+      : "rm -f " + d + "/early_load && touch " + d + "/no_early_load";
+    const hookCmd = on
+      ? " && mkdir -p /data/adb/post-fs-data.d && { [ -f " + EARLY_HOOK + " ] || { src=" + MODDIR + "/early-dispatch.sh; [ -f \"$src\" ] || src=" + UPDDIR + "/early-dispatch.sh; cp \"$src\" " + EARLY_HOOK + " && chmod 0755 " + EARLY_HOOK + "; }; }"
+      : "";
+    const cmd = "{ mkdir -p " + MODDIR + " && " + setDirEarly(MODDIR) + hookCmd + "; } && { [ ! -d " + UPDDIR + " ] || { " + setDirEarly(UPDDIR) + "; }; }";
     try{
       const r = await execCmd(cmd);
       if(r.code !== 0) throw new Error(r.stderr || "rc=" + r.code);
@@ -882,9 +886,10 @@ pre.logbox{
       return;
     }
     ev.target.disabled = true;
-    const cmd = val === ""
-      ? ": > " + MODDIR + "/kmi_override"
-      : "printf '%s\\n' '" + val + "' > " + MODDIR + "/kmi_override";
+    const writeKmi = (d) => val === ""
+      ? ": > " + d + "/kmi_override"
+      : "printf '%s\\n' '" + val + "' > " + d + "/kmi_override";
+    const cmd = "{ mkdir -p " + MODDIR + " && " + writeKmi(MODDIR) + "; } && { [ ! -d " + UPDDIR + " ] || { " + writeKmi(UPDDIR) + "; }; }";
     try{
       const r = await execCmd(cmd);
       if(r.code !== 0) throw new Error(r.stderr || "rc=" + r.code);
