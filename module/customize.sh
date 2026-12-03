@@ -26,7 +26,8 @@ for state_file in early_state load.log; do
 done
 set_perm_recursive "$MODPATH" 0 0 0755 0644
 set_perm "$MODPATH/bin/susfs_insmod" 0 0 0755
-for script in early-dispatch.sh late-load.sh load.sh post-fs-data.sh uninstall.sh; do
+[ ! -f "$MODPATH/bin/susfs_ctl" ] || set_perm "$MODPATH/bin/susfs_ctl" 0 0 0755
+for script in apply-config.sh early-dispatch.sh late-load.sh load.sh post-fs-data.sh service.sh uninstall.sh; do
   set_perm "$MODPATH/$script" 0 0 0755
 done
 touch "$MODPATH/skip_mount"
@@ -104,7 +105,22 @@ elif [ -d "$MODPATH/webroot" ]; then
     if mv -f "$INSTALLED/webroot.tmp" "$INSTALLED/webroot"; then
       rm -rf "$INSTALLED/webroot.old"
       [ -s "$INSTALLED/kmis" ] || cp -f "$MODPATH/kmis" "$INSTALLED/kmis" 2>/dev/null || true
-      ui_print "- WebUI hot-applied (no reboot required to open WebUI)"
+      mkdir -p "$INSTALLED/bin" 2>/dev/null
+      if [ -f "$MODPATH/bin/susfs_ctl" ] &&
+         cp -f "$MODPATH/bin/susfs_ctl" "$INSTALLED/bin/susfs_ctl.tmp" 2>/dev/null; then
+        set_perm "$INSTALLED/bin/susfs_ctl.tmp" 0 0 0755
+        mv -f "$INSTALLED/bin/susfs_ctl.tmp" "$INSTALLED/bin/susfs_ctl"
+      fi
+      for hs in apply-config.sh service.sh; do
+        if [ -f "$MODPATH/$hs" ] && cp -f "$MODPATH/$hs" "$INSTALLED/$hs.tmp" 2>/dev/null; then
+          set_perm "$INSTALLED/$hs.tmp" 0 0 0755
+          mv -f "$INSTALLED/$hs.tmp" "$INSTALLED/$hs"
+        fi
+      done
+      if [ -f "$INSTALLED/apply-config.sh" ] && [ -d /data/adb/susfs_lkm ]; then
+        sh "$INSTALLED/apply-config.sh" manual >/dev/null 2>&1 || true
+      fi
+      ui_print "- WebUI & controls hot-applied (no reboot required)"
     else
       [ ! -d "$INSTALLED/webroot.old" ] || mv -f "$INSTALLED/webroot.old" "$INSTALLED/webroot"
       rm -rf "$INSTALLED/webroot.tmp"

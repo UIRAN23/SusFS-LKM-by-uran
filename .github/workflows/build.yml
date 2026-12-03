@@ -132,7 +132,7 @@ jobs:
     steps:
       - name: Checkout source
         uses: actions/checkout@v7
-      - name: Compile loader (susfs_insmod)
+      - name: Compile loader (susfs_insmod) and supercall CLI (susfs_ctl)
         run: |
           set -eu
           if ! command -v ld.lld >/dev/null 2>&1; then
@@ -142,11 +142,17 @@ jobs:
             -nostdlib -static-pie -fno-stack-protector -fno-builtin \
             -mno-outline-atomics -fuse-ld=lld -Wl,-e,_start -Wl,-z,max-page-size=16384 \
             -o /tmp/susfs_insmod tools/susfs_insmod.c
-          if readelf -r /tmp/susfs_insmod | grep -q 'R_AARCH64_'; then
-            echo "Unexpected dynamic relocation in freestanding susfs_insmod" >&2
-            readelf -r /tmp/susfs_insmod
-            exit 1
-          fi
+          clang --target=aarch64-linux-gnu -O2 \
+            -nostdlib -static-pie -fno-stack-protector -fno-builtin \
+            -mno-outline-atomics -fuse-ld=lld -Wl,-e,_start -Wl,-z,max-page-size=16384 \
+            -o /tmp/susfs_ctl tools/susfs_ctl.c
+          for bin in /tmp/susfs_insmod /tmp/susfs_ctl; do
+            if readelf -r "$bin" | grep -q 'R_AARCH64_'; then
+              echo "Unexpected dynamic relocation in freestanding $bin" >&2
+              readelf -r "$bin"
+              exit 1
+            fi
+          done
       - name: Download .ko artifacts and create ZIP
         id: pkg
         env:
@@ -158,6 +164,7 @@ jobs:
           set -eu
           python3 build.py --package \
             --loader /tmp/susfs_insmod \
+            --ctl /tmp/susfs_ctl \
             --ko-dir out/ko \
             --download-run "$GITHUB_RUN_ID" \
             --kernel "$KERNEL" \
@@ -165,6 +172,7 @@ jobs:
             --version-code "$VERSION_CODE" \
             --output dist
           cp /tmp/susfs_insmod dist/susfs_insmod
+          cp /tmp/susfs_ctl dist/susfs_ctl
       - name: Set up uploader
         uses: actions/setup-node@v7
         with:
