@@ -69,37 +69,14 @@
                             <span class="info-value" id="val-stealth">—</span>
                         </div>
                     </div>
-                    <div class="segment-row home-segment-row">
-                        <div class="segment-icon"><md-icon>shield</md-icon></div>
-                        <div class="info-data">
-                            <span class="info-label" data-i18n="lbl_manager">Manager &amp; Supercall</span>
-                            <span class="info-value" id="val-manager">—</span>
-                        </div>
-                    </div>
                 </div>
-
-                <div class="segment-section-label" data-i18n="lbl_layers_section">Protection Layers</div>
-                <div class="layers-grid" id="layers-grid"></div>
             </div>
 
-            <!-- FEATURES -->
-            <div id="view-features" class="view-content">
-                <div class="page-header-row">
-                    <div class="header-title" data-i18n="nav_features">Features</div>
-                    <div class="mode-pills">
-                        <button type="button" class="mode-pill selected" id="pill-missing" data-i18n="pill_missing">Missing</button>
-                        <button type="button" class="mode-pill" id="pill-all" data-i18n="pill_all">All</button>
-                    </div>
-                </div>
-                <div class="header-sub" id="features-subtitle">...</div>
-                <div id="features-list" class="list"></div>
-            </div>
+            <!-- LOADER -->
+            <div id="view-loader" class="view-content">
+                <div class="header-title" data-i18n="nav_loader">Loader</div>
 
-            <!-- KERNEL & MODULE PARAMETERS -->
-            <div id="view-kernel" class="view-content">
-                <div class="header-title" data-i18n="nav_kernel">Kernel</div>
-
-                <div class="segment-section-label" data-i18n="loader_controls">Loader &amp; Hooks</div>
+                <div class="segment-section-label" data-i18n="loader_controls">Loader &amp; KMI</div>
                 <div class="segment-group">
                     <div class="segment-card setting-item">
                         <div class="setting-text">
@@ -115,7 +92,7 @@
                     <div class="segment-card setting-item" style="z-index: 1002;">
                         <div class="setting-text">
                             <h3 data-i18n="kmi_override_title">KMI Override</h3>
-                            <p data-i18n="kmi_override_desc">Auto matches kernel; force only on custom KMI</p>
+                            <p data-i18n="kmi_override_desc">Keep Auto unless custom kernel needs manual KMI</p>
                         </div>
                         <div class="custom-select-wrapper" id="kmi-select-wrapper">
                             <div class="custom-select-trigger" id="kmi-select-trigger">
@@ -128,18 +105,15 @@
                 </div>
 
                 <div class="btn-grid">
-                    <button type="button" class="custom-tonal-btn" id="btn-probe-map" data-i18n="btn_probe">Rebuild Probe Map</button>
-                    <button type="button" class="custom-tonal-btn" id="btn-view-loadlog" data-i18n="btn_loadlog">View load.log</button>
+                    <button type="button" class="custom-tonal-btn" id="btn-probe-map" data-i18n="btn_probe">Rebuild Probe Map (-P)</button>
+                    <button type="button" class="custom-tonal-btn" id="btn-copy-diag" data-i18n="btn_copy_diag">Copy Diagnostics</button>
                 </div>
 
-                <div class="page-header-row" style="margin-top: 6px;">
-                    <div class="segment-section-label" style="margin:0 0 0 8px;" data-i18n="params_section">Kernel Parameters</div>
-                    <div class="mode-pills">
-                        <button type="button" class="mode-pill selected" id="pill-params-all" data-i18n="pill_all_params">All (27)</button>
-                        <button type="button" class="mode-pill" id="pill-params-mod" data-i18n="pill_mod_params">Modified</button>
-                    </div>
+                <div class="page-header-row" style="margin-top: 4px;">
+                    <div class="segment-section-label" style="margin:0 0 0 8px;" data-i18n="loadlog_section">Boot Log (load.log)</div>
+                    <button type="button" class="btn-text" id="btn-view-loadlog" style="padding:4px 10px;" data-i18n="btn_expand">Expand</button>
                 </div>
-                <div id="params-list" class="list"></div>
+                <pre class="log-pre" id="loadlog-preview" style="max-height: 240px;">—</pre>
             </div>
 
             <!-- OPTIONS -->
@@ -196,29 +170,9 @@
                     </div>
                 </div>
 
-                <div class="segment-section-label" data-i18n="manager_filter_section">Manager Filter</div>
-                <div class="segment-group">
-                    <div class="segment-card setting-item" style="z-index: 1001;">
-                        <div class="setting-text">
-                            <h3 data-i18n="mgr_profile_title">Capability Profile</h3>
-                            <p data-i18n="mgr_profile_desc">Hide features built into your root manager</p>
-                        </div>
-                        <div class="custom-select-wrapper" id="mgr-select-wrapper">
-                            <div class="custom-select-trigger" id="mgr-select-trigger">
-                                <span id="mgr-select-value">Auto</span>
-                                <md-icon class="dropdown-arrow">arrow_drop_down</md-icon>
-                            </div>
-                            <div class="custom-select-menu" id="mgr-select-menu"></div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="segment-section-label" data-i18n="maintenance_section">Maintenance</div>
-                <div class="btn-grid">
-                    <button type="button" class="custom-tonal-btn" id="btn-apply-now" data-i18n="btn_apply_now">Apply Config</button>
-                    <button type="button" class="custom-tonal-btn" id="btn-view-applylog" data-i18n="btn_applylog">View apply.log</button>
-                    <button type="button" class="custom-tonal-btn" id="btn-copy-diag" data-i18n="btn_copy_diag">Copy Diagnostics</button>
-                    <button type="button" class="custom-tonal-btn error" id="btn-reset-all" data-i18n="btn_reset_all">Reset Overrides</button>
+                <div id="legacy-clean-section" style="display: none; flex-direction: column; gap: 8px;">
+                    <div class="segment-section-label" data-i18n="cleanup_section">Legacy Rules Cleanup</div>
+                    <button type="button" class="custom-tonal-btn error" id="btn-clear-legacy" data-i18n="btn_clear_legacy">Clear Old WebUI Rules</button>
                 </div>
             </div>
         </div>
@@ -228,13 +182,9 @@
                 <div class="nav-icon"><md-icon>home</md-icon></div>
                 <span data-i18n="nav_home">Home</span>
             </div>
-            <div class="nav-item" data-target="view-features">
-                <div class="nav-icon"><md-icon>tune</md-icon></div>
-                <span data-i18n="nav_features">Features</span>
-            </div>
-            <div class="nav-item" data-target="view-kernel">
+            <div class="nav-item" data-target="view-loader">
                 <div class="nav-icon"><md-icon>memory</md-icon></div>
-                <span data-i18n="nav_kernel">Kernel</span>
+                <span data-i18n="nav_loader">Loader</span>
             </div>
             <div class="nav-item" data-target="view-options">
                 <div class="nav-icon"><md-icon>settings</md-icon></div>

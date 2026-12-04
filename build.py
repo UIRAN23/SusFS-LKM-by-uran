@@ -27,14 +27,12 @@ MODULE_AUTHOR = "uran"
 ARTIFACT_PREFIX = "SusFS-LKM-by-uran"
 DEFAULT_REPO = "UIRAN23/SusFS-LKM-by-uran"
 MODULE_SCRIPTS = (
-    "apply-config.sh",
     "customize.sh",
     "early-dispatch.sh",
     "kmi.sh",
     "late-load.sh",
     "load.sh",
     "post-fs-data.sh",
-    "service.sh",
     "uninstall.sh",
 )
 
@@ -244,7 +242,7 @@ def locate_ko(ko_dir, version, kmi):
     raise FileNotFoundError(f"Missing .ko for {kmi} in {ko_dir}")
 
 
-def package_zip(loader, ctl, ko_dir, output, requested, version_str, version_code, download_run=None):
+def package_zip(loader, ko_dir, output, requested, version_str, version_code, download_run=None):
     selected = list(KMIS) if requested == "universal" else [requested]
     if any(kmi not in KMIS for kmi in selected):
         raise ValueError(f"Unsupported KMI selection: {requested!r}")
@@ -255,10 +253,6 @@ def package_zip(loader, ctl, ko_dir, output, requested, version_str, version_cod
 
     loader_data = Path(loader).read_bytes()
     check_loader(loader_data)
-    ctl_data = None
-    if ctl:
-        ctl_data = Path(ctl).read_bytes()
-        check_loader(ctl_data)
 
     low = min(selected, key=lambda k: tuple(int(n) for n in k.split("-", 1)[1].split("."))).split("-", 1)[1]
     high = max(selected, key=lambda k: tuple(int(n) for n in k.split("-", 1)[1].split("."))).split("-", 1)[1]
@@ -290,8 +284,6 @@ def package_zip(loader, ctl, ko_dir, output, requested, version_str, version_cod
         f"updateJson={update_json_url()}\n"
     ).encode("utf-8")
     files["bin/susfs_insmod"] = loader_data
-    if ctl_data is not None:
-        files["bin/susfs_ctl"] = ctl_data
 
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
@@ -412,7 +404,6 @@ def main():
 
     parser.add_argument("--package", action="store_true", help="Package KernelSU ZIP + artifacts")
     parser.add_argument("--loader", help="Path to compiled susfs_insmod binary")
-    parser.add_argument("--ctl", help="Path to compiled susfs_ctl supercall binary")
     parser.add_argument("--ko-dir", help="Directory containing compiled .ko modules")
     parser.add_argument("--download-run", help="GitHub Actions run id to download .ko artifacts from")
     parser.add_argument("--kernel", choices=("universal",) + KMIS, default="universal")
@@ -446,7 +437,6 @@ def main():
         ver = args.expected_version or resolve_version(run_number=args.run_number)["version"]
         package_zip(
             loader=args.loader,
-            ctl=args.ctl,
             ko_dir=args.ko_dir,
             output=args.output,
             requested=args.kernel,

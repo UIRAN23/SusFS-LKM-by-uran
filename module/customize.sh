@@ -26,8 +26,7 @@ for state_file in early_state load.log; do
 done
 set_perm_recursive "$MODPATH" 0 0 0755 0644
 set_perm "$MODPATH/bin/susfs_insmod" 0 0 0755
-[ ! -f "$MODPATH/bin/susfs_ctl" ] || set_perm "$MODPATH/bin/susfs_ctl" 0 0 0755
-for script in apply-config.sh early-dispatch.sh late-load.sh load.sh post-fs-data.sh service.sh uninstall.sh; do
+for script in early-dispatch.sh late-load.sh load.sh post-fs-data.sh uninstall.sh; do
   set_perm "$MODPATH/$script" 0 0 0755
 done
 touch "$MODPATH/skip_mount"
@@ -91,6 +90,23 @@ if [ -x "$MODPATH/bin/susfs_insmod" ]; then
   fi
 fi
 
+# One-time cleanup of legacy WebUI SusFS overrides (/data/adb/susfs_lkm)
+if [ -d /data/adb/susfs_lkm ]; then
+  for c in ksud /data/adb/ksu/bin/ksud /data/adb/ksud; do
+    if command -v "$c" >/dev/null 2>&1 || [ -x "$c" ]; then
+      KSUD_BIN=$(command -v "$c" 2>/dev/null || printf '%s' "$c")
+      raw_bc=$("$KSUD_BIN" susfs config cmdline_or_bootconfig list 2>/dev/null | tr -d '\r\n' || true)
+      if [ "$raw_bc" = '"/data/adb/susfs_lkm/bootconfig.txt"' ]; then
+        "$KSUD_BIN" susfs config cmdline_or_bootconfig remove >/dev/null 2>&1 || true
+      fi
+      break
+    fi
+  done
+  rm -rf /data/adb/susfs_lkm 2>/dev/null || true
+  ui_print "- cleared legacy /data/adb/susfs_lkm rules"
+fi
+rm -f "$INSTALLED/apply-config.sh" "$INSTALLED/service.sh" "$INSTALLED/bin/susfs_ctl" 2>/dev/null || true
+
 # Hot-apply WebUI & metadata without reboot (never touch/unload the live .ko;
 # SukiSU-Nova/FinaSU use native MODULE_HOT_INSTALL_REQUEST, BakaSU/APatch sync webroot).
 if [ "$KSU_HAS_HOT_INSTALL" = "true" ]; then
@@ -105,22 +121,7 @@ elif [ -d "$MODPATH/webroot" ]; then
     if mv -f "$INSTALLED/webroot.tmp" "$INSTALLED/webroot"; then
       rm -rf "$INSTALLED/webroot.old"
       [ -s "$INSTALLED/kmis" ] || cp -f "$MODPATH/kmis" "$INSTALLED/kmis" 2>/dev/null || true
-      mkdir -p "$INSTALLED/bin" 2>/dev/null
-      if [ -f "$MODPATH/bin/susfs_ctl" ] &&
-         cp -f "$MODPATH/bin/susfs_ctl" "$INSTALLED/bin/susfs_ctl.tmp" 2>/dev/null; then
-        set_perm "$INSTALLED/bin/susfs_ctl.tmp" 0 0 0755
-        mv -f "$INSTALLED/bin/susfs_ctl.tmp" "$INSTALLED/bin/susfs_ctl"
-      fi
-      for hs in apply-config.sh service.sh; do
-        if [ -f "$MODPATH/$hs" ] && cp -f "$MODPATH/$hs" "$INSTALLED/$hs.tmp" 2>/dev/null; then
-          set_perm "$INSTALLED/$hs.tmp" 0 0 0755
-          mv -f "$INSTALLED/$hs.tmp" "$INSTALLED/$hs"
-        fi
-      done
-      if [ -f "$INSTALLED/apply-config.sh" ] && [ -d /data/adb/susfs_lkm ]; then
-        sh "$INSTALLED/apply-config.sh" manual >/dev/null 2>&1 || true
-      fi
-      ui_print "- WebUI & controls hot-applied (no reboot required)"
+      ui_print "- WebUI hot-applied (no reboot required)"
     else
       [ ! -d "$INSTALLED/webroot.old" ] || mv -f "$INSTALLED/webroot.old" "$INSTALLED/webroot"
       rm -rf "$INSTALLED/webroot.tmp"

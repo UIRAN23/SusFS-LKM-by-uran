@@ -35,17 +35,11 @@ if [ -d /sys/module/susfs_guard_lkm ]; then
     echo "susfs_guard_lkm is already loaded; nothing to do."
     set_description "✅ loaded | kernel $REL"
   fi
-  if [ "$SUSFS_LOAD_MODE" != early ] && [ -f "$MODDIR/apply-config.sh" ]; then
-    sh "$MODDIR/apply-config.sh" boot >/dev/null 2>&1 || true
-  fi
   exit 0
 fi
 if [ -e /proc/susfs_path ]; then
   echo "susfs already present from another source; nothing to do."
   set_description "✅ present (built-in) | kernel $REL"
-  if [ "$SUSFS_LOAD_MODE" != early ] && [ -f "$MODDIR/apply-config.sh" ]; then
-    sh "$MODDIR/apply-config.sh" boot >/dev/null 2>&1 || true
-  fi
   exit 0
 fi
 REL=$(cat /proc/sys/kernel/osrelease 2>/dev/null) || REL=""
@@ -134,54 +128,17 @@ dmesg_start() {
   } > "$TIMEOUT_DMESG_LOG" 2>&1 &
   DMESG_PID=$!
 }
-set --
-HAS_EXPOSE_PROC=0
-PARAMS_CONF="/data/adb/susfs_lkm/params.conf"
-if [ -s "$PARAMS_CONF" ]; then
-  while IFS= read -r pline || [ -n "$pline" ]; do
-    case "$pline" in
-      ""|\#*) continue ;;
-      *=*)
-        pkey=${pline%%=*}
-        pval=${pline#*=}
-        [ -n "$pval" ] || continue
-        case "$pkey" in
-          expose_proc|selinux_hide_force|enable_log|hide_from_apps|no_extra|\
-          vfs_inline|prefilter|create_commit|hide_name|min_mnt_id|map_ino|\
-          mount_dbg|walk_dbg|su_ctx|avc_su_ctx|avc_priv_app_ctx|or_su_ctx|\
-          or_entry|fail_layer|release|version|uname_spoof_enabled)
-            [ "$pkey" = "expose_proc" ] && HAS_EXPOSE_PROC=1
-            case "$pval" in
-              *\"*)
-                echo "skip insmod param $pkey (quotes); will apply post-load"
-                continue
-                ;;
-              *" "*|*"	"*)
-                set -- "$@" "${pkey}=\"${pval}\""
-                ;;
-              *)
-                set -- "$@" "${pkey}=${pval}"
-                ;;
-            esac
-            ;;
-        esac
-        ;;
-    esac
-  done < "$PARAMS_CONF"
-fi
-[ "$HAS_EXPOSE_PROC" = 1 ] || set -- "expose_proc=1" "$@"
-
 if [ -n "$TIMEOUT_BIN" ]; then
   dmesg_start
   # -p: patch the module's hook map before loading.  The installer pre-computes
   # /data/adb/susfs_probe_map with -P, so this reuses it; when the map is missing,
   # stale or for another kernel release it probes once and caches the result.
-  "$TIMEOUT_BIN" "$LOAD_TIMEOUT" "$MODDIR/bin/susfs_insmod" -p "$KO" "$@"
+  "$TIMEOUT_BIN" "$LOAD_TIMEOUT" "$MODDIR/bin/susfs_insmod" -p "$KO" expose_proc=1
   rc=$?
 else
   echo "warning: timeout utility unavailable; running susfs_insmod without ${LOAD_TIMEOUT}s cap"
   dmesg_start
-  "$MODDIR/bin/susfs_insmod" -p "$KO" "$@"
+  "$MODDIR/bin/susfs_insmod" -p "$KO" expose_proc=1
   rc=$?
 fi
 if [ "$rc" = 124 ]; then
@@ -205,9 +162,6 @@ dmesg_stop
 rm -f "$TIMEOUT_DMESG_LOG"
 if [ "$rc" = 0 ]; then
   echo "loaded ($MODE)."
-  if [ "$SUSFS_LOAD_MODE" != early ] && [ -f "$MODDIR/apply-config.sh" ]; then
-    sh "$MODDIR/apply-config.sh" boot >/dev/null 2>&1 || true
-  fi
   if [ "$SUSFS_LOAD_MODE" = early ]; then
     # Record that this boot's load came from the early dispatcher, so the later
     # post-fs-data pass can report "✅ early loaded" instead of "already loaded".
