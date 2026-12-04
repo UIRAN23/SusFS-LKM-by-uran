@@ -1335,21 +1335,48 @@ function renderFeatures(p) {
         {
             id: 'bootconfig', lkmOnly: false, type: 'custom',
             titleEn: 'Cmdline / Bootconfig Spoof', titleRu: 'Подмена Cmdline / Bootconfig',
-            shortEn: 'Fake /proc/cmdline & /proc/bootconfig flags', shortRu: 'Скрытие флагов загрузчика',
-            detailEn: 'Serves custom text when apps read /proc/cmdline or /proc/bootconfig (e.g. verifiedbootstate=green).',
-            detailRu: 'Подменяет /proc/cmdline и /proc/bootconfig (например verifiedbootstate=green вместо orange).',
+            shortEn: 'Replace /proc/cmdline & /proc/bootconfig (text here, path in BakaSU)',
+            shortRu: 'Подмена cmdline/bootconfig (здесь текст, в BakaSU нужен путь к файлу)',
+            detailEn: 'Replaces /proc/cmdline & /proc/bootconfig for non-SU apps. Note: root managers (BakaSU/SukiSU) require a file path here (e.g. /data/adb/susfs_lkm/bootconfig.txt), whereas passing raw text fails with ENOENT. Use "From /proc/cmdline (green)" below to keep all stock boot parameters while changing verifiedbootstate to green.',
+            detailRu: 'Подменяет /proc/cmdline и /proc/bootconfig для приложений. Важно: в менеджере BakaSU нужно указывать ПУТЬ к файлу (например /data/adb/susfs_lkm/bootconfig.txt), поэтому ввод строки вроде androidboot.verifiedbootstate=green напрямую в BakaSU даёт «Операция провалена». Используйте кнопку «Из /proc/cmdline (green)», чтобы сохранить все штатные параметры, заменив только флаги загрузчика.',
             renderControls: () => {
                 const wrap = document.createElement('div'); wrap.className = 'input-stack';
                 const ta = document.createElement('textarea'); ta.className = 'md-textarea mono';
-                ta.placeholder = 'androidboot.verifiedbootstate=green';
+                ta.placeholder = 'androidboot.verifiedbootstate=green ...';
                 ta.value = p.persistBootcfg || p.sysParams.bootconfig || '';
+                const helperRow = document.createElement('div'); helperRow.className = 'input-row';
+                const fillB = document.createElement('button'); fillB.type = 'button'; fillB.className = 'btn-hot-action tonal';
+                fillB.textContent = tr('From /proc/cmdline (green)', 'Из /proc/cmdline (green)');
+                fillB.addEventListener('click', async () => {
+                    fillB.disabled = true;
+                    try {
+                        const r = await runShell('cat /proc/cmdline 2>/dev/null || true');
+                        let s = (r.stdout || '').replace(/[\r\n]+/g, ' ').trim();
+                        const reps = [
+                            [/\bandroidboot\.verifiedbootstate=\S+/g, 'androidboot.verifiedbootstate=green'],
+                            [/\bandroidboot\.vbmeta\.device_state=\S+/g, 'androidboot.vbmeta.device_state=locked'],
+                            [/\bandroidboot\.flash\.locked=\S+/g, 'androidboot.flash.locked=1'],
+                            [/\bandroidboot\.veritymode=\S+/g, 'androidboot.veritymode=enforcing'],
+                            [/\bandroidboot\.warranty_bit=\S+/g, 'androidboot.warranty_bit=0']
+                        ];
+                        for (const [re, rep] of reps) s = s.replace(re, rep);
+                        if (!/\bandroidboot\.verifiedbootstate=/.test(s)) {
+                            s = (s ? s + ' ' : '') + 'androidboot.verifiedbootstate=green';
+                        }
+                        ta.value = s;
+                    } catch (_) { showToast(t('err_save')); }
+                    finally { fillB.disabled = false; }
+                });
+                helperRow.appendChild(fillB);
                 const row = document.createElement('div'); row.className = 'input-row';
                 const aB = document.createElement('button'); aB.type = 'button'; aB.className = 'btn-hot-action primary'; aB.textContent = t('apply');
                 const rB = document.createElement('button'); rB.type = 'button'; rB.className = 'btn-hot-action tonal'; rB.textContent = t('reset');
                 aB.addEventListener('click', async () => {
+                    const val = ta.value.trim();
+                    if (!val) return;
                     aB.disabled = true;
                     try {
-                        await runShell(cmdWriteFile(`${CFGDIR}/bootconfig.txt`, ta.value));
+                        await runShell(cmdWriteFile(`${CFGDIR}/bootconfig.txt`, val + '\n'));
                         await execCtlOrProc(`bootconfig @${CFGDIR}/bootconfig.txt`, null, null);
                         showToast(t('saved_live'));
                     } catch (_) { showToast(t('err_save')); } finally { aB.disabled = false; refresh(); }
@@ -1363,7 +1390,7 @@ function renderFeatures(p) {
                     } catch (_) { showToast(t('err_save')); } finally { rB.disabled = false; refresh(); }
                 });
                 row.appendChild(aB); row.appendChild(rB);
-                wrap.appendChild(ta); wrap.appendChild(row);
+                wrap.appendChild(ta); wrap.appendChild(helperRow); wrap.appendChild(row);
                 return wrap;
             }
         },

@@ -5,15 +5,21 @@
 
 #include <linux/kernel.h>
 #include <linux/slab.h>
+#include <linux/string.h>
 
 #include "spoof_cmdline_phys.h"
 #include "spoof_cmdline_policy.h"
 
-/* Allocate first, publish second.  Returns 0 or a negative errno. */
+/* Allocate first, publish second.  "default"/"restore" restores stock pointers live. */
 int spoof_cmdline_set(const char *fake)
 {
-	char *dup = kstrdup(fake, GFP_KERNEL);
+	char *dup;
 
+	if (!fake || !strcmp(fake, "default") || !strcmp(fake, "restore")) {
+		spoof_cmdline_restore();
+		return 0;
+	}
+	dup = kstrdup(fake, GFP_KERNEL);
 	if (!dup)
 		return -ENOMEM;
 	spoof_cmdline_publish(dup);
