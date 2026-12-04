@@ -406,7 +406,11 @@ const MODULE_PARAM_GROUPS = [
 const MANAGER_PROFILES = {
     bakasu: {
         label: 'BakaSU',
-        native: new Set(['hide_sus_mnts', 'avc_spoof', 'enable_log', 'uname', 'bootconfig', 'sus_path', 'sus_kstat', 'sus_map'])
+        native: new Set([
+            'hide_sus_mnts', 'avc_spoof', 'enable_log', 'uname', 'bootconfig',
+            'priority_uid_filter', 'sus_path_uid_filter', 'sus_path', 'sus_map',
+            'sus_kstat', 'open_redirect'
+        ])
     },
     sukisu_nova: {
         label: 'SukiSU-Nova',
@@ -726,36 +730,54 @@ async function execCtlOrProc(ctlArgs, procNode, procPayload) {
 }
 
 /* ---- Built-in LKM Scanner for hide_modules ---- */
-const SUSPICIOUS_LKM_RE = /uran|nomount|susfs|ksu|kernelsu|apatch|kpm|magisk|zygisk|lsposed|guard|hide|overlay/i;
+const SUSPICIOUS_LKM_RE = /^(?:susfs|uran|nomount|kernelsu|ksu|apatch|magisk|zygisk|lsposed|shamiko|tricky|vpnhide|zkm|kpm|sukisu|bakasu|resukisu|finasu|stealth|spoofer?|hidemod|rootkit)|(?:_guard_lkm$|_lkm$|_kmod$|uranmount|susfs|kernelsu|nomount|vpnhide)/i;
+const VENDOR_HW_RE = /(?:_dlkm$|^(?:camera|msm_|qca_|qcom_|cnss|rmnet_|ipam?$|ipa_|ipanetm$|lpass_|wcd9|swr_|aw88|tas25|tfa98|cs35l|goodix|focaltech|novatek|synaptics|oplus_|mi_|xiaomi_|mtk_|exynos|sec_|snd_|zram$|zsmalloc$|cfg80211$|mac80211$|bluetooth$|rfkill$|kheaders$|qrtr|qmi_|glink|rpmsg|rproc|remoteproc|smem|pdr_|gpr$|apr$|spcom|spf_|synx|wlan|bt_|btpower|slimbus|ufshcd|phy_|clk_|pinctrl|regmap|spmi|i2c_|spi_|iommu|smmu|dma_|nvmem|thermal|devfreq|cpufreq|watchdog|rtc_|pmic|qpnp|adsp|cdsp|slpi|mhi|pcie))/i;
+
+const normKoName = (p) => (p.split('/').pop() || '')
+    .replace(/\.ko(?:\.[a-z0-9]+)?$/i, '')
+    .replace(/-/g, '_')
+    .toLowerCase();
+
 async function scanLoadedModules() {
     const cmd = [
-        'printf "@@PROC@@\\n"; cat /proc/modules 2>/dev/null || true',
-        'printf "\\n@@HIDE@@\\n"; cat /proc/susfs_hide_modules 2>/dev/null || true',
-        'printf "\\n@@SYS@@\\n"; ls -1 /sys/module 2>/dev/null || true'
+        'printf "@@K:PROC@@\\n"; cat /proc/modules 2>/dev/null || true',
+        'printf "\\n@@K:HIDE@@\\n"; cat /proc/susfs_hide_modules 2>/dev/null || true',
+        'printf "\\n@@K:STOCK@@\\n"; find /vendor/lib/modules/. /vendor_dlkm/lib/modules/. /system_dlkm/lib/modules/. /odm/lib/modules/. /system/lib/modules/. /lib/modules/. -maxdepth 4 -name "*.ko*" 2>/dev/null || true',
+        'printf "\\n@@K:ADBKO@@\\n"; find /data/adb/. -maxdepth 5 -name "*.ko" 2>/dev/null || true',
+        'printf "\\n@@K:HWDRV@@\\n"; for d in /sys/module/*/drivers/*; do [ -e "$d" ] || continue; s=${d#/sys/module/}; printf "%s\\n" "${s%%/*}"; done',
+        'printf "\\n@@K:SYS@@\\n"; ls -1 /sys/module 2>/dev/null || true'
     ].join('; ');
     const r = await execCmd(cmd);
-    const out = r.stdout || '';
-    const procM = out.match(/@@PROC@@\r?\n([\s\S]*?)\r?\n@@HIDE@@/);
-    const hideM = out.match(/@@HIDE@@\r?\n([\s\S]*?)\r?\n@@SYS@@/);
-    const sysM = out.match(/@@SYS@@\r?\n([\s\S]*)$/);
+    const sec = parseSections(r.stdout || '');
+
+    const stockSet = new Set(parseLines(sec.STOCK).map(normKoName).filter(Boolean));
+    const adbKoList = parseLines(sec.ADBKO).map(normKoName).filter(Boolean);
+    const hwDrvSet = new Set(parseLines(sec.HWDRV).map(x => x.toLowerCase()));
+    const matchesAdb = (norm) => adbKoList.some(a =>
+        a && (a === norm || (norm.length >= 3 && (a.startsWith(norm + '_') || norm.startsWith(a + '_'))))
+    );
 
     const loaded = [];
     const loadedNames = new Set();
-    for (const line of (procM ? procM[1] : '').split(/\r?\n/)) {
-        const s = line.trim();
-        if (!s) continue;
-        const parts = s.split(/\s+/);
+    for (const line of parseLines(sec.PROC)) {
+        const parts = line.split(/\s+/);
         const name = parts[0];
         if (!name || loadedNames.has(name)) continue;
         loadedNames.add(name);
-        const oot = /\([A-Z]*[OE][A-Z]*\)/.test(s) || SUSPICIOUS_LKM_RE.test(name);
+        const norm = name.replace(/-/g, '_').toLowerCase();
+        const isSuspicious = SUSPICIOUS_LKM_RE.test(name);
+        const inAdb = matchesAdb(norm);
+        const inStock = stockSet.has(norm);
+        const isHw = hwDrvSet.has(norm) || VENDOR_HW_RE.test(name);
+        const hasOot = /\([A-Z]*[OE][A-Z]*\)/.test(line);
+        const oot = isSuspicious || inAdb || (!inStock && !isHw && hasOot);
         loaded.push({ name, oot });
     }
 
-    const hiddenActive = new Set(parseHideModulesNames(hideM ? hideM[1] : ''));
-    const sysNames = (sysM ? sysM[1] : '').split(/\r?\n/).map(x => x.trim()).filter(Boolean);
-    for (const sn of sysNames) {
-        if (!loadedNames.has(sn) && SUSPICIOUS_LKM_RE.test(sn)) {
+    const hiddenActive = new Set(parseHideModulesNames(sec.HIDE || ''));
+    for (const sn of parseLines(sec.SYS)) {
+        const norm = sn.replace(/-/g, '_').toLowerCase();
+        if (!loadedNames.has(sn) && (SUSPICIOUS_LKM_RE.test(sn) || matchesAdb(norm))) {
             loaded.push({ name: sn, oot: true, sysOnly: true });
             loadedNames.add(sn);
         }
@@ -1032,11 +1054,16 @@ function renderFeatures(p) {
                     finally { scanBtn.disabled = false; }
                 });
                 topRow.appendChild(scanBtn);
+                if (state.lkmScan) {
+                    topRow.appendChild(makeChip(`${state.lkmScan.loaded.length} ${tr('loaded', 'в ядре')}`, 'secondary'));
+                }
 
+                const manRow = document.createElement('div');
+                manRow.className = 'input-row';
                 const manInp = document.createElement('input');
                 manInp.type = 'text';
                 manInp.className = 'md-input mono';
-                manInp.placeholder = tr('or type name...', 'или имя вручную...');
+                manInp.placeholder = tr('Module name manually...', 'Имя модуля вручную...');
                 const manAdd = document.createElement('button');
                 manAdd.type = 'button';
                 manAdd.className = 'btn-hot-action tonal';
@@ -1062,9 +1089,10 @@ function renderFeatures(p) {
                     catch (_) { showToast(t('err_save')); }
                     finally { manAdd.disabled = false; }
                 });
-                topRow.appendChild(manInp);
-                topRow.appendChild(manAdd);
+                manRow.appendChild(manInp);
+                manRow.appendChild(manAdd);
                 wrap.appendChild(topRow);
+                wrap.appendChild(manRow);
 
                 /* Current persisted / active hidden chips */
                 const hiddenSet = new Set(p.lists.hide_modules.concat(p.activeHiddenMods || []));
@@ -1095,7 +1123,7 @@ function renderFeatures(p) {
                     if (rec.length > 0) {
                         const lbl = document.createElement('div');
                         lbl.className = 'feat-summary';
-                        lbl.textContent = tr(`Suggested to hide (${rec.length}):`, `Рекомендуем скрыть (${rec.length}):`);
+                        lbl.textContent = tr(`Custom / suspicious LKM (${rec.length}):`, `Найдены LKM для скрытия (${rec.length}):`);
                         wrap.appendChild(lbl);
                         const rowR = document.createElement('div');
                         rowR.className = 'chip-row';
@@ -1111,12 +1139,17 @@ function renderFeatures(p) {
                             rowR.appendChild(b);
                         }
                         wrap.appendChild(rowR);
+                    } else {
+                        const lbl = document.createElement('div');
+                        lbl.className = 'feat-summary';
+                        lbl.textContent = tr('No unhidden root/custom LKMs detected.', 'Других сторонних LKM не обнаружено.');
+                        wrap.appendChild(lbl);
                     }
                     if (rest.length > 0) {
                         const det = document.createElement('details');
                         det.className = 'scan-sub-details';
                         const sum = document.createElement('summary');
-                        sum.textContent = tr(`Other /proc/modules (${rest.length})`, `Все остальные в /proc/modules (${rest.length})`);
+                        sum.textContent = tr(`System & vendor drivers (${rest.length})`, `Системные драйверы в /proc/modules (${rest.length})`);
                         det.appendChild(sum);
                         const rowA = document.createElement('div');
                         rowA.className = 'chip-row';
