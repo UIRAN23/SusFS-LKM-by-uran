@@ -1,4 +1,4 @@
-// SusFS LKM WebUI — Material Design 3 + Adaptive Manager Controls
+// SusFS LKM WebUI — Compact NoMount/UranMount MD3 Style
 
 const MODDIR = '/data/adb/modules/susfs_guard_lkm';
 const UPDDIR = '/data/adb/modules_update/susfs_guard_lkm';
@@ -45,54 +45,34 @@ function applyIcons() {
     });
 }
 
-/* ---- Material You Palette Engine (NoMount / UranMount MD3) ---- */
+/* ---- Material You Palette Engine ---- */
 const _PALETTE_ROLES = {
     light: {
-        primary: ['primary', 40, 0.85],
-        onPrimary: ['primary', 100, 0.0],
-        primaryContainer: ['primary', 90, 0.55],
-        onPrimaryContainer: ['primary', 10, 0.75],
-        secondaryContainer: ['secondary', 90, 0.42],
-        onSecondaryContainer: ['secondary', 14, 0.75],
-        surface: ['neutral', 98, 0.40],
-        background: ['neutral', 94, 0.65],
-        surfaceContainer: ['neutral', 90, 0.35],
-        surfaceContainerHigh: ['neutral', 87, 0.45],
-        surfaceContainerHighest: ['neutral', 84, 0.55],
-        onSurface: ['neutral', 10, 0.80],
-        onSurfaceVariant: ['neutralVariant', 30, 0.16],
-        outline: ['neutralVariant', 50, 0.20],
-        error: ['error', 40, 0.85],
-        onError: ['error', 100, 0.0],
-        errorContainer: ['error', 90, 0.55],
-        onErrorContainer: ['error', 10, 0.75],
+        primary: ['primary', 40, 0.85], onPrimary: ['primary', 100, 0.0],
+        primaryContainer: ['primary', 90, 0.55], onPrimaryContainer: ['primary', 10, 0.75],
+        secondaryContainer: ['secondary', 90, 0.42], onSecondaryContainer: ['secondary', 14, 0.75],
+        surface: ['neutral', 98, 0.40], background: ['neutral', 94, 0.65],
+        surfaceContainer: ['neutral', 90, 0.35], surfaceContainerHigh: ['neutral', 87, 0.45],
+        surfaceContainerHighest: ['neutral', 84, 0.55], onSurface: ['neutral', 10, 0.80],
+        onSurfaceVariant: ['neutralVariant', 30, 0.16], outline: ['neutralVariant', 50, 0.20],
+        error: ['error', 40, 0.85], onError: ['error', 100, 0.0],
+        errorContainer: ['error', 90, 0.55], onErrorContainer: ['error', 10, 0.75],
     },
     dark: {
-        primary: ['primary', 80, 0.55],
-        onPrimary: ['primary', 20, 0.65],
-        primaryContainer: ['primary', 30, 0.65],
-        onPrimaryContainer: ['primary', 90, 0.45],
-        secondaryContainer: ['secondary', 24, 0.50],
-        onSecondaryContainer: ['secondary', 88, 0.35],
-        surface: ['neutral', 10, 0.60],
-        background: ['neutral', 6, 0.90],
-        surfaceContainer: ['neutral', 12, 0.60],
-        surfaceContainerHigh: ['neutral', 17, 0.60],
-        surfaceContainerHighest: ['neutral', 22, 0.60],
-        onSurface: ['neutral', 90, 0.06],
-        onSurfaceVariant: ['neutralVariant', 75, 0.16],
-        outline: ['neutralVariant', 60, 0.20],
-        error: ['error', 75, 0.95],
-        onError: ['error', 20, 0.65],
-        errorContainer: ['error', 30, 0.75],
-        onErrorContainer: ['error', 90, 0.45],
-    },
+        primary: ['primary', 80, 0.55], onPrimary: ['primary', 20, 0.65],
+        primaryContainer: ['primary', 30, 0.65], onPrimaryContainer: ['primary', 90, 0.45],
+        secondaryContainer: ['secondary', 24, 0.50], onSecondaryContainer: ['secondary', 88, 0.35],
+        surface: ['neutral', 10, 0.60], background: ['neutral', 6, 0.90],
+        surfaceContainer: ['neutral', 12, 0.60], surfaceContainerHigh: ['neutral', 17, 0.60],
+        surfaceContainerHighest: ['neutral', 22, 0.60], onSurface: ['neutral', 90, 0.06],
+        onSurfaceVariant: ['neutralVariant', 75, 0.16], outline: ['neutralVariant', 60, 0.20],
+        error: ['error', 75, 0.95], onError: ['error', 20, 0.65],
+        errorContainer: ['error', 30, 0.75], onErrorContainer: ['error', 90, 0.45],
+    }
 };
 _PALETTE_ROLES.amoled = Object.assign({}, _PALETTE_ROLES.dark, {
-    surface: ['neutral', 0, 0],
-    background: ['neutral', 0, 0],
-    surfaceContainer: ['neutral', 5, 0.08],
-    surfaceContainerHigh: ['neutral', 9, 0.12],
+    surface: ['neutral', 0, 0], background: ['neutral', 0, 0],
+    surfaceContainer: ['neutral', 5, 0.08], surfaceContainerHigh: ['neutral', 9, 0.12],
     surfaceContainerHighest: ['neutral', 13, 0.16],
 });
 const _PALETTE_HUES = { primary: 0, secondary: -4, neutral: 8, neutralVariant: 8, error: 4 };
@@ -145,7 +125,6 @@ function computePalette(seedHex, scheme) {
 }
 
 const COLOR_PRESETS = ['#6750a4', '#0061a4', '#006a60', '#386a20', '#984061', '#9c4146', '#7d5260', '#4f5d2f'];
-
 let activeTheme = localStorage.getItem('susfs_theme') || 'system';
 let isMaterial = localStorage.getItem('susfs_material') !== 'false';
 let customColor = localStorage.getItem('susfs_custom_color') || '#6750a4';
@@ -198,7 +177,7 @@ function applyAppearance() {
 }
 applyAppearance();
 
-/* ---- Shell exec ---- */
+/* ---- Shell Execution ---- */
 let cbSeq = 0;
 function execCmd(cmd) {
     return new Promise((resolve, reject) => {
@@ -250,470 +229,219 @@ async function runShell(cmd) {
     return r;
 }
 
-/* ---- Translations & Rich Explanations ---- */
+/* ---- Dictionaries & Concise Explanations ---- */
 const I18N = {
     en: {
-        nav_home: 'Home',
-        nav_features: 'Features',
-        nav_kernel: 'Kernel',
-        nav_options: 'Options',
-        lbl_driver: 'Driver & Module Version',
-        lbl_kernel_kmi: 'Kernel & Active KMI',
-        lbl_stealth: 'Module Stealth & Probe Map (-p)',
-        lbl_manager: 'Root Manager & Supercall ABI',
-        lbl_layers_section: 'Protection Layers (tap any card for details)',
-        pill_missing: 'Missing',
-        pill_all: 'All',
-        kernel_sub: 'Loader behaviour, hook probing, and full 27 kernel parameter controls.',
-        loader_controls: 'Loader & Diagnostics',
-        early_load_title: 'Early Load (before Zygote)',
-        early_load_desc: 'Loads susfs_guard_lkm.ko as soon as post-fs-data starts so apps see spoofed mounts and paths from first launch. Needs reboot.',
-        kmi_override_title: 'Manual KMI Override',
-        kmi_override_desc: 'Normally keep Auto. Pick a specific KMI only if uname matching selects the wrong .ko on a custom kernel. Needs reboot.',
-        adv_mode_title: 'Advanced Settings Mode',
-        adv_mode_desc: 'Unlocks every SusFS feature regardless of manager UI and exposes all 27 susfs_guard_lkm kernel parameters.',
-        btn_probe: 'Rebuild Probe Map (-P)',
-        btn_loadlog: 'View load.log',
-        params_section: 'All Kernel Module Parameters (susfs_guard_lkm)',
-        appearance: 'Appearance',
-        language: 'Language',
-        language_desc: 'Auto-detects Android system language or lets you choose English / Russian.',
-        theme_mode: 'Theme',
-        theme_desc: 'System, Light, Dark, or pure black AMOLED mode.',
-        material_you: 'Material You',
-        material_you_desc: 'Match your Android wallpaper Monet accent palette automatically.',
-        custom_color: 'Custom Accent Color',
-        custom_color_desc: 'Choose a preset or pick any custom accent color.',
-        manager_filter_section: 'Root Manager Capability Filter',
-        mgr_profile_title: 'Capability Profile',
-        mgr_profile_desc: 'Auto hides features your manager already provides natively, showing only missing & LKM-exclusive controls.',
-        maintenance_section: 'Maintenance & Diagnostics',
-        btn_apply_now: 'Apply Config Now',
-        btn_applylog: 'View apply.log',
-        btn_copy_diag: 'Copy Diagnostics',
-        btn_reset_all: 'Reset Custom Configs',
-        btn_custom_hsv: 'Custom Color',
-        done: 'Done',
-        cancel: 'Cancel',
-        copy: 'Copy',
-        apply: 'Apply',
-        add: 'Add',
-        reset: 'Reset',
-        del: 'Remove',
+        nav_home: 'Home', nav_features: 'Features', nav_kernel: 'Kernel', nav_options: 'Options',
+        lbl_driver: 'Driver & Module', lbl_kernel_kmi: 'Kernel & KMI',
+        lbl_stealth: 'Stealth & Probe Map', lbl_manager: 'Manager & Supercall',
+        lbl_layers_section: 'Protection Layers (tap for info)',
+        pill_missing: 'Missing', pill_all: 'All',
+        loader_controls: 'Loader & Hooks',
+        early_load_title: 'Early Load', early_load_desc: 'Load before Zygote via post-fs-data (reboot)',
+        kmi_override_title: 'KMI Override', kmi_override_desc: 'Keep Auto unless custom kernel requires manual KMI',
+        btn_probe: 'Rebuild Probe Map (-P)', btn_loadlog: 'View load.log',
+        params_section: 'Kernel Parameters', pill_all_params: 'All (27)', pill_mod_params: 'Modified',
+        appearance: 'Appearance', language: 'Language', language_desc: 'Auto or manual UI language',
+        theme_mode: 'Theme', theme_desc: 'System, Light, Dark, or AMOLED',
+        material_you: 'Material You', material_you_desc: 'Use system wallpaper palette',
+        custom_color: 'Custom Color', custom_color_desc: 'Pick interface accent color',
+        manager_filter_section: 'Manager Filter', mgr_profile_title: 'Capability Profile',
+        mgr_profile_desc: 'Hide controls built into your root manager',
+        maintenance_section: 'Maintenance', btn_apply_now: 'Apply Config',
+        btn_applylog: 'View apply.log', btn_copy_diag: 'Copy Diagnostics', btn_reset_all: 'Reset Overrides',
+        btn_custom_hsv: 'Advanced', done: 'Done', cancel: 'Cancel', copy: 'Copy',
+        apply: 'Apply', add: 'Add', reset: 'Reset', del: 'Remove',
         no_ksu: 'KernelSU WebUI API unavailable. Open inside your root manager.',
-        pending_reboot: 'Update or boot-time parameter staged — reboot device to apply boot-time changes.',
-        state_early: 'Early Loaded',
-        state_active: 'Active',
-        state_builtin: 'Built-in Kernel',
-        state_failed: 'Load Failed',
-        state_wait: 'Not Loaded',
-        probe_ready: 'Ready (fast boot)',
-        probe_missing: 'Missing (will probe on next boot)',
-        mod_hidden: 'Hidden from /proc/modules',
-        mod_visible: 'VISIBLE in /proc/modules',
-        saved_live: 'Applied live (no reboot)',
-        saved_boot: 'Saved (takes effect on reboot)',
-        err_save: 'Failed to apply action',
-        copied: 'Copied to clipboard',
-        copy_fail: 'Clipboard unavailable',
-        theme_system: 'System',
-        theme_light: 'Light',
-        theme_dark: 'Dark',
-        theme_amoled: 'AMOLED',
-        lang_auto: 'Auto',
-        mgr_auto: 'Auto',
-        mgr_none: 'All Features',
-        mgr_finasu: 'FinaSU / ReSukiSU',
-        mgr_sukisu: 'SukiSU-Nova',
-        badge_in_mgr: 'Also in Manager',
-        badge_missing: 'Missing in Manager',
-        badge_lkm: 'LKM Exclusive',
-        badge_live: 'Live (No Reboot)',
-        badge_boot: 'Reboot Required',
-        features_all_done: 'Your root manager already covers standard SusFS controls. Enable "All" above or turn on Advanced Mode in Kernel tab to override any feature or edit all 27 kernel parameters.'
+        pending_reboot: 'Boot setting staged — reboot to apply boot-time changes.',
+        state_early: 'Early Loaded', state_active: 'Active', state_builtin: 'Built-in',
+        state_failed: 'Failed', state_wait: 'Not Loaded',
+        probe_ready: 'Ready', probe_missing: 'Missing',
+        mod_hidden: '/proc/modules hidden', mod_visible: '/proc/modules VISIBLE',
+        saved_live: 'Applied live', saved_boot: 'Saved (reboot)', err_save: 'Action failed',
+        copied: 'Copied', copy_fail: 'Clipboard unavailable',
+        theme_system: 'System', theme_light: 'Light', theme_dark: 'Dark', theme_amoled: 'AMOLED',
+        lang_auto: 'Auto', mgr_auto: 'Auto', mgr_none: 'All', mgr_bakasu: 'BakaSU',
+        mgr_finasu: 'FinaSU', mgr_sukisu: 'SukiSU-Nova',
+        badge_in_mgr: 'In Manager', badge_missing: 'Missing', badge_lkm: 'LKM',
+        badge_live: 'Live', badge_boot: 'Reboot',
+        features_all_done: 'Your manager covers standard SusFS options. Switch to "All" above to customize everything.'
     },
     ru: {
-        nav_home: 'Главная',
-        nav_features: 'Функции',
-        nav_kernel: 'Ядро',
-        nav_options: 'Настройки',
-        lbl_driver: 'Драйвер и версия модуля',
-        lbl_kernel_kmi: 'Ядро и активный KMI',
-        lbl_stealth: 'Скрытность и карта хуков (-p)',
-        lbl_manager: 'Менеджер рута и Supercall ABI',
-        lbl_layers_section: 'Слои защиты ядра (нажмите для описания)',
-        pill_missing: 'Недостающие',
-        pill_all: 'Все функции',
-        kernel_sub: 'Поведение загрузчика, карта хуков и все 27 параметров модуля ядра.',
-        loader_controls: 'Загрузчик и диагностика',
-        early_load_title: 'Ранняя загрузка (до Zygote)',
-        early_load_desc: 'Загружает susfs_guard_lkm.ko на старте post-fs-data, до запуска приложений. Требуется перезагрузка.',
-        kmi_override_title: 'Ручной выбор KMI',
-        kmi_override_desc: 'Оставьте «Авто». Выбирайте конкретный KMI только если для кастомного ядра нужен другой .ko файл (ребут).',
-        adv_mode_title: 'Режим расширенной настройки',
-        adv_mode_desc: 'Открывает ВСЕ функции SusFS поверх настроек менеджера и полный список из 27 параметров модуля ядра.',
-        btn_probe: 'Пересобрать карту хуков (-P)',
-        btn_loadlog: 'Журнал load.log',
-        params_section: 'Все 27 параметров модуля (susfs_guard_lkm)',
-        appearance: 'Внешний вид',
-        language: 'Язык интерфейса',
-        language_desc: 'Автоопределение языка Android или ручной выбор (Русский / English).',
-        theme_mode: 'Тема оформления',
-        theme_desc: 'Системная, Светлая, Тёмная или чёрная AMOLED.',
-        material_you: 'Material You',
-        material_you_desc: 'Автоматически брать акцентный цвет из обоев Android (Monet).',
-        custom_color: 'Свой цвет акцента',
-        custom_color_desc: 'Выберите готовый цвет или настройте оттенок вручную.',
-        manager_filter_section: 'Фильтр способностей менеджера',
-        mgr_profile_title: 'Профиль менеджера',
-        mgr_profile_desc: '«Авто» скрывает функции, которые уже есть в вашем менеджере рута, оставляя только недостающие и уникальные LKM-настройки.',
-        maintenance_section: 'Обслуживание и логи',
-        btn_apply_now: 'Применить конфиг сейчас',
-        btn_applylog: 'Журнал apply.log',
-        btn_copy_diag: 'Скопировать диагностику',
-        btn_reset_all: 'Сбросить все настройки',
-        btn_custom_hsv: 'Свой цвет',
-        done: 'Готово',
-        cancel: 'Отмена',
-        copy: 'Копировать',
-        apply: 'Применить',
-        add: 'Добавить',
-        reset: 'Сброс',
-        del: 'Убрать',
-        no_ksu: 'API KernelSU WebUI недоступен. Откройте страницу через менеджер рута.',
-        pending_reboot: 'Есть ожидающие boot-настройки или обновление — перезагрузите устройство.',
-        state_early: 'Ранняя загрузка',
-        state_active: 'Активен',
-        state_builtin: 'Встроен в ядро',
-        state_failed: 'Ошибка загрузки',
-        state_wait: 'Не загружен',
-        probe_ready: 'Готова (быстрый старт)',
-        probe_missing: 'Отсутствует (создастся при загрузке)',
-        mod_hidden: 'Скрыт из /proc/modules',
-        mod_visible: 'ВИДЕН в /proc/modules',
-        saved_live: 'Применено сразу (без ребута)',
-        saved_boot: 'Сохранено (применится при перезагрузке)',
-        err_save: 'Не удалось применить',
-        copied: 'Скопировано в буфер',
-        copy_fail: 'Буфер обмена недоступен',
-        theme_system: 'Системная',
-        theme_light: 'Светлая',
-        theme_dark: 'Тёмная',
-        theme_amoled: 'AMOLED',
-        lang_auto: 'Авто',
-        mgr_auto: 'Авто',
-        mgr_none: 'Все функции',
-        mgr_finasu: 'FinaSU / ReSukiSU',
-        mgr_sukisu: 'SukiSU-Nova',
-        badge_in_mgr: 'Есть в менеджере',
-        badge_missing: 'Нет в менеджере',
-        badge_lkm: 'Только в LKM',
-        badge_live: 'Сразу без ребута',
-        badge_boot: 'После ребута',
-        features_all_done: 'Ваш менеджер уже содержит стандартные настройки SusFS. Переключите фильтр на «Все функции» выше или включите «Режим расширенной настройки» во вкладке «Ядро» для тонкой настройки всех 27 параметров.'
+        nav_home: 'Главная', nav_features: 'Функции', nav_kernel: 'Ядро', nav_options: 'Настройки',
+        lbl_driver: 'Драйвер и модуль', lbl_kernel_kmi: 'Ядро и KMI',
+        lbl_stealth: 'Скрытность и карта (-p)', lbl_manager: 'Менеджер и ABI',
+        lbl_layers_section: 'Слои защиты (тап для описания)',
+        pill_missing: 'Недостающие', pill_all: 'Все',
+        loader_controls: 'Загрузчик и хуки',
+        early_load_title: 'Ранняя загрузка', early_load_desc: 'Загружать .ko до старта Zygote (ребут)',
+        kmi_override_title: 'Выбор KMI вручную', kmi_override_desc: 'Оставьте Авто, если ядро стандартное (ребут)',
+        btn_probe: 'Карта хуков (-P)', btn_loadlog: 'Лог загрузки',
+        params_section: 'Параметры ядра', pill_all_params: 'Все (27)', pill_mod_params: 'Изменённые',
+        appearance: 'Внешний вид', language: 'Язык', language_desc: 'Автоопределение или выбор вручную',
+        theme_mode: 'Тема', theme_desc: 'Системная, Светлая, Тёмная или AMOLED',
+        material_you: 'Material You', material_you_desc: 'Цвета палитры обоев Android',
+        custom_color: 'Свой цвет', custom_color_desc: 'Выбор цвета акцента интерфейса',
+        manager_filter_section: 'Фильтр менеджера', mgr_profile_title: 'Профиль менеджера',
+        mgr_profile_desc: 'Скрывать пункты, уже встроенные в менеджер рута',
+        maintenance_section: 'Обслуживание', btn_apply_now: 'Применить сейчас',
+        btn_applylog: 'Лог конфига', btn_copy_diag: 'Диагностика', btn_reset_all: 'Сбросить конфиг',
+        btn_custom_hsv: 'Свой цвет', done: 'Готово', cancel: 'Отмена', copy: 'Копировать',
+        apply: 'Применить', add: 'Добавить', reset: 'Сброс', del: 'Убрать',
+        no_ksu: 'API KernelSU WebUI недоступен. Откройте через менеджер рута.',
+        pending_reboot: 'Есть отложенные boot-настройки — перезагрузите устройство.',
+        state_early: 'Ранняя загрузка', state_active: 'Активен', state_builtin: 'Встроен',
+        state_failed: 'Ошибка', state_wait: 'Не загружен',
+        probe_ready: 'Карта готова', probe_missing: 'Нет карты (-p)',
+        mod_hidden: '/proc/modules скрыт', mod_visible: '/proc/modules ВИДЕН',
+        saved_live: 'Применено сразу', saved_boot: 'Сохранено (ребут)', err_save: 'Ошибка применения',
+        copied: 'Скопировано', copy_fail: 'Буфер недоступен',
+        theme_system: 'Система', theme_light: 'Светлая', theme_dark: 'Тёмная', theme_amoled: 'AMOLED',
+        lang_auto: 'Авто', mgr_auto: 'Авто', mgr_none: 'Все', mgr_bakasu: 'BakaSU',
+        mgr_finasu: 'FinaSU', mgr_sukisu: 'SukiSU-Nova',
+        badge_in_mgr: 'Есть в менеджере', badge_missing: 'Нет в менеджере', badge_lkm: 'LKM',
+        badge_live: 'Сразу', badge_boot: 'Ребут',
+        features_all_done: 'Стандартные функции уже есть в менеджере. Выберите «Все» выше для полного доступа.'
     }
 };
 
 const LAYER_DETAILS = {
     open_redirect: {
-        shortEn: 'Redirect file opens by UID', shortRu: 'Переадресация openat() по UID',
-        detailEn: 'Intercepts file opens (openat) from target paths and transparently serves a fake/clean file depending on the caller process UID scheme (non-app, root, non-su, unmounted).',
-        detailRu: 'Перехватывает открытие файлов (openat) и подставляет чистый/подменный файл для выбранных процессов (обычные приложения, не-SU, размонтированные процессы).'
+        shortEn: 'Redirect file opens by UID', shortRu: 'Подмена открываемых файлов',
+        detailEn: 'Intercepts openat() from target paths and transparently opens a spoofed file by UID scheme.',
+        detailRu: 'При попытке открыть указанный файл незаметно открывает подменный файл по схеме UID (0..4).'
     },
     sus_path: {
-        shortEn: 'Hide root files & folders', shortRu: 'Скрытие файлов и папок рута',
-        detailEn: 'Makes specified paths and directories completely invisible (ENOENT) across stat, open, and directory listings (getdents) for non-root apps.',
-        detailRu: 'Делает указанные файлы и папки невидимыми (ENOENT) при проверках stat, open и чтении каталогов (getdents) для обычных приложений.'
+        shortEn: 'Hide root files & paths', shortRu: 'Скрытие файлов и папок',
+        detailEn: 'Returns ENOENT for registered paths across stat, open, and directory scans.',
+        detailRu: 'Делает выбранные файлы и каталоги полностью невидимыми (ENOENT) для обычных приложений.'
     },
     sus_kstat: {
-        shortEn: 'Spoof inode, size & timestamps', shortRu: 'Подмена stat, inode и дат файлов',
-        detailEn: 'Keeps spoofed original inode, device ID, size, and timestamps for modified files so detectors cannot spot replaced system binaries or APKs.',
-        detailRu: 'Подменяет inode, размер и время изменения модифицированных файлов на оригинальные значения, чтобы детекторы не заметили подмену системных файлов.'
+        shortEn: 'Spoof inode, size & mtime', shortRu: 'Подмена stat / inode / дат',
+        detailEn: 'Preserves stock inode, device, size, and timestamps on modified system files.',
+        detailRu: 'Подменяет inode, размер и время модификации заменённых файлов на оригинальные.'
     },
     sus_mount: {
-        shortEn: 'Hide overlay & module mounts', shortRu: 'Скрытие overlay и module mountinfo',
-        detailEn: 'Filters suspicious mount entries from /proc/<pid>/mountinfo and /proc/mounts for non-SU processes and custom mount path prefixes.',
-        detailRu: 'Убирает подозрительные точки монтирования (overlay, модули, /debug_ramdisk) из /proc/<pid>/mountinfo для обычных приложений.'
+        shortEn: 'Hide overlay & module mounts', shortRu: 'Скрытие mountinfo',
+        detailEn: 'Removes overlay/module mounts and custom prefixes from /proc/<pid>/mountinfo for apps.',
+        detailRu: 'Удаляет следы overlay/модулей и выбранные префиксы из /proc/<pid>/mountinfo.'
     },
     sus_map: {
-        shortEn: 'Mask .so libraries in memory maps', shortRu: 'Скрытие .so из /proc/self/maps',
-        detailEn: 'Hides mapped shared libraries or file-backed VMAs from /proc/<pid>/maps, smaps, and map_files (useful against Zygisk/LSPosed memory scans).',
-        detailRu: 'Скрывает загруженные библиотеки (.so) и участки памяти в /proc/<pid>/maps, smaps и map_files (защита от сканеров Zygisk/LSPosed).'
+        shortEn: 'Hide .so from memory maps', shortRu: 'Скрытие .so из maps',
+        detailEn: 'Masks injected shared libraries inside /proc/<pid>/maps, smaps, and map_files.',
+        detailRu: 'Скрывает указанные библиотеки (.so) из /proc/<pid>/maps, smaps и map_files.'
     },
     uname: {
-        shortEn: 'Spoof kernel release & version', shortRu: 'Подмена uname -r / -v',
-        detailEn: 'Replaces utsname release and build version string returned by uname() so apps cannot fingerprint custom kernel tags like -dirty or KSU.',
-        detailRu: 'Подменяет версию и строку сборки ядра в системном вызове uname(), скрывая кастомные теги сборки или признаки модифицированного ядра.'
+        shortEn: 'Spoof uname -r / -v', shortRu: 'Подмена версии ядра uname',
+        detailEn: 'Replaces utsname release and build version strings for non-SU processes.',
+        detailRu: 'Подменяет строку релиза и сборки ядра в uname() от детекторов.'
     },
     spoof_cmdline: {
-        shortEn: 'Spoof /proc/cmdline & bootconfig', shortRu: 'Подмена /proc/cmdline и bootconfig',
-        detailEn: 'Serves a clean /proc/cmdline or /proc/bootconfig (e.g. verifiedbootstate=green) instead of unlocked bootloader flags.',
-        detailRu: 'Подменяет содержимое /proc/cmdline и /proc/bootconfig на стоковое (например verifiedbootstate=green вместо orange).'
+        shortEn: 'Spoof /proc/cmdline & bootconfig', shortRu: 'Подмена cmdline и bootconfig',
+        detailEn: 'Masks bootloader unlock flags by serving spoofed cmdline/bootconfig lines.',
+        detailRu: 'Скрывает разблокированный загрузчик (например orange -> green в verifiedbootstate).'
     },
     priority_uid: {
-        shortEn: 'Hide root UIDs from priority probes', shortRu: 'Скрытие UID из getpriority/ioprio',
-        detailEn: 'Makes getpriority(), setpriority(), and ioprio_* return -EINVAL for specified package UIDs so detector apps cannot probe whether other apps/managers exist by UID.',
-        detailRu: 'Заставляет getpriority() и ioprio_* возвращать ошибку для выбранных пакетов (менеджеров), не давая детекторам проверять установленные приложения по UID.'
+        shortEn: 'Hide app UIDs from priority checks', shortRu: 'Скрытие UID из priority-проб',
+        detailEn: 'Makes getpriority()/ioprio_* return -EINVAL for hidden packages so detectors cannot spot installed root tools by UID.',
+        detailRu: 'Блокирует проверку установленных рут-приложений через getpriority()/ioprio_* по их UID.'
     }
 };
 
-/* Detailed descriptions for all 27 susfs_guard_lkm kernel module parameters */
 const MODULE_PARAM_GROUPS = [
     {
-        id: 'core',
-        titleEn: 'Core & Stealth Controls',
-        titleRu: 'Ядро LKM и маскировка',
-        subEn: 'Module visibility, SELinux leak protection, and basic hook debugging.',
-        subRu: 'Невидимость самого модуля, принудительное скрытие SELinux и базовая отладка.',
+        id: 'core', titleEn: 'Core & Stealth', titleRu: 'Ядро и скрытность',
         items: [
-            {
-                name: 'expose_proc', type: 'bool', live: false,
-                titleEn: 'Expose /proc/susfs_* nodes', titleRu: 'Узлы управления /proc/susfs_*',
-                descEn: 'Creates root-only control files under /proc/susfs_*. Disable (0) only if you drive everything via supercall ABI and want zero /proc nodes.',
-                descRu: 'Создаёт root-файлы управления /proc/susfs_*. Отключайте (0) только если хотите убрать даже root-узлы /proc и управлять лишь через supercall (susfs_ctl).'
-            },
-            {
-                name: 'selinux_hide_force', type: 'bool', live: true,
-                titleEn: 'Force SELinux Leak Hiding', titleRu: 'Принудительное скрытие SELinux',
-                descEn: 'Forces SusFS to mask /sys/fs/selinux states and suspicious enforcing/context reads from unprivileged apps even if the manager leaves it off. Recommended: 1 on permissive/modified SELinux.',
-                descRu: 'Принудительно маскирует состояние SELinux и контексты от обычных приложений. Рекомендуется 1 при проблемах с SELinux или использовании менеджеров без собственной обвязки.'
-            },
-            {
-                name: 'enable_log', type: 'bool', live: false,
-                titleEn: 'Verbose Kernel Log (Boot)', titleRu: 'Логирование в dmesg (при старте)',
-                descEn: 'Turns kernel pr_info trace logs on immediately at insmod time. Leave 0 for daily use to keep dmesg clean.',
-                descRu: 'Включает подробные логи SusFS в dmesg прямо при загрузке модуля. Для повседневного использования лучше 0.'
-            },
-            {
-                name: 'hide_from_apps', type: 'int', live: true,
-                titleEn: 'Hide Presence From Apps', titleRu: 'Скрывать признаки от приложений',
-                descEn: 'Bitmap controlling extra filtering from app UIDs (>= 10000). Default 1.',
-                descRu: 'Режим сокрытия внутренних признаков и /proc узлов от пользовательских приложений (UID >= 10000). По умолчанию 1.'
-            },
-            {
-                name: 'hide_name', type: 'str', live: true,
-                titleEn: 'Hidden Module Name Token', titleRu: 'Имя модуля для скрытия',
-                descEn: 'Custom kernel module name hidden by the stealth list in /proc/modules and /sys/module filters.',
-                descRu: 'Дополнительное имя модуля ядра, которое следует фильтровать в /proc/modules.'
-            },
-            {
-                name: 'fail_layer', type: 'int', live: true,
-                titleEn: 'Layer Failure Test Hook', titleRu: 'Тестовый сбой слоя (отладка)',
-                descEn: 'Developer diagnostic switch to simulate hook layer failure (0 = normal operation). Keep 0.',
-                descRu: 'Отладочный параметр для симуляции сбоя слоя хуков (0 = нормальная работа). Не меняйте без необходимости.'
-            }
+            { name: 'expose_proc', type: 'bool', live: false, shortEn: 'Expose /proc/susfs_* control nodes', shortRu: 'Узлы управления /proc/susfs_*', detailEn: 'Creates /proc/susfs_* control files at load. Keep 1 for full WebUI control.', detailRu: 'Создаёт /proc/susfs_* при загрузке модуля. Оставьте 1 для управления из WebUI и терминала.' },
+            { name: 'selinux_hide_force', type: 'bool', live: true, shortEn: 'Force hide SELinux leaks', shortRu: 'Принудительное скрытие SELinux', detailEn: 'Forces masking of suspicious SELinux / enforcing leaks for apps.', detailRu: 'Принудительно скрывает утечки SELinux и root-доменов от обычных приложений.' },
+            { name: 'enable_log', type: 'bool', live: false, shortEn: 'Verbose boot kernel log', shortRu: 'Лог SusFS при загрузке (dmesg)', detailEn: 'Turns SusFS dmesg logging on at insmod time.', detailRu: 'Включает вывод отладочных логов в dmesg сразу при загрузке .ko.' },
+            { name: 'hide_from_apps', type: 'int', live: true, shortEn: 'Hide SusFS artifacts from apps', shortRu: 'Скрытие признаков SusFS от приложений', detailEn: 'Controls stealth bitmap for non-root app UIDs (>= 10000). Default 1.', detailRu: 'Режим маскировки узлов и следов SusFS от пользовательских UID (>= 10000). По умолчанию 1.' },
+            { name: 'hide_name', type: 'str', live: true, shortEn: 'Module name masked in /proc/modules', shortRu: 'Маска имени модуля в /proc/modules', detailEn: 'Single custom module name filtered from /proc/modules.', detailRu: 'Имя модуля ядра, дополнительно скрываемое в /proc/modules.' },
+            { name: 'fail_layer', type: 'int', live: true, shortEn: 'Simulated layer failure (0 = off)', shortRu: 'Тестовый сбой слоя (0 = норма)', detailEn: 'Diagnostic test parameter; keep 0.', detailRu: 'Отладочный параметр симуляции сбоя слоя. Всегда держите 0.' }
         ]
     },
     {
-        id: 'engine',
-        titleEn: 'Hook & VFS Engine',
-        titleRu: 'Движок перехвата и VFS',
-        subEn: 'Fine-tune VFS path matching speed, inline hooks, and diagnostic tracing.',
-        subRu: 'Тонкая настройка скорости фильтрации путей VFS, inline-хуков и отладки.',
+        id: 'engine', titleEn: 'Hook & VFS Engine', titleRu: 'Хуки и VFS движок',
         items: [
-            {
-                name: 'vfs_inline', type: 'int', live: true,
-                titleEn: 'VFS Inline Hook Mode', titleRu: 'Режим VFS Inline-хуков',
-                descEn: 'Controls inline path interception mode vs tracepoint hooks (1 = active inline optimization).',
-                descRu: 'Управляет использованием быстрого inline-перехвата в VFS вместо обходных хуков.'
-            },
-            {
-                name: 'prefilter', type: 'bool', live: true,
-                titleEn: 'Fast Path Prefilter', titleRu: 'Быстрая предфильтрация путей',
-                descEn: 'Skips full sus_path rule lookup for paths that cannot match any registered rule. Keeps I/O fast.',
-                descRu: 'Ускоряет файловые операции: пропускает тяжёлую проверку правил, если префикс пути точно не в списке sus_path. Лучше оставить 1.'
-            },
-            {
-                name: 'create_commit', type: 'int', live: true,
-                titleEn: 'Create Commit Mode', titleRu: 'Режим фиксации create_commit',
-                descEn: 'Controls how newly created path rules commit to RCU snapshots.',
-                descRu: 'Управляет режимом применения правил для вновь создаваемых путей и кэша dentry.'
-            },
-            {
-                name: 'no_extra', type: 'int', live: true,
-                titleEn: 'Disable Extra Compat Hooks', titleRu: 'Отключить доп. хуки (no_extra)',
-                descEn: 'Set 0 to arm all stealth layers; non-zero disables optional compatibility hooks for stability testing.',
-                descRu: 'Значение 0 включает все дополнительные слои защиты; >0 отключает их для проверки стабильности.'
-            },
-            {
-                name: 'mount_dbg', type: 'int', live: true,
-                titleEn: 'Mount Hiding Debug Level', titleRu: 'Отладка скрытия монтирований',
-                descEn: 'Prints every mount filtering decision to dmesg (0 = silent, 1+ = verbose).',
-                descRu: 'Выводит решения фильтрации mountinfo в dmesg (0 = тихо, 1 = подробно).'
-            },
-            {
-                name: 'walk_dbg', type: 'int', live: true,
-                titleEn: 'Path Walk Debug Level', titleRu: 'Отладка обхода путей (walk_dbg)',
-                descEn: 'Logs sus_path lookup hits to dmesg (0 = silent). Turn on temporarily to debug stubborn path detections.',
-                descRu: 'Логирует срабатывания sus_path при обходе каталогов в dmesg (0 = выкл).'
-            }
+            { name: 'vfs_inline', type: 'int', live: true, shortEn: 'Inline VFS interception mode', shortRu: 'Режим VFS inline-хука', detailEn: 'Enables inline VFS path hook optimization.', detailRu: 'Управляет оптимизированным inline-перехватом VFS путей.' },
+            { name: 'prefilter', type: 'bool', live: true, shortEn: 'Fast path lookup prefilter', shortRu: 'Быстрая предфильтрация путей', detailEn: 'Skips full sus_path check for non-matching paths to avoid overhead.', detailRu: 'Пропускает лишние проверки для путей не из списка sus_path (ускоряет работу).' },
+            { name: 'create_commit', type: 'int', live: true, shortEn: 'RCU rule commit mode', shortRu: 'Режим фиксации create_commit', detailEn: 'Controls RCU commit behavior for newly created rules.', detailRu: 'Настройка фиксации новых правил путей в RCU.' },
+            { name: 'no_extra', type: 'int', live: true, shortEn: 'Disable extra compat hooks (0 = full)', shortRu: 'Отключить доп. хуки (0 = все)', detailEn: 'Keep 0 for full stealth layers.', detailRu: 'Значение 0 активирует все дополнительные хуки.' },
+            { name: 'mount_dbg', type: 'int', live: true, shortEn: 'Mount hiding debug trace level', shortRu: 'Отладка скрытия mount в dmesg', detailEn: 'Logs mountinfo filtering decisions to dmesg.', detailRu: 'Уровень подробности логов скрытия mountinfo в dmesg (0 = тихо).' },
+            { name: 'walk_dbg', type: 'int', live: true, shortEn: 'Path walk debug trace level', shortRu: 'Отладка обхода путей (walk_dbg)', detailEn: 'Logs sus_path hits to dmesg.', detailRu: 'Уровень отладки срабатывания sus_path в dmesg (0 = выкл).' }
         ]
     },
     {
-        id: 'filters',
-        titleEn: 'Mount, Map & UID Filters',
-        titleRu: 'Фильтры монтирований, Map и UID',
-        subEn: 'Direct kernel threshold parameters and command callbacks for dynamic lists.',
-        subRu: 'Пороговые фильтры mount_id/inode и прямые callback-списки ядра.',
+        id: 'filters', titleEn: 'Mount, Map & UID Filters', titleRu: 'Фильтры Mount, Map и UID',
         items: [
-            {
-                name: 'min_mnt_id', type: 'num', live: true,
-                titleEn: 'Minimum Mount ID Threshold', titleRu: 'Минимальный порог mount_id',
-                descEn: 'Mounts with ID >= min_mnt_id may be treated as non-stock by auto mount hiding (0 = disabled / rule-based only).',
-                descRu: 'Точки монтирования с ID >= этого порога могут автоматически скрываться (0 = только по правилам).'
-            },
-            {
-                name: 'map_ino', type: 'num', live: true,
-                titleEn: 'Watched SusMap Inode', titleRu: 'Целевой Inode для sus_map',
-                descEn: 'Tracks a single specific inode in VMA /proc/self/maps hiding alongside file paths (0 = inactive).',
-                descRu: 'Дополнительный фильтр по номеру inode для скрытия из /proc/self/maps (0 = не задано).'
-            },
-            {
-                name: 'hide_modules', type: 'str', live: true,
-                titleEn: 'Hidden Modules Callback', titleRu: 'Список скрытых модулей (cb)',
-                descEn: 'Direct callback syntax: "add name", "del name", "set a,b", or "clear". Usually managed via Features tab.',
-                descRu: 'Прямая команда для ядра: add имя, del имя, set a,b или clear. Удобнее менять во вкладке «Функции».'
-            },
-            {
-                name: 'hide_mounts', type: 'str', live: true,
-                titleEn: 'Hidden Mounts Callback', titleRu: 'Список префиксов mount (cb)',
-                descEn: 'Direct callback syntax: "add /prefix", "del /prefix", "reset", or "clear".',
-                descRu: 'Прямая команда префиксов mountinfo: add /префикс, del /префикс, reset или clear.'
-            },
-            {
-                name: 'hide_list', type: 'str', live: true,
-                titleEn: 'SusPath List Callback', titleRu: 'Список путей sus_path (cb)',
-                descEn: 'Direct callback syntax: "add /path", "del /path", or "clear".',
-                descRu: 'Прямая команда скрытия путей: add /путь, del /путь или clear.'
-            },
-            {
-                name: 'priority_filter', type: 'str', live: true,
-                titleEn: 'Priority UID Callback', titleRu: 'Список пакетов priority_uid (cb)',
-                descEn: 'Direct callback syntax: "add pkg", "del pkg", "cover-set pkg1,pkg2", or "clear".',
-                descRu: 'Прямая команда для фильтра UID: add пакет, del пакет, cover-set pkg1,pkg2 или clear.'
-            }
+            { name: 'min_mnt_id', type: 'num', live: true, shortEn: 'Minimum mount ID threshold', shortRu: 'Мин. порог mount_id', detailEn: 'Mounts with ID >= value are candidates for auto-hiding (0 = off).', detailRu: 'Порог mount_id для автоскрытия новых монтирований (0 = по правилам).' },
+            { name: 'map_ino', type: 'num', live: true, shortEn: 'Watched inode for sus_map', shortRu: 'Целевой inode для sus_map', detailEn: 'Extra single inode number hidden in /proc/pid/maps.', detailRu: 'Дополнительный inode файла, скрываемый из /proc/pid/maps.' },
+            { name: 'hide_modules', type: 'str', live: true, shortEn: 'Modules callback (add/del/set/clear)', shortRu: 'Callback списка модулей (.ko)', detailEn: 'Direct command interface for /proc/susfs_hide_modules.', detailRu: 'Прямой callback-параметр ядра: add/del/set/clear.' },
+            { name: 'hide_mounts', type: 'str', live: true, shortEn: 'Mounts callback (add/del/reset)', shortRu: 'Callback префиксов mountinfo', detailEn: 'Direct command interface for /proc/susfs_hide_mounts.', detailRu: 'Прямой callback-параметр префиксов монтирования.' },
+            { name: 'hide_list', type: 'str', live: true, shortEn: 'Paths callback (add/del/clear)', shortRu: 'Callback путей sus_path', detailEn: 'Direct command interface for sus_path rules.', detailRu: 'Прямой callback-параметр скрытых путей.' },
+            { name: 'priority_filter', type: 'str', live: true, shortEn: 'Priority UID callback (add/del/cover-set)', shortRu: 'Callback priority_uid пакетов', detailEn: 'Direct command interface for priority UID package list.', detailRu: 'Прямой callback списка пакетов для фильтрации priority UID.' }
         ]
     },
     {
-        id: 'selinux',
-        titleEn: 'SELinux Contexts',
-        titleRu: 'Контексты SELinux',
-        subEn: 'Context strings used when identifying SU domains or spoofing AVC denial logs.',
-        subRu: 'Строки SELinux-контекстов для определения SU и подмены в логах AVC.',
+        id: 'selinux', titleEn: 'SELinux Contexts', titleRu: 'SELinux контексты',
         items: [
-            {
-                name: 'su_ctx', type: 'str', live: true,
-                titleEn: 'SU Process Context', titleRu: 'Контекст SU-процесса',
-                descEn: 'SELinux context treated as privileged root/SU (default: u:r:su:s0). Change only for custom root domains.',
-                descRu: 'Контекст привилегированных SU-процессов (обычно u:r:su:s0).'
-            },
-            {
-                name: 'avc_su_ctx', type: 'str', live: true,
-                titleEn: 'AVC Source SU Context', titleRu: 'Исходный SU-контекст для AVC',
-                descEn: 'Source context matched in kernel audit/AVC messages before replacing with avc_priv_app_ctx.',
-                descRu: 'Контекст в сообщениях аудита SELinux, который нужно замаскировать при включённом AVC Spoof.'
-            },
-            {
-                name: 'avc_priv_app_ctx', type: 'str', live: true,
-                titleEn: 'AVC Spoofed Replacement Context', titleRu: 'Подменный контекст AVC (priv_app)',
-                descEn: 'Neutral SELinux context written instead of su in spoofed audit messages (e.g. u:r:priv_app:s0:c512,c768).',
-                descRu: 'Безопасный контекст, которым заменяется su в аудит-логах (например u:r:priv_app:s0:c512,c768).'
-            },
-            {
-                name: 'or_su_ctx', type: 'str', live: true,
-                titleEn: 'OpenRedirect SU Context', titleRu: 'Контекст SU для OpenRedirect',
-                descEn: 'SELinux context exempt check for UID_NON_SU_PROC open_redirect scheme.',
-                descRu: 'Контекст, по которому OpenRedirect отличает root/SU-процессы от обычных.'
-            },
-            {
-                name: 'or_entry', type: 'bool', live: false,
-                titleEn: 'OpenRedirect Entry Hook Mode', titleRu: 'Режим entry-хука OpenRedirect',
-                descEn: 'Boot-time flag selecting how open_redirect intercepts syscall entry vs path lookup.',
-                descRu: 'Флаг загрузки: определяет способ перехвата openat на входе системного вызова.'
-            }
+            { name: 'su_ctx', type: 'str', live: true, shortEn: 'SU process context', shortRu: 'Контекст SU процесса', detailEn: 'Default: u:r:su:s0.', detailRu: 'Строка SELinux-контекста root/SU (по умолчанию u:r:su:s0).' },
+            { name: 'avc_su_ctx', type: 'str', live: true, shortEn: 'Source SU context for AVC spoof', shortRu: 'Исходный SU контекст AVC', detailEn: 'Audit source context masked by avc_spoof.', detailRu: 'Искомый SU-контекст в сообщениях audit для замены.' },
+            { name: 'avc_priv_app_ctx', type: 'str', live: true, shortEn: 'Replacement priv_app AVC context', shortRu: 'Подменный контекст AVC', detailEn: 'Replacement context string shown instead of su in AVC logs.', detailRu: 'Нейтральный контекст, заменяющий su в AVC логах.' },
+            { name: 'or_su_ctx', type: 'str', live: true, shortEn: 'SU context check for OpenRedirect', shortRu: 'Контекст SU для OpenRedirect', detailEn: 'Exempt root context check used by OpenRedirect scheme 2.', detailRu: 'Контекст, считающийся SU при фильтрации OpenRedirect.' },
+            { name: 'or_entry', type: 'bool', live: false, shortEn: 'OpenRedirect entry hook mode (reboot)', shortRu: 'Режим entry-хука OpenRedirect', detailEn: 'Boot flag switching open_redirect syscall entry capture.', detailRu: 'Флаг загрузки способа перехвата openat.' }
         ]
     },
     {
-        id: 'uname',
-        titleEn: 'Uname & Bootconfig Parameters',
-        titleRu: 'Параметры Uname и Bootconfig',
-        subEn: 'Direct kernel module parameters backing utsname and cmdline spoofing.',
-        subRu: 'Параметры ядра, отвечающие за подмену uname и cmdline/bootconfig.',
+        id: 'uname', titleEn: 'Uname & Bootconfig', titleRu: 'Uname и Bootconfig',
         items: [
-            {
-                name: 'uname_spoof_enabled', type: 'bool', live: true,
-                titleEn: 'Enable Uname Spoofing', titleRu: 'Включить подмену uname',
-                descEn: 'Master switch for spoofing uname()->release and version for non-SU apps.',
-                descRu: 'Главный переключатель подмены версии ядра (uname -r / -v) для обычных приложений.'
-            },
-            {
-                name: 'release', type: 'str', live: true,
-                titleEn: 'Spoofed utsname.release', titleRu: 'Подменная строка release (uname -r)',
-                descEn: 'Replacement kernel release string (max 64 chars). Enter "default" to reset back to real kernel release.',
-                descRu: 'Заменяемая строка версии ядра (до 64 символов). Введите «default» для возврата оригинала.'
-            },
-            {
-                name: 'version', type: 'str', live: true,
-                titleEn: 'Spoofed utsname.version', titleRu: 'Подменная строка version (uname -v)',
-                descEn: 'Replacement kernel build string (#1 SMP PREEMPT ...). Enter "default" to reset.',
-                descRu: 'Заменяемая строка сборки ядра (#1 SMP PREEMPT ...). «default» сбрасывает на оригинал.'
-            },
-            {
-                name: 'bootconfig', type: 'str', live: true,
-                titleEn: 'Fake cmdline / bootconfig param', titleRu: 'Подменный текст bootconfig',
-                descEn: 'Text returned when non-SU apps read /proc/cmdline or /proc/bootconfig.',
-                descRu: 'Строка, которую видят приложения при чтении /proc/cmdline или /proc/bootconfig.'
-            }
+            { name: 'uname_spoof_enabled', type: 'bool', live: true, shortEn: 'Enable uname release/version spoofing', shortRu: 'Включить подмену uname', detailEn: 'Master switch for uname() spoofing.', detailRu: 'Включает/отключает подмену release и version в uname().' },
+            { name: 'release', type: 'str', live: true, shortEn: 'Spoofed utsname.release', shortRu: 'Строка release (uname -r)', detailEn: 'Max 64 chars; "default" resets to stock.', detailRu: 'Подменная строка версии ядра (до 64 симв., «default» = сброс).' },
+            { name: 'version', type: 'str', live: true, shortEn: 'Spoofed utsname.version', shortRu: 'Строка version (uname -v)', detailEn: 'Max 64 chars; "default" resets to stock.', detailRu: 'Подменная строка сборки (до 64 симв., «default» = сброс).' },
+            { name: 'bootconfig', type: 'str', live: true, shortEn: 'Fake cmdline / bootconfig text', shortRu: 'Подменный cmdline / bootconfig', detailEn: 'Returned to apps reading /proc/cmdline or /proc/bootconfig.', detailRu: 'Подменная строка для /proc/cmdline и /proc/bootconfig.' }
         ]
     }
 ];
 
 const MANAGER_PROFILES = {
+    bakasu: {
+        label: 'BakaSU',
+        native: new Set(['hide_sus_mnts', 'avc_spoof', 'enable_log', 'uname', 'bootconfig', 'sus_path', 'sus_kstat', 'sus_map'])
+    },
     sukisu_nova: {
         label: 'SukiSU-Nova',
-        native: new Set([
-            'hide_sus_mnts', 'avc_spoof', 'enable_log', 'uname', 'bootconfig',
-            'priority_uid_filter', 'sus_path_uid_filter', 'sus_path', 'sus_map',
-            'sus_kstat', 'open_redirect'
-        ])
+        native: new Set(['hide_sus_mnts', 'avc_spoof', 'enable_log', 'uname', 'bootconfig', 'priority_uid_filter', 'sus_path_uid_filter', 'sus_path', 'sus_map', 'sus_kstat', 'open_redirect'])
     },
     sukisu_ultra: {
         label: 'SukiSU-Ultra',
-        native: new Set([
-            'hide_sus_mnts', 'avc_spoof', 'enable_log', 'uname', 'bootconfig',
-            'sus_path_uid_filter', 'sus_path', 'sus_map', 'sus_kstat'
-        ])
+        native: new Set(['hide_sus_mnts', 'avc_spoof', 'enable_log', 'uname', 'bootconfig', 'sus_path_uid_filter', 'sus_path', 'sus_map', 'sus_kstat'])
     },
     finasu: {
-        label: 'FinaSU / ReSukiSU',
-        native: new Set([
-            'hide_sus_mnts', 'avc_spoof', 'enable_log', 'uname', 'bootconfig',
-            'sus_path', 'sus_kstat', 'sus_map'
-        ])
+        label: 'FinaSU',
+        native: new Set(['hide_sus_mnts', 'avc_spoof', 'enable_log', 'uname', 'bootconfig', 'sus_path', 'sus_kstat', 'sus_map'])
     },
     ksu_next: { label: 'KernelSU Next', native: new Set() },
-    bakasu: { label: 'BakaSU', native: new Set() },
     apatch: { label: 'APatch', native: new Set() },
     ksu: { label: 'KernelSU', native: new Set() },
     unknown: { label: 'Root Manager', native: new Set() }
 };
 
 function detectBrowserLang() {
-    const saved = localStorage.getItem('susfs_lang');
-    if (saved === 'ru' || saved === 'en' || saved === 'auto') return saved;
-    return 'auto';
+    const s = localStorage.getItem('susfs_lang');
+    return (s === 'ru' || s === 'en' || s === 'auto') ? s : 'auto';
 }
 
 const state = {
     langSetting: detectBrowserLang(),
     lang: (navigator.language || '').toLowerCase().startsWith('ru') ? 'ru' : 'en',
-    advMode: localStorage.getItem('susfs_adv_mode') === '1',
     featureScope: localStorage.getItem('susfs_feat_scope') || 'missing',
+    paramsScope: localStorage.getItem('susfs_params_scope') || 'all',
     mgrProfile: localStorage.getItem('susfs_mgr_profile') || 'auto',
     activeView: 'view-home',
     dirtyBoot: false,
     snap: null,
-    parsed: null
+    parsed: null,
+    lkmScan: null
 };
 
 const tr = (en, ru) => state.lang === 'ru' ? (ru || en) : en;
@@ -725,7 +453,7 @@ function showToast(msg) {
     el.textContent = msg;
     el.classList.add('show');
     clearTimeout(showToast._t);
-    showToast._t = setTimeout(() => el.classList.remove('show'), 2400);
+    showToast._t = setTimeout(() => el.classList.remove('show'), 2200);
 }
 
 function toBase64(str) {
@@ -735,23 +463,19 @@ function toBase64(str) {
     return btoa(bin);
 }
 
-function shQ(s) {
-    return "'" + String(s).replace(/'/g, "'\"'\"'") + "'";
-}
+function shQ(s) { return "'" + String(s).replace(/'/g, "'\"'\"'") + "'"; }
 
 function cmdWriteFile(path, text) {
-    const b64 = toBase64(text);
-    return `mkdir -p ${CFGDIR} && printf '%s' ${shQ(b64)} | (base64 -d 2>/dev/null || toybox base64 -d) > ${shQ(path + '.tmp')} && mv -f ${shQ(path + '.tmp')} ${shQ(path)}`;
+    return `mkdir -p ${CFGDIR} && printf '%s' ${shQ(toBase64(text))} | (base64 -d 2>/dev/null || toybox base64 -d) > ${shQ(path + '.tmp')} && mv -f ${shQ(path + '.tmp')} ${shQ(path)}`;
 }
 
-/* ---- Snapshot Collection ---- */
+/* ---- Snapshot Command ---- */
 const SNAPSHOT_CMD = [
     ['LOCALE', 'v=$(getprop persist.sys.locale 2>/dev/null); [ -n "$v" ] || v=$(getprop persist.sys.language 2>/dev/null); [ -n "$v" ] || v=$(getprop ro.product.locale 2>/dev/null); printf "%s\\n" "$v"'],
     ['SYS_LOADED', '[ -d /sys/module/susfs_guard_lkm ] && echo 1 || echo 0'],
     ['PROC_BUILTIN', '[ -e /proc/susfs_path ] && echo 1 || echo 0'],
     ['KO_VER', 'cat /sys/module/susfs_guard_lkm/version 2>/dev/null'],
     ['MOD_PROP', `cat ${MODDIR}/module.prop 2>/dev/null`],
-    ['UPD_PROP', `cat ${UPDDIR}/module.prop 2>/dev/null`],
     ['UPD_PENDING', `[ -d ${UPDDIR} ] && echo 1 || echo 0`],
     ['BOOT_ID', 'cat /proc/sys/kernel/random/boot_id 2>/dev/null'],
     ['EARLY_STATE', `cat ${MODDIR}/early_state 2>/dev/null`],
@@ -775,9 +499,8 @@ const SNAPSHOT_CMD = [
     ['SYS_PARAMS', 'for f in /sys/module/susfs_guard_lkm/parameters/*; do [ -e "$f" ] || continue; echo "${f##*/}=$(cat "$f" 2>/dev/null | head -n 1)"; done'],
     ['CTL_VER', `[ -x ${CTLBIN} ] && ${CTLBIN} version 2>/dev/null || true`],
     ['CTL_VAR', `[ -x ${CTLBIN} ] && ${CTLBIN} variant 2>/dev/null || true`],
-    ['MGR_PKGS', "pm list packages 2>/dev/null | grep -E 'sukisu|finasu|bakasu|resukisu|wildksu|rifsxd|kernelsu|apatch' || true"],
+    ['MGR_META', "for p in $(pm list packages 2>/dev/null | grep -iE 'sukisu|finasu|bakasu|resukisu|wildksu|rifsxd|kernelsu|apatch|kowsu' | cut -d: -f2); do echo \"PKG:$p\"; dumpsys package \"$p\" 2>/dev/null | grep -E 'versionName=' | head -n 1; done"],
     ['KSU_VER', '(ksud -V || /data/adb/ksu/bin/ksud -V || /data/adb/apd -V) 2>/dev/null || true'],
-    ['KSU_HELP', '(ksud susfs --help || /data/adb/ksu/bin/ksud susfs --help) 2>/dev/null | head -n 50 || true'],
     ['MOD_IDS', 'ls -1 /data/adb/modules 2>/dev/null || true'],
     ['PERSIST_RT', `cat ${CFGDIR}/runtime.conf 2>/dev/null || true`],
     ['PERSIST_PARAMS', `cat ${CFGDIR}/params.conf 2>/dev/null || true`],
@@ -806,12 +529,8 @@ function parseSections(raw) {
     return out;
 }
 
-function parseProp(txt, key) {
-    const m = txt.match(new RegExp(`^${key}=(.*)$`, 'm'));
-    return m ? m[1].trim() : '';
-}
-
-function parseKV(txt) {
+const parseProp = (txt, key) => { const m = txt.match(new RegExp(`^${key}=(.*)$`, 'm')); return m ? m[1].trim() : ''; };
+const parseKV = (txt) => {
     const out = {};
     for (const line of (txt || '').split(/\r?\n/)) {
         const s = line.trim();
@@ -820,45 +539,47 @@ function parseKV(txt) {
         if (eq > 0) out[line.slice(0, eq).trim()] = line.slice(eq + 1);
     }
     return out;
-}
-
+};
 const parseLines = (txt) => (txt || '').split(/\r?\n/).map(s => s.trim()).filter(s => s && !s.startsWith('#'));
-const countNonEmpty = (txt) => txt ? txt.split(/\r?\n/).filter(l => l.trim().length > 0).length : 0;
+const countNonEmpty = (txt) => txt ? txt.split(/\r?\n/).filter(l => l.trim().length > 0 && !l.trim().startsWith('#')).length : 0;
 const boolVal = (v) => v === '1' || v === 'Y' || v === 'y' || v === 'true';
 
+/* Fixed manager detection: BakaSU / ReSukiSU checked BEFORE SukiSU-Nova */
 function detectManager(s) {
-    const pkgs = (s.MGR_PKGS || '').toLowerCase();
+    const meta = (s.MGR_META || '').toLowerCase();
     const kver = (s.KSU_VER || '').toLowerCase();
-    const help = (s.KSU_HELP || '').toLowerCase();
+    const combined = meta + '\n' + kver;
     const hasSusfs4Ksu = parseLines(s.MOD_IDS || '').includes('susfs4ksu');
 
     let key = 'unknown';
-    if (pkgs.includes('finasu') || kver.includes('finasu')) key = 'finasu';
-    else if (pkgs.includes('nova') || kver.includes('nova') || (pkgs.includes('sukisu') && help.includes('open_redirect'))) key = 'sukisu_nova';
-    else if (pkgs.includes('sukisu') || kver.includes('sukisu')) key = 'sukisu_ultra';
-    else if (pkgs.includes('resukisu') || pkgs.includes('wildksu') || kver.includes('resukisu')) key = 'finasu';
-    else if (pkgs.includes('rifsxd') || kver.includes('next')) key = 'ksu_next';
-    else if (pkgs.includes('bakasu') || kver.includes('bakasu')) key = 'bakasu';
-    else if (pkgs.includes('apatch') || kver.includes('apatch')) key = 'apatch';
-    else if (pkgs.includes('kernelsu') || kver.includes('ksud')) key = 'ksu';
+    if (combined.includes('bakasu') || combined.includes('resukisu')) key = 'bakasu';
+    else if (combined.includes('finasu') || combined.includes('wildksu')) key = 'finasu';
+    else if (combined.includes('nova')) key = 'sukisu_nova';
+    else if (combined.includes('sukisu')) key = 'sukisu_ultra';
+    else if (combined.includes('rifsxd') || combined.includes('next')) key = 'ksu_next';
+    else if (combined.includes('apatch')) key = 'apatch';
+    else if (combined.includes('kernelsu') || combined.includes('ksud')) key = 'ksu';
 
     const profile = MANAGER_PROFILES[key] || MANAGER_PROFILES.unknown;
     const native = new Set(profile.native);
     if (hasSusfs4Ksu) {
         ['hide_sus_mnts', 'avc_spoof', 'enable_log', 'uname', 'bootconfig', 'sus_path', 'sus_kstat', 'sus_map'].forEach(x => native.add(x));
     }
-    if (help.includes('priority')) native.add('priority_uid_filter');
-    if (help.includes('open_redirect')) native.add('open_redirect');
-    if (help.includes('sus_path_uid')) native.add('sus_path_uid_filter');
-
     return { key, label: profile.label, hasSusfs4Ksu, native };
 }
 
 function effectiveNativeSet(p) {
     if (state.mgrProfile === 'none') return new Set();
+    if (state.mgrProfile === 'bakasu') return MANAGER_PROFILES.bakasu.native;
     if (state.mgrProfile === 'finasu') return MANAGER_PROFILES.finasu.native;
     if (state.mgrProfile === 'sukisu') return MANAGER_PROFILES.sukisu_nova.native;
     return p.manager.native;
+}
+
+function parseHideModulesNames(raw) {
+    const m = (raw || '').match(/^names:(.*)$/m);
+    if (!m) return [];
+    return m[1].trim().split(/\s+/).filter(Boolean);
 }
 
 function parseTelemetry(s) {
@@ -883,19 +604,18 @@ function parseTelemetry(s) {
     else if (/ksud boot-info current-kmi:/i.test(loadLog)) kmiMode = 'ksud';
     else if (sysLoaded || kmiMatches) kmiMode = 'auto';
 
-    const activeKmi = earlyActive && earlyLines[1]
-        ? earlyLines[1].split(' ')[0]
-        : (kmiMatches ? kmiMatches[kmiMatches.length - 1] : (s.KMI_OVERRIDE || ''));
-
+    const activeKmi = earlyActive && earlyLines[1] ? earlyLines[1].split(' ')[0] : (kmiMatches ? kmiMatches[kmiMatches.length - 1] : (s.KMI_OVERRIDE || ''));
     const sysParams = parseKV(s.SYS_PARAMS);
     const persistParams = parseKV(s.PERSIST_PARAMS);
     const persistRt = parseKV(s.PERSIST_RT);
-
     const klogVal = s.ENABLE_LOG || sysParams.enable_log || persistRt.enable_log || '';
     const avcVal = s.AVC_SPOOF || persistRt.avc_spoof || '';
 
+    const activeHiddenMods = parseHideModulesNames(s.HIDE_MODULES);
+
+    /* Clean human-readable layer summaries */
     const layers = Object.keys(LAYER_DETAILS).map(id => {
-        let dot = 'off', meta = '';
+        let dot = 'off', meta = '', extraDetail = '';
         if (id === 'open_redirect') {
             const n = countNonEmpty(s.OPEN_REDIRECT) || parseLines(s.PERSIST_REDIR).length;
             dot = n > 0 ? 'on' : ((sysLoaded || procBuiltin) ? 'mid' : 'off');
@@ -909,43 +629,51 @@ function parseTelemetry(s) {
             dot = n > 0 ? 'on' : ((sysLoaded || procBuiltin) ? 'mid' : 'off');
             meta = `${n} ${tr('rules', 'правил')}`;
         } else if (id === 'sus_mount') {
-            const m = sysParams.mount_stat || s.MOUNT_STAT || '';
-            const h = countNonEmpty(s.HIDE_MOUNTS);
-            dot = (m || h > 0) ? 'on' : ((sysLoaded || procBuiltin) ? 'mid' : 'off');
-            meta = m ? m.split(/\s+/).slice(0, 3).join(' ') : (h ? `${h} prefixes` : tr('Ready', 'Готов'));
+            const ms = s.MOUNT_STAT || '';
+            const hideOn = /\bhide=1\b/.test(ms);
+            const probes = (ms.match(/show_probes=([0-9]+\/[0-9]+)/) || [])[1];
+            const hits = parseInt((ms.match(/ident:\s*hits=(\d+)/) || [])[1] || '0', 10);
+            const pref = parseInt((ms.match(/keep:\s*prefixes=(\d+)/) || [])[1] || '0', 10) || parseLines(s.PERSIST_HIDE_MNTS).length;
+            dot = (hideOn || pref > 0) ? 'on' : ((sysLoaded || procBuiltin) ? 'mid' : 'off');
+            if (hideOn) meta = tr(`${probes || '3/3'} hooks · ${hits} hidden`, `Хуки ${probes || '3/3'} · скрытий: ${hits}`);
+            else if (pref > 0) meta = `${pref} ${tr('prefixes', 'префиксов')}`;
+            else meta = (sysLoaded || procBuiltin) ? tr('Ready', 'Готов') : tr('Off', 'Выкл');
+            extraDetail = ms;
         } else if (id === 'sus_map') {
             const n = parseLines(s.PERSIST_MAP).length;
             dot = (n > 0 || (sysParams.map_ino && sysParams.map_ino !== '0')) ? 'on' : ((sysLoaded || procBuiltin) ? 'mid' : 'off');
-            meta = n ? `${n} ${tr('rules', 'правил')}` : tr('Armed', 'Активен');
+            meta = n ? `${n} ${tr('rules', 'правил')}` : tr('Armed', 'Готов');
         } else if (id === 'uname') {
             const on = boolVal(sysParams.uname_spoof_enabled || '');
             dot = on ? 'on' : ((sysLoaded || procBuiltin) ? 'mid' : 'off');
-            meta = on ? (sysParams.release || persistRt.uname_release || 'custom') : tr('Default', 'Сток');
+            meta = on ? (sysParams.release || persistRt.uname_release || tr('Custom', 'Свой')) : tr('Stock', 'Сток');
         } else if (id === 'spoof_cmdline') {
             const on = !!(sysParams.bootconfig || s.PERSIST_BOOTCFG);
             dot = on ? 'on' : ((sysLoaded || procBuiltin) ? 'mid' : 'off');
-            meta = on ? tr('Spoofed', 'Подменён') : tr('Default', 'Сток');
+            meta = on ? tr('Spoofed', 'Подменён') : tr('Stock', 'Сток');
         } else if (id === 'priority_uid') {
-            const line = s.PRIORITY_UID || '';
-            dot = line && !/0\s*apps/i.test(line) ? 'on' : ((sysLoaded || procBuiltin) ? 'mid' : 'off');
-            meta = line ? line.split(/\r?\n/)[0].slice(0, 24) : tr('Armed', 'Готов');
+            const pr = s.PRIORITY_UID || '';
+            const filtMatch = pr.match(/filtered:\s*(\d+)\s+uid\(s\)/i);
+            const hitsMatch = pr.match(/hits[=:]\s*(\d+)/i);
+            const cnt = filtMatch ? parseInt(filtMatch[1], 10) : 0;
+            const hits = hitsMatch ? parseInt(hitsMatch[1], 10) : 0;
+            dot = cnt > 0 ? 'on' : ((sysLoaded || procBuiltin) ? 'mid' : 'off');
+            meta = pr ? tr(`${cnt} UIDs filtered` + (hits ? ` · ${hits} hits` : ''), `Фильтр: ${cnt} UID` + (hits ? ` · ${hits} перехв.` : '')) : tr('Ready', 'Готов');
+            extraDetail = pr;
         }
-        return { id, dot, meta };
+        return { id, dot, meta, extraDetail };
     });
 
     return {
         locale: s.LOCALE || '',
-        sysLoaded,
-        procBuiltin,
-        loadState,
+        sysLoaded, procBuiltin, loadState,
         koVer: s.KO_VER || '',
         modVer: parseProp(s.MOD_PROP, 'version'),
         updPending: s.UPD_PENDING === '1',
         kernel: s.KERNEL || '',
         kmis: (s.KMIS || '').split(/\r?\n/).map(x => x.trim()).filter(Boolean),
         kmiOverride: s.KMI_OVERRIDE || '',
-        activeKmi,
-        kmiMode,
+        activeKmi, kmiMode,
         probeMap: s.PROBE_MAP === '1',
         inProcModules: s.IN_PROC_MODULES === '1',
         exposeProc: s.EXPOSE_PROC ? boolVal(s.EXPOSE_PROC) : null,
@@ -955,13 +683,11 @@ function parseTelemetry(s) {
         avcOn: avcVal ? boolVal(avcVal) : false,
         hideMntsOn: persistRt.hide_sus_mnts ? boolVal(persistRt.hide_sus_mnts) : false,
         selinuxForceOn: sysParams.selinux_hide_force ? boolVal(sysParams.selinux_hide_force) : boolVal(persistRt.selinux_hide_force || '0'),
-        ctlVer: s.CTL_VER || '',
-        ctlVar: s.CTL_VAR || '',
+        ctlVer: s.CTL_VER || '', ctlVar: s.CTL_VAR || '',
         manager: detectManager(s),
-        sysParams,
-        persistParams,
-        persistRt,
+        sysParams, persistParams, persistRt,
         persistBootcfg: s.PERSIST_BOOTCFG || '',
+        activeHiddenMods,
         lists: {
             sus_path: parseLines(s.PERSIST_PATH),
             sus_path_loop: parseLines(s.PERSIST_PATH_LOOP),
@@ -971,13 +697,11 @@ function parseTelemetry(s) {
             hide_modules: parseLines(s.PERSIST_HIDE_MODS),
             hide_mounts: parseLines(s.PERSIST_HIDE_MNTS)
         },
-        layers,
-        loadLog,
-        applyLog: s.APPLY_LOG || ''
+        layers, loadLog, applyLog: s.APPLY_LOG || ''
     };
 }
 
-/* ---- Persistence + Live Application ---- */
+/* ---- Persistence + Live Execution ---- */
 async function persistKV(filePath, key, val) {
     const raw = filePath.endsWith('params.conf') ? (state.snap?.PERSIST_PARAMS || '') : (state.snap?.PERSIST_RT || '');
     const map = parseKV(raw);
@@ -1001,7 +725,47 @@ async function execCtlOrProc(ctlArgs, procNode, procPayload) {
     await runShell(`{ ${cmds.join(' || ')}; }`);
 }
 
-/* ---- UI Helpers ---- */
+/* ---- Built-in LKM Scanner for hide_modules ---- */
+const SUSPICIOUS_LKM_RE = /uran|nomount|susfs|ksu|kernelsu|apatch|kpm|magisk|zygisk|lsposed|guard|hide|overlay/i;
+async function scanLoadedModules() {
+    const cmd = [
+        'printf "@@PROC@@\\n"; cat /proc/modules 2>/dev/null || true',
+        'printf "\\n@@HIDE@@\\n"; cat /proc/susfs_hide_modules 2>/dev/null || true',
+        'printf "\\n@@SYS@@\\n"; ls -1 /sys/module 2>/dev/null || true'
+    ].join('; ');
+    const r = await execCmd(cmd);
+    const out = r.stdout || '';
+    const procM = out.match(/@@PROC@@\r?\n([\s\S]*?)\r?\n@@HIDE@@/);
+    const hideM = out.match(/@@HIDE@@\r?\n([\s\S]*?)\r?\n@@SYS@@/);
+    const sysM = out.match(/@@SYS@@\r?\n([\s\S]*)$/);
+
+    const loaded = [];
+    const loadedNames = new Set();
+    for (const line of (procM ? procM[1] : '').split(/\r?\n/)) {
+        const s = line.trim();
+        if (!s) continue;
+        const parts = s.split(/\s+/);
+        const name = parts[0];
+        if (!name || loadedNames.has(name)) continue;
+        loadedNames.add(name);
+        const oot = /\([A-Z]*[OE][A-Z]*\)/.test(s) || SUSPICIOUS_LKM_RE.test(name);
+        loaded.push({ name, oot });
+    }
+
+    const hiddenActive = new Set(parseHideModulesNames(hideM ? hideM[1] : ''));
+    const sysNames = (sysM ? sysM[1] : '').split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+    for (const sn of sysNames) {
+        if (!loadedNames.has(sn) && SUSPICIOUS_LKM_RE.test(sn)) {
+            loaded.push({ name: sn, oot: true, sysOnly: true });
+            loadedNames.add(sn);
+        }
+    }
+
+    state.lkmScan = { loaded, hiddenActive, at: Date.now() };
+    return state.lkmScan;
+}
+
+/* ---- Compact Card Builders ---- */
 function makeChip(text, cls = '') {
     const c = document.createElement('span');
     c.className = 'md-chip' + (cls ? ' ' + cls : '');
@@ -1009,18 +773,19 @@ function makeChip(text, cls = '') {
     return c;
 }
 
-function makeExplain(whatEn, whatRu, exEn, exRu) {
-    const box = document.createElement('div');
-    box.className = 'explain-box';
-    const d1 = document.createElement('div');
-    d1.innerHTML = `<b>${tr('What it does:', 'Что делает:')}</b> ${tr(whatEn, whatRu)}`;
-    box.appendChild(d1);
-    if (exEn || exRu) {
-        const d2 = document.createElement('div');
-        d2.innerHTML = `<b>${tr('Tip / Example:', 'Совет / Пример:')}</b> ${tr(exEn, exRu)}`;
-        box.appendChild(d2);
-    }
-    return box;
+function makeInfoBtn(title, detailText) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'icon-action-btn ghost';
+    b.setAttribute('aria-label', 'Info');
+    const ic = document.createElement('md-icon');
+    setIcon(ic, 'info');
+    b.appendChild(ic);
+    b.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openInfoDialog(title, detailText);
+    });
+    return b;
 }
 
 function makeMdSwitch(checked, onChange) {
@@ -1058,13 +823,21 @@ function buildFeatureCard(meta, isNative) {
 
     const top = document.createElement('div');
     top.className = 'feat-top-row';
-    const titleCol = document.createElement('div');
-    titleCol.className = 'feat-title-col';
+    const col = document.createElement('div');
+    col.className = 'feat-title-col';
 
+    const line = document.createElement('div');
+    line.className = 'feat-title-line';
     const h3 = document.createElement('h3');
     h3.className = 'feat-title';
     h3.textContent = tr(meta.titleEn, meta.titleRu);
-    titleCol.appendChild(h3);
+    line.appendChild(h3);
+    col.appendChild(line);
+
+    const sub = document.createElement('p');
+    sub.className = 'feat-summary';
+    sub.textContent = tr(meta.shortEn, meta.shortRu);
+    col.appendChild(sub);
 
     const chips = document.createElement('div');
     chips.className = 'chip-row';
@@ -1072,23 +845,21 @@ function buildFeatureCard(meta, isNative) {
     else if (isNative) chips.appendChild(makeChip(t('badge_in_mgr')));
     else chips.appendChild(makeChip(t('badge_missing'), 'primary'));
     chips.appendChild(makeChip(t(meta.bootOnly ? 'badge_boot' : 'badge_live'), meta.bootOnly ? 'secondary' : 'ok'));
-    titleCol.appendChild(chips);
-    top.appendChild(titleCol);
+    col.appendChild(chips);
+    top.appendChild(col);
 
-    if (meta.type === 'toggle') {
-        top.appendChild(makeMdSwitch(meta.checked, meta.onToggle));
-    }
+    const acts = document.createElement('div');
+    acts.className = 'feat-actions';
+    acts.appendChild(makeInfoBtn(tr(meta.titleEn, meta.titleRu), tr(meta.detailEn, meta.detailRu)));
+    if (meta.type === 'toggle') acts.appendChild(makeMdSwitch(meta.checked, meta.onToggle));
+    top.appendChild(acts);
     card.appendChild(top);
 
-    card.appendChild(makeExplain(meta.whatEn, meta.whatRu, meta.exEn, meta.exRu));
-
-    if (meta.renderControls) {
-        card.appendChild(meta.renderControls());
-    }
+    if (meta.renderControls) card.appendChild(meta.renderControls());
     return card;
 }
 
-/* ---- Render Views ---- */
+/* ---- Render Home ---- */
 function renderHome(p) {
     const hc = $('home-status-card');
     hc.classList.remove('inactive');
@@ -1102,27 +873,25 @@ function renderHome(p) {
         title.textContent = t('state_' + (p.loadState === 'loaded' ? 'active' : p.loadState));
         badge.textContent = p.loadState === 'early' ? 'EARLY' : (p.loadState === 'builtin' ? 'BUILTIN' : 'LKM');
         const activeLayers = p.layers.filter(l => l.dot === 'on').length;
-        sub.textContent = `${p.manager.label} • ${activeLayers}/8 ${tr('layers active', 'слоёв активно')} • ${p.inProcModules ? tr('visible', 'виден') : tr('hidden', 'скрыт')}`;
+        sub.textContent = `${p.manager.label} · ${activeLayers}/8 ${tr('layers active', 'слоёв активно')} · ${p.inProcModules ? tr('visible', 'виден') : tr('hidden', 'скрыт')}`;
     } else {
         hc.classList.add('inactive');
         setIcon(stIcon, 'error');
         title.textContent = p.loadState === 'failed' ? t('state_failed') : t('state_wait');
         badge.textContent = p.loadState === 'failed' ? 'ERR' : 'WAIT';
-        sub.textContent = tr('Tap to inspect kernel load.log', 'Нажмите, чтобы открыть load.log');
+        sub.textContent = tr('Tap card to view load.log', 'Нажмите для просмотра load.log');
     }
 
-    $('val-driver').textContent = `${p.koVer || (p.procBuiltin ? 'built-in' : '—')}  (zip ${p.modVer || '—'})`;
-    $('val-kernel').textContent = `${p.kernel || '—'}  [${p.activeKmi || '?'} · ${p.kmiMode}]`;
-    $('val-stealth').textContent = `${p.sysLoaded ? (p.inProcModules ? t('mod_visible') : t('mod_hidden')) : '—'} • ${p.probeMap ? t('probe_ready') : t('probe_missing')} • ${p.procNodes} /proc`;
-    $('val-manager').textContent = `${p.manager.label}${p.manager.hasSusfs4Ksu ? ' (+susfs4ksu)' : ''} • ${p.ctlVer ? `${p.ctlVer} ${p.ctlVar}` : tr('supercall n/a', 'supercall н/д')}`;
+    $('val-driver').textContent = `${p.koVer || (p.procBuiltin ? 'built-in' : '—')} (${p.modVer || '—'})`;
+    $('val-kernel').textContent = `${p.kernel || '—'} [${p.activeKmi || '?'} · ${p.kmiMode}]`;
+    $('val-stealth').textContent = `${p.sysLoaded ? (p.inProcModules ? t('mod_visible') : t('mod_hidden')) : '—'} · ${p.probeMap ? t('probe_ready') : t('probe_missing')} · ${p.procNodes} /proc`;
+    $('val-manager').textContent = `${p.manager.label}${p.manager.hasSusfs4Ksu ? ' + susfs4ksu' : ''} · ${p.ctlVer ? `${p.ctlVer} ${p.ctlVar}` : tr('supercall n/a', 'supercall н/д')}`;
 
     const rb = $('reboot-banner');
     if (p.updPending || state.dirtyBoot) {
         $('reboot-banner-text').textContent = t('pending_reboot');
         rb.classList.add('show');
-    } else {
-        rb.classList.remove('show');
-    }
+    } else rb.classList.remove('show');
 
     const lg = $('layers-grid');
     lg.innerHTML = '';
@@ -1136,18 +905,19 @@ function renderHome(p) {
                 <span class="state-dot ${l.dot}"></span>
             </div>
             <div class="layer-card-meta">${l.meta}</div>
-            <div class="layer-card-hint">${tr(det.shortEn, det.shortRu)}</div>
         `;
         card.addEventListener('click', () => {
-            openInfoDialog(l.id, `${tr(det.shortEn, det.shortRu)}\n\n${tr(det.detailEn, det.detailRu)}`);
+            const extra = l.extraDetail ? `\n\n${tr('Details:', 'Подробности:')}\n${l.extraDetail}` : '';
+            openInfoDialog(l.id, `${tr(det.shortEn, det.shortRu)}\n\n${tr(det.detailEn, det.detailRu)}${extra}`);
         });
         lg.appendChild(card);
     }
 }
 
+/* ---- Render Features ---- */
 function renderFeatures(p) {
     const native = effectiveNativeSet(p);
-    const showAll = state.advMode || state.featureScope === 'all';
+    const showAll = state.featureScope === 'all';
     $('pill-missing').classList.toggle('selected', !showAll);
     $('pill-all').classList.toggle('selected', showAll);
 
@@ -1191,12 +961,8 @@ function renderFeatures(p) {
                 await opts.onAdd(vals);
                 inputs.forEach(i => { if (i.tagName === 'INPUT') i.value = ''; });
                 showToast(t('saved_live'));
-            } catch (_) {
-                showToast(t('err_save'));
-            } finally {
-                btn.disabled = false;
-                refresh();
-            }
+            } catch (_) { showToast(t('err_save')); }
+            finally { btn.disabled = false; refresh(); }
         });
         row.appendChild(btn);
         wrap.appendChild(row);
@@ -1215,14 +981,9 @@ function renderFeatures(p) {
                 x.textContent = '×';
                 x.addEventListener('click', async () => {
                     x.disabled = true;
-                    try {
-                        await opts.onRemove(it);
-                        showToast(t('saved_live'));
-                    } catch (_) {
-                        showToast(t('err_save'));
-                    } finally {
-                        refresh();
-                    }
+                    try { await opts.onRemove(it); showToast(t('saved_live')); }
+                    catch (_) { showToast(t('err_save')); }
+                    finally { refresh(); }
                 });
                 ch.appendChild(sp);
                 ch.appendChild(x);
@@ -1237,10 +998,9 @@ function renderFeatures(p) {
         {
             id: 'selinux_hide_force', lkmOnly: true, type: 'toggle',
             titleEn: 'SELinux Force Hide', titleRu: 'Принудительное скрытие SELinux',
-            whatEn: 'Forces SusFS LKM to hide suspicious SELinux states, enforcing mismatches, and root context traces from user apps even if your root manager lacks this option.',
-            whatRu: 'Принудительно скрывает от приложений утечки состояния SELinux и контекстов root/su, даже если в вашем менеджере рута нет встроенного переключателя.',
-            exEn: 'Recommended ON when detectors flag SELinux status or on kernels with permissive debug domains.',
-            exRu: 'Рекомендуется ВКЛ, если детекторы рута ругаются на SELinux или кастомные домены.',
+            shortEn: 'Mask enforcing/SELinux domain leaks for apps', shortRu: 'Скрывать утечки SELinux и root-контекстов',
+            detailEn: 'Forces SusFS LKM to hide SELinux/enforcing state mismatches from non-root apps, useful when a manager has no native toggle.',
+            detailRu: 'Принудительно маскирует состояние SELinux и контексты su для приложений, если менеджер не делает этого сам. Рекомендуется включать при детектах SELinux.',
             checked: p.selinuxForceOn,
             onToggle: async (on) => {
                 await persistKV(`${CFGDIR}/runtime.conf`, 'selinux_hide_force', on ? '1' : '0');
@@ -1248,33 +1008,143 @@ function renderFeatures(p) {
             }
         },
         {
-            id: 'hide_modules', lkmOnly: true, type: 'list',
-            titleEn: 'Hide Kernel Modules (/proc/modules)', titleRu: 'Скрытие модулей ядра (/proc/modules)',
-            whatEn: 'Strips specified .ko kernel module names from /proc/modules, /sys/module queries, and kallsyms checks.',
-            whatRu: 'Полностью удаляет указанные имена загруженных .ko модулей из /proc/modules и фильтрует обращения к ним.',
-            exEn: 'Add "susfs_guard_lkm" or "uranmount" if an app scans /proc/modules directly.',
-            exRu: 'Добавьте «susfs_guard_lkm» или «uranmount», чтобы приложения не видели загруженные .ko драйверы.',
-            renderControls: makeRuleListControls({
-                fields: [{ type: 'text', placeholder: 'uranmount' }],
-                items: p.lists.hide_modules,
-                onAdd: async ([name]) => {
-                    const next = Array.from(new Set(p.lists.hide_modules.concat([name])));
+            id: 'hide_modules', lkmOnly: true, type: 'custom',
+            titleEn: 'Hide Kernel Modules (.ko)', titleRu: 'Скрытие модулей ядра (.ko)',
+            shortEn: 'Scan /proc/modules and tap any loaded module to hide it', shortRu: 'Сканируйте /proc/modules и скрывайте модули в 1 тап',
+            detailEn: 'Click Scan to read /proc/modules and /sys/module automatically. Recommended (out-of-tree) modules appear first so you can hide/show them without typing names manually.',
+            detailRu: 'Нажмите «Скан модулей» — WebUI сам прочитает /proc/modules и покажет сторонние/подозрительные модули (.ko), которые стоит скрыть от детекторов в одно нажатие.',
+            renderControls: () => {
+                const wrap = document.createElement('div');
+                wrap.className = 'input-stack';
+
+                const topRow = document.createElement('div');
+                topRow.className = 'input-row';
+                const scanBtn = document.createElement('button');
+                scanBtn.type = 'button';
+                scanBtn.className = 'btn-hot-action primary';
+                scanBtn.textContent = state.lkmScan
+                    ? tr('Rescan /proc/modules', 'Обновить скан')
+                    : tr('Scan loaded LKM', 'Скан модулей');
+                scanBtn.addEventListener('click', async () => {
+                    scanBtn.disabled = true;
+                    try { await scanLoadedModules(); renderFeatures(state.parsed); }
+                    catch (_) { showToast(t('err_save')); }
+                    finally { scanBtn.disabled = false; }
+                });
+                topRow.appendChild(scanBtn);
+
+                const manInp = document.createElement('input');
+                manInp.type = 'text';
+                manInp.className = 'md-input mono';
+                manInp.placeholder = tr('or type name...', 'или имя вручную...');
+                const manAdd = document.createElement('button');
+                manAdd.type = 'button';
+                manAdd.className = 'btn-hot-action tonal';
+                manAdd.textContent = t('add');
+                const doToggleMod = async (name, hide) => {
+                    const next = hide
+                        ? Array.from(new Set(p.lists.hide_modules.concat([name])))
+                        : p.lists.hide_modules.filter(x => x !== name);
                     await persistList('hide_modules.list', next);
-                    await execCtlOrProc(null, '/proc/susfs_hide_modules', `add ${name}`);
-                },
-                onRemove: async (it) => {
-                    await persistList('hide_modules.list', p.lists.hide_modules.filter(x => x !== it));
-                    await execCtlOrProc(null, '/proc/susfs_hide_modules', `del ${it}`);
+                    await execCtlOrProc(null, '/proc/susfs_hide_modules', `${hide ? 'add' : 'del'} ${name}`);
+                    if (state.lkmScan) {
+                        if (hide) state.lkmScan.hiddenActive.add(name);
+                        else state.lkmScan.hiddenActive.delete(name);
+                    }
+                    showToast(t('saved_live'));
+                    refresh();
+                };
+                manAdd.addEventListener('click', async () => {
+                    const name = manInp.value.trim();
+                    if (!name) return;
+                    manAdd.disabled = true;
+                    try { await doToggleMod(name, true); manInp.value = ''; }
+                    catch (_) { showToast(t('err_save')); }
+                    finally { manAdd.disabled = false; }
+                });
+                topRow.appendChild(manInp);
+                topRow.appendChild(manAdd);
+                wrap.appendChild(topRow);
+
+                /* Current persisted / active hidden chips */
+                const hiddenSet = new Set(p.lists.hide_modules.concat(p.activeHiddenMods || []));
+                if (state.lkmScan) state.lkmScan.hiddenActive.forEach(x => hiddenSet.add(x));
+                if (hiddenSet.size > 0) {
+                    const rowH = document.createElement('div');
+                    rowH.className = 'chip-row';
+                    for (const name of Array.from(hiddenSet).sort()) {
+                        const btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.className = 'lkm-chip hidden';
+                        btn.textContent = `✓ ${name} ×`;
+                        btn.title = tr('Tap to unhide', 'Нажмите, чтобы убрать из скрытия');
+                        btn.addEventListener('click', async () => {
+                            btn.disabled = true;
+                            try { await doToggleMod(name, false); } catch (_) { showToast(t('err_save')); btn.disabled = false; }
+                        });
+                        rowH.appendChild(btn);
+                    }
+                    wrap.appendChild(rowH);
                 }
-            })
+
+                /* Scanner results */
+                if (state.lkmScan) {
+                    const { loaded } = state.lkmScan;
+                    const rec = loaded.filter(m => m.oot && !hiddenSet.has(m.name));
+                    const rest = loaded.filter(m => !m.oot && !hiddenSet.has(m.name));
+                    if (rec.length > 0) {
+                        const lbl = document.createElement('div');
+                        lbl.className = 'feat-summary';
+                        lbl.textContent = tr(`Suggested to hide (${rec.length}):`, `Рекомендуем скрыть (${rec.length}):`);
+                        wrap.appendChild(lbl);
+                        const rowR = document.createElement('div');
+                        rowR.className = 'chip-row';
+                        for (const m of rec) {
+                            const b = document.createElement('button');
+                            b.type = 'button';
+                            b.className = 'lkm-chip warn';
+                            b.textContent = `+ ${m.name}`;
+                            b.addEventListener('click', async () => {
+                                b.disabled = true;
+                                try { await doToggleMod(m.name, true); } catch (_) { showToast(t('err_save')); b.disabled = false; }
+                            });
+                            rowR.appendChild(b);
+                        }
+                        wrap.appendChild(rowR);
+                    }
+                    if (rest.length > 0) {
+                        const det = document.createElement('details');
+                        det.className = 'scan-sub-details';
+                        const sum = document.createElement('summary');
+                        sum.textContent = tr(`Other /proc/modules (${rest.length})`, `Все остальные в /proc/modules (${rest.length})`);
+                        det.appendChild(sum);
+                        const rowA = document.createElement('div');
+                        rowA.className = 'chip-row';
+                        rowA.style.marginTop = '6px';
+                        for (const m of rest) {
+                            const b = document.createElement('button');
+                            b.type = 'button';
+                            b.className = 'lkm-chip';
+                            b.textContent = `+ ${m.name}`;
+                            b.addEventListener('click', async () => {
+                                b.disabled = true;
+                                try { await doToggleMod(m.name, true); } catch (_) { showToast(t('err_save')); b.disabled = false; }
+                            });
+                            rowA.appendChild(b);
+                        }
+                        det.appendChild(rowA);
+                        wrap.appendChild(det);
+                    }
+                }
+                return wrap;
+            }
         },
         {
             id: 'hide_mounts', lkmOnly: true, type: 'list',
-            titleEn: 'Hidden Mount Path Prefixes', titleRu: 'Скрытие точек монтирования по префиксу',
-            whatEn: 'Adds extra path prefixes hidden inside /proc/<pid>/mountinfo and /proc/mounts alongside normal sus_mount hiding.',
-            whatRu: 'Скрывает любые точки монтирования, путь которых начинается с заданного префикса, из /proc/<pid>/mountinfo.',
-            exEn: 'Examples: /debug_ramdisk, /data/adb/modules, /dev/.uranmount_img',
-            exRu: 'Примеры: /debug_ramdisk, /data/adb/modules, /dev/.uranmount_img',
+            titleEn: 'Hidden Mount Prefixes', titleRu: 'Скрытие префиксов mountinfo',
+            shortEn: 'Hide extra mount paths via /proc/susfs_hide_mounts', shortRu: 'Дополнительные пути для скрытия в mountinfo',
+            detailEn: 'Any mount point starting with the added prefix is hidden from non-SU /proc/pid/mountinfo. Examples: /debug_ramdisk, /data/adb/modules.',
+            detailRu: 'Любая точка монтирования с указанным префиксом скрывается из mountinfo обычных приложений. Примеры: /debug_ramdisk, /data/adb/modules.',
             renderControls: makeRuleListControls({
                 fields: [{ type: 'text', placeholder: '/debug_ramdisk' }],
                 items: p.lists.hide_mounts,
@@ -1291,11 +1161,10 @@ function renderFeatures(p) {
         },
         {
             id: 'hide_sus_mnts', lkmOnly: false, type: 'toggle',
-            titleEn: 'Hide SusFS Mounts for Apps', titleRu: 'Скрывать монтирования для не-SU процессов',
-            whatEn: 'Automatically hides root-created bind mounts and overlayfs module mounts for all non-SU processes via SusFS supercall.',
-            whatRu: 'Скрывает системные и модульные монтирования (bind / overlayfs) для всех процессов без прав SU через supercall ядра.',
-            exEn: 'Enable unless your apps explicitly need to inspect modified mount tables.',
-            exRu: 'Рекомендуется ВКЛ: скрывает следы оверлеев и bind-монтирований модулей.',
+            titleEn: 'Hide SusFS Mounts', titleRu: 'Скрытие SusFS монтирований',
+            shortEn: 'Hide root/overlay mounts for non-SU processes', shortRu: 'Скрывать монтирования от не-SU процессов',
+            detailEn: 'Automatically hides root bind and overlay mounts for unprivileged processes using the SusFS supercall.',
+            detailRu: 'Скрывает следы overlay и bind монтирований от обычных приложений через supercall ядра.',
             checked: p.hideMntsOn,
             onToggle: async (on) => {
                 await persistKV(`${CFGDIR}/runtime.conf`, 'hide_sus_mnts', on ? '1' : '0');
@@ -1304,11 +1173,10 @@ function renderFeatures(p) {
         },
         {
             id: 'avc_spoof', lkmOnly: false, type: 'toggle',
-            titleEn: 'AVC Audit Log Spoofing', titleRu: 'Маскировка AVC логов (SELinux)',
-            whatEn: 'Rewrites "u:r:su:s0" to a harmless priv_app context inside kernel AVC denial records so audit/logcat does not reveal root.',
-            whatRu: 'Заменяет упоминания «u:r:su:s0» в системных сообщениях SELinux audit (AVC) на нейтральный контекст priv_app.',
-            exEn: 'Keep ON if root managers or modules trigger SELinux audit entries.',
-            exRu: 'Включайте для защиты от проверки logcat/auditd на наличие SELinux denial от su.',
+            titleEn: 'AVC Log Spoofing', titleRu: 'Маскировка AVC логов',
+            shortEn: 'Replace su context in audit/AVC records', shortRu: 'Подмена su контекста в SELinux AVC',
+            detailEn: 'Rewrites u:r:su:s0 to priv_app in kernel audit messages so logcat/auditd reveals no root traces.',
+            detailRu: 'Заменяет u:r:su:s0 в SELinux audit-логах на нейтральный контекст priv_app.',
             checked: p.avcOn,
             onToggle: async (on) => {
                 await persistKV(`${CFGDIR}/runtime.conf`, 'avc_spoof', on ? '1' : '0');
@@ -1317,11 +1185,10 @@ function renderFeatures(p) {
         },
         {
             id: 'enable_log', lkmOnly: false, type: 'toggle',
-            titleEn: 'SusFS Kernel Debug Log', titleRu: 'Журнал работы SusFS в ядре',
-            whatEn: 'Enables verbose dmesg tracing of SusFS hooks and supercalls in real time without rebooting.',
-            whatRu: 'Включает подробную запись срабатываний SusFS в dmesg прямо на лету (без перезагрузки).',
-            exEn: 'Leave OFF normally; enable only while troubleshooting hidden paths or redirects.',
-            exRu: 'Обычный режим — ВЫКЛ. Включайте только при отладке правил.',
+            titleEn: 'Kernel Debug Log', titleRu: 'Логирование ядра (dmesg)',
+            shortEn: 'Live SusFS hook tracing toggle', shortRu: 'Живое включение логов SusFS в dmesg',
+            detailEn: 'Keep OFF for daily use; enable only when debugging path or mount hiding.',
+            detailRu: 'В обычном режиме держите выключенным; включайте лишь при проверке срабатывания правил.',
             checked: p.klogOn,
             onToggle: async (on) => {
                 await persistKV(`${CFGDIR}/runtime.conf`, 'enable_log', on ? '1' : '0');
@@ -1329,41 +1196,30 @@ function renderFeatures(p) {
             }
         },
         {
-            id: 'priority_uid_filter', lkmOnly: false, type: 'form',
-            titleEn: 'Priority UID Filter', titleRu: 'Фильтр Priority UID (скрытие приложений по UID)',
-            whatEn: 'Hides selected package UIDs from getpriority(), setpriority(), and ioprio_* syscalls so root detectors cannot discover installed root tools by probing UID ranges.',
-            whatRu: 'Не даёт детекторам (через вызовы getpriority/ioprio_get) проверять, установлен ли менеджер рута или LSPosed по номеру его UID.',
-            exEn: 'Comma-separated package names, e.g. org.lsposed.manager,com.termux',
-            exRu: 'Укажите имена пакетов через запятую, например: org.lsposed.manager,com.termux',
+            id: 'priority_uid_filter', lkmOnly: false, type: 'custom',
+            titleEn: 'Priority UID Filter', titleRu: 'Фильтр Priority UID',
+            shortEn: 'Hide manager/root apps from UID priority probes', shortRu: 'Скрыть пакеты от проверок UID в getpriority',
+            detailEn: 'Comma-separated packages (e.g. org.lsposed.manager,com.termux). Makes getpriority/ioprio_* return -EINVAL for their UIDs.',
+            detailRu: 'Укажите пакеты через запятую (например org.lsposed.manager,com.termux), чтобы детекторы не видели их UID через getpriority/ioprio_*.',
             renderControls: () => {
-                const wrap = document.createElement('div');
-                wrap.className = 'input-stack';
-                const inp = document.createElement('input');
-                inp.type = 'text';
-                inp.className = 'md-input mono';
-                inp.placeholder = 'com.example.tool,org.lsposed.manager';
-                inp.value = p.persistRt.priority_uid_filter === '__CLEAR__' ? '' : (p.persistRt.priority_uid_filter || '');
                 const row = document.createElement('div');
                 row.className = 'input-row';
-                row.appendChild(inp);
+                const inp = document.createElement('input');
+                inp.type = 'text'; inp.className = 'md-input mono';
+                inp.placeholder = 'org.lsposed.manager,com.termux';
+                inp.value = p.persistRt.priority_uid_filter === '__CLEAR__' ? '' : (p.persistRt.priority_uid_filter || '');
                 const applyB = document.createElement('button');
-                applyB.type = 'button';
-                applyB.className = 'btn-hot-action primary';
-                applyB.textContent = t('apply');
+                applyB.type = 'button'; applyB.className = 'btn-hot-action primary'; applyB.textContent = t('apply');
                 const clrB = document.createElement('button');
-                clrB.type = 'button';
-                clrB.className = 'btn-hot-action tonal';
-                clrB.textContent = t('reset');
+                clrB.type = 'button'; clrB.className = 'btn-hot-action tonal'; clrB.textContent = t('reset');
                 applyB.addEventListener('click', async () => {
-                    const v = inp.value.trim();
-                    if (!v) return;
+                    const v = inp.value.trim(); if (!v) return;
                     applyB.disabled = true;
                     try {
                         await persistKV(`${CFGDIR}/runtime.conf`, 'priority_uid_filter', v);
                         await execCtlOrProc(`priority-uid-filter ${shQ(v)}`, '/proc/susfs_priority_uid', `cover-set ${v}`);
                         showToast(t('saved_live'));
-                    } catch (_) { showToast(t('err_save')); }
-                    finally { applyB.disabled = false; refresh(); }
+                    } catch (_) { showToast(t('err_save')); } finally { applyB.disabled = false; refresh(); }
                 });
                 clrB.addEventListener('click', async () => {
                     clrB.disabled = true;
@@ -1371,225 +1227,168 @@ function renderFeatures(p) {
                         await persistKV(`${CFGDIR}/runtime.conf`, 'priority_uid_filter', null);
                         await execCtlOrProc(null, '/proc/susfs_priority_uid', 'clear');
                         showToast(t('saved_live'));
-                    } catch (_) { showToast(t('err_save')); }
-                    finally { clrB.disabled = false; refresh(); }
+                    } catch (_) { showToast(t('err_save')); } finally { clrB.disabled = false; refresh(); }
                 });
-                row.appendChild(applyB);
-                row.appendChild(clrB);
-                wrap.appendChild(row);
-                return wrap;
-            }
-        },
-        {
-            id: 'sus_path_uid_filter', lkmOnly: false, type: 'form',
-            titleEn: 'SusPath UID Allowlist (Exempt Apps)', titleRu: 'Исключения SusPath (доступ для доверенных)',
-            whatEn: 'Allows selected package UIDs to STILL see paths hidden by sus_path while all other apps receive ENOENT (Not Found).',
-            whatRu: 'Разрешает указанным доверенным приложениям (например Termux или файловым менеджерам) видеть скрытые через sus_path файлы, оставляя их невидимыми для остальных.',
-            exEn: 'Comma-separated packages, e.g. com.termux',
-            exRu: 'Пакеты через запятую, например: com.termux',
-            renderControls: () => {
-                const row = document.createElement('div');
-                row.className = 'input-row';
-                const inp = document.createElement('input');
-                inp.type = 'text';
-                inp.className = 'md-input mono';
-                inp.placeholder = 'com.termux';
-                inp.value = p.persistRt.sus_path_uid_filter || '';
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.className = 'btn-hot-action primary';
-                btn.textContent = t('apply');
-                btn.addEventListener('click', async () => {
-                    const v = inp.value.trim();
-                    btn.disabled = true;
-                    try {
-                        await persistKV(`${CFGDIR}/runtime.conf`, 'sus_path_uid_filter', v || null);
-                        if (v) await execCtlOrProc(`path-uid-filter ${shQ(v)}`, null, null);
-                        showToast(t('saved_live'));
-                    } catch (_) { showToast(t('err_save')); }
-                    finally { btn.disabled = false; refresh(); }
-                });
-                row.appendChild(inp);
-                row.appendChild(btn);
+                row.appendChild(inp); row.appendChild(applyB); row.appendChild(clrB);
                 return row;
             }
         },
         {
-            id: 'uname', lkmOnly: false, type: 'form',
-            titleEn: 'Uname Release & Version Spoofing', titleRu: 'Подмена uname (версия ядра)',
-            whatEn: 'Spoofs utsname release (uname -r) and build string (uname -v) seen by non-SU apps.',
-            whatRu: 'Подменяет версию (uname -r) и строку сборки (uname -v) ядра, видимые обычным приложениям.',
-            exEn: 'Use "default" in either box to keep or restore original stock string.',
-            exRu: 'Введите «default», чтобы оставить или вернуть оригинальную строку стокового ядра.',
+            id: 'sus_path_uid_filter', lkmOnly: false, type: 'custom',
+            titleEn: 'SusPath UID Allowlist', titleRu: 'Исключения SusPath (пакеты)',
+            shortEn: 'Exempt trusted packages from sus_path hiding', shortRu: 'Разрешить выбранным пакетам видеть sus_path',
+            detailEn: 'Comma-separated packages that can still read paths hidden by sus_path.',
+            detailRu: 'Указанные через запятую пакеты (например com.termux) продолжат видеть скрытые через sus_path файлы.',
             renderControls: () => {
-                const wrap = document.createElement('div');
-                wrap.className = 'input-stack';
-                const rel = document.createElement('input');
-                rel.type = 'text';
-                rel.className = 'md-input mono';
-                rel.placeholder = `release (${p.kernel || '5.15.148-android13'})`;
+                const row = document.createElement('div'); row.className = 'input-row';
+                const inp = document.createElement('input');
+                inp.type = 'text'; inp.className = 'md-input mono'; inp.placeholder = 'com.termux';
+                inp.value = p.persistRt.sus_path_uid_filter || '';
+                const btn = document.createElement('button');
+                btn.type = 'button'; btn.className = 'btn-hot-action primary'; btn.textContent = t('apply');
+                btn.addEventListener('click', async () => {
+                    const v = inp.value.trim(); btn.disabled = true;
+                    try {
+                        await persistKV(`${CFGDIR}/runtime.conf`, 'sus_path_uid_filter', v || null);
+                        if (v) await execCtlOrProc(`path-uid-filter ${shQ(v)}`, null, null);
+                        showToast(t('saved_live'));
+                    } catch (_) { showToast(t('err_save')); } finally { btn.disabled = false; refresh(); }
+                });
+                row.appendChild(inp); row.appendChild(btn);
+                return row;
+            }
+        },
+        {
+            id: 'uname', lkmOnly: false, type: 'custom',
+            titleEn: 'Uname Spoofing', titleRu: 'Подмена uname (-r / -v)',
+            shortEn: 'Spoof utsname release & version ("default" resets)', shortRu: 'Подмена версии ядра («default» — сброс)',
+            detailEn: 'Spoofs kernel release & build string returned by uname(). Leave either side "default" to keep stock.',
+            detailRu: 'Заменяет строку версии ядра и сборки в uname(). Введите «default» или нажмите Сброс для возврата стока.',
+            renderControls: () => {
+                const wrap = document.createElement('div'); wrap.className = 'input-stack';
+                const rel = document.createElement('input'); rel.type = 'text'; rel.className = 'md-input mono';
+                rel.placeholder = `release (${p.kernel || '5.15.148'})`;
                 rel.value = p.sysParams.release || p.persistRt.uname_release || '';
-                const ver = document.createElement('input');
-                ver.type = 'text';
-                ver.className = 'md-input mono';
+                const ver = document.createElement('input'); ver.type = 'text'; ver.className = 'md-input mono';
                 ver.placeholder = 'version (#1 SMP PREEMPT ...)';
                 ver.value = p.sysParams.version || p.persistRt.uname_version || '';
-                const row = document.createElement('div');
-                row.className = 'input-row';
-                const applyB = document.createElement('button');
-                applyB.type = 'button';
-                applyB.className = 'btn-hot-action primary';
-                applyB.textContent = t('apply');
-                const rstB = document.createElement('button');
-                rstB.type = 'button';
-                rstB.className = 'btn-hot-action tonal';
-                rstB.textContent = t('reset');
-                applyB.addEventListener('click', async () => {
-                    const r = rel.value.trim() || 'default';
-                    const v = ver.value.trim() || 'default';
-                    applyB.disabled = true;
+                const row = document.createElement('div'); row.className = 'input-row';
+                const aB = document.createElement('button'); aB.type = 'button'; aB.className = 'btn-hot-action primary'; aB.textContent = t('apply');
+                const rB = document.createElement('button'); rB.type = 'button'; rB.className = 'btn-hot-action tonal'; rB.textContent = t('reset');
+                aB.addEventListener('click', async () => {
+                    const r = rel.value.trim() || 'default', v = ver.value.trim() || 'default';
+                    aB.disabled = true;
                     try {
                         await persistKV(`${CFGDIR}/runtime.conf`, 'uname_release', r);
                         await persistKV(`${CFGDIR}/runtime.conf`, 'uname_version', v);
                         await execCtlOrProc(`uname ${shQ(r)} ${shQ(v)}`, null, null);
                         showToast(t('saved_live'));
-                    } catch (_) { showToast(t('err_save')); }
-                    finally { applyB.disabled = false; refresh(); }
+                    } catch (_) { showToast(t('err_save')); } finally { aB.disabled = false; refresh(); }
                 });
-                rstB.addEventListener('click', async () => {
-                    rstB.disabled = true;
+                rB.addEventListener('click', async () => {
+                    rB.disabled = true;
                     try {
                         await persistKV(`${CFGDIR}/runtime.conf`, 'uname_release', null);
                         await persistKV(`${CFGDIR}/runtime.conf`, 'uname_version', null);
                         await execCtlOrProc('uname default default', null, null);
                         showToast(t('saved_live'));
-                    } catch (_) { showToast(t('err_save')); }
-                    finally { rstB.disabled = false; refresh(); }
+                    } catch (_) { showToast(t('err_save')); } finally { rB.disabled = false; refresh(); }
                 });
-                row.appendChild(applyB);
-                row.appendChild(rstB);
-                wrap.appendChild(rel);
-                wrap.appendChild(ver);
-                wrap.appendChild(row);
+                row.appendChild(aB); row.appendChild(rB);
+                wrap.appendChild(rel); wrap.appendChild(ver); wrap.appendChild(row);
                 return wrap;
             }
         },
         {
-            id: 'bootconfig', lkmOnly: false, type: 'form',
-            titleEn: 'Spoof /proc/cmdline & bootconfig', titleRu: 'Подмена /proc/cmdline и /proc/bootconfig',
-            whatEn: 'Masks bootloader unlock flags (orange/unlocked) by serving clean green verifiedboot properties.',
-            whatRu: 'Заменяет флаги разблокированного загрузчика в /proc/cmdline и /proc/bootconfig на чистые значения.',
-            exEn: 'Paste desired cmdline or bootconfig string (max 8 KB), or press Reset to revert.',
-            exRu: 'Вставьте нужный текст cmdline/bootconfig (до 8 КБ) или нажмите «Сброс» для отмены.',
+            id: 'bootconfig', lkmOnly: false, type: 'custom',
+            titleEn: 'Cmdline / Bootconfig Spoof', titleRu: 'Подмена Cmdline / Bootconfig',
+            shortEn: 'Fake /proc/cmdline & /proc/bootconfig flags', shortRu: 'Скрытие флагов загрузчика',
+            detailEn: 'Serves custom text when apps read /proc/cmdline or /proc/bootconfig (e.g. verifiedbootstate=green).',
+            detailRu: 'Подменяет /proc/cmdline и /proc/bootconfig (например verifiedbootstate=green вместо orange).',
             renderControls: () => {
-                const wrap = document.createElement('div');
-                wrap.className = 'input-stack';
-                const ta = document.createElement('textarea');
-                ta.className = 'md-textarea mono';
+                const wrap = document.createElement('div'); wrap.className = 'input-stack';
+                const ta = document.createElement('textarea'); ta.className = 'md-textarea mono';
                 ta.placeholder = 'androidboot.verifiedbootstate=green';
                 ta.value = p.persistBootcfg || p.sysParams.bootconfig || '';
-                const row = document.createElement('div');
-                row.className = 'input-row';
-                const applyB = document.createElement('button');
-                applyB.type = 'button';
-                applyB.className = 'btn-hot-action primary';
-                applyB.textContent = t('apply');
-                const rstB = document.createElement('button');
-                rstB.type = 'button';
-                rstB.className = 'btn-hot-action tonal';
-                rstB.textContent = t('reset');
-                applyB.addEventListener('click', async () => {
-                    applyB.disabled = true;
+                const row = document.createElement('div'); row.className = 'input-row';
+                const aB = document.createElement('button'); aB.type = 'button'; aB.className = 'btn-hot-action primary'; aB.textContent = t('apply');
+                const rB = document.createElement('button'); rB.type = 'button'; rB.className = 'btn-hot-action tonal'; rB.textContent = t('reset');
+                aB.addEventListener('click', async () => {
+                    aB.disabled = true;
                     try {
                         await runShell(cmdWriteFile(`${CFGDIR}/bootconfig.txt`, ta.value));
                         await execCtlOrProc(`bootconfig @${CFGDIR}/bootconfig.txt`, null, null);
                         showToast(t('saved_live'));
-                    } catch (_) { showToast(t('err_save')); }
-                    finally { applyB.disabled = false; refresh(); }
+                    } catch (_) { showToast(t('err_save')); } finally { aB.disabled = false; refresh(); }
                 });
-                rstB.addEventListener('click', async () => {
-                    rstB.disabled = true;
+                rB.addEventListener('click', async () => {
+                    rB.disabled = true;
                     try {
                         await runShell(`rm -f ${CFGDIR}/bootconfig.txt`);
                         await execCtlOrProc('bootconfig default', null, null);
                         showToast(t('saved_live'));
-                    } catch (_) { showToast(t('err_save')); }
-                    finally { rstB.disabled = false; refresh(); }
+                    } catch (_) { showToast(t('err_save')); } finally { rB.disabled = false; refresh(); }
                 });
-                row.appendChild(applyB);
-                row.appendChild(rstB);
-                wrap.appendChild(ta);
-                wrap.appendChild(row);
+                row.appendChild(aB); row.appendChild(rB);
+                wrap.appendChild(ta); wrap.appendChild(row);
                 return wrap;
             }
         },
         {
             id: 'open_redirect', lkmOnly: false, type: 'list',
-            titleEn: 'Open Redirect (File Spoofing)', titleRu: 'Open Redirect (подмена открываемых файлов)',
-            whatEn: 'When a process opens Target Path, SusFS redirects openat() to Redirected Path based on the selected UID scheme (0..4).',
-            whatRu: 'При попытке открыть указанный файл ядро незаметно открывает вместо него подменный файл в зависимости от выбранного фильтра процессов (UID схема 0..4).',
-            exEn: 'Scheme 2 = all non-SU processes; Scheme 0 = non-app processes only.',
-            exRu: 'Схема 2 — для всех не-SU процессов; Схема 0 — только для системных/не-app процессов.',
+            titleEn: 'Open Redirect', titleRu: 'Open Redirect (подмена файлов)',
+            shortEn: 'Redirect openat() from target to clean file', shortRu: 'Переадресация открытия файла по UID-схеме',
+            detailEn: 'Schemes: 0=Non-app, 1=Root except SU, 2=All non-SU, 3=Umounted app, 4=Umounted all.',
+            detailRu: 'Схемы UID: 0=Не-app, 1=Root кроме SU, 2=Все не-SU, 3=Размонтированные app, 4=Все размонтированные.',
             renderControls: makeRuleListControls({
                 stack: true,
                 fields: [
-                    { type: 'text', placeholder: '/target/file/to/intercept' },
-                    { type: 'text', placeholder: '/redirected/clean/file' },
+                    { type: 'text', placeholder: '/target/file' },
+                    { type: 'text', placeholder: '/redirected/file' },
                     { type: 'select', options: [
-                        { value: '0', label: '0: Non-app processes' },
-                        { value: '1', label: '1: Root except SU' },
-                        { value: '2', label: '2: Non-SU processes (all apps)' },
-                        { value: '3', label: '3: Umounted app processes' },
-                        { value: '4', label: '4: Umounted processes' }
+                        { value: '0', label: '0: Non-app' }, { value: '1', label: '1: Root except SU' },
+                        { value: '2', label: '2: Non-SU (all apps)' }, { value: '3', label: '3: Umounted app' },
+                        { value: '4', label: '4: Umounted proc' }
                     ]}
                 ],
                 items: p.lists.open_redirect,
                 onAdd: async ([tgt, dst, sch]) => {
-                    if (!dst) throw new Error('missing dst');
-                    const entry = `${tgt}|${dst}|${sch || '0'}`;
-                    const next = p.lists.open_redirect.filter(x => !x.startsWith(tgt + '|')).concat([entry]);
+                    if (!dst) throw new Error('missing');
+                    const next = p.lists.open_redirect.filter(x => !x.startsWith(tgt + '|')).concat([`${tgt}|${dst}|${sch || '0'}`]);
                     await persistList('open_redirect.list', next);
                     await execCtlOrProc(`open-redirect ${shQ(tgt)} ${shQ(dst)} ${shQ(sch || '0')}`,
                         '/proc/susfs_open_redirect', `add_open_redirect ${tgt} ${dst} ${sch || '0'}`);
                 },
                 onRemove: async (it) => {
-                    const tgt = it.split('|')[0];
                     await persistList('open_redirect.list', p.lists.open_redirect.filter(x => x !== it));
-                    await execCtlOrProc(null, '/proc/susfs_open_redirect', `del ${tgt}`);
+                    await execCtlOrProc(null, '/proc/susfs_open_redirect', `del ${it.split('|')[0]}`);
                 }
             })
         },
         {
             id: 'sus_path', lkmOnly: false, type: 'list',
-            titleEn: 'SusPath & SusPath Loop', titleRu: 'Скрытие файлов и папок (SusPath)',
-            whatEn: 'Hides custom files or directories from user apps. Use "loop" for dynamic/mounted paths that get recreated or accessed repeatedly.',
-            whatRu: 'Скрывает указанные файлы или каталоги от обычных приложений. Выбирайте «loop», если путь пересоздаётся в процессе работы системы.',
-            exEn: 'Examples: /data/local/tmp/frida-server, /sdcard/TWRP',
-            exRu: 'Примеры: /data/local/tmp/frida, /sdcard/TWRP',
+            titleEn: 'SusPath & Loop', titleRu: 'Скрытие путей (SusPath)',
+            shortEn: 'Hide files/dirs from unprivileged apps', shortRu: 'Скрытие файлов или папок по пути',
+            detailEn: 'Use sus_path for normal files/folders or sus_path_loop for dynamic paths that get recreated.',
+            detailRu: 'Стандартный sus_path подходит для обычных файлов; sus_path_loop — для пересоздаваемых путей.',
             renderControls: makeRuleListControls({
                 fields: [
                     { type: 'text', placeholder: '/sdcard/TWRP' },
-                    { type: 'select', options: [
-                        { value: 'std', label: 'Standard (sus_path)' },
-                        { value: 'loop', label: 'Dynamic (sus_path_loop)' }
-                    ]}
+                    { type: 'select', options: [{ value: 'std', label: 'sus_path' }, { value: 'loop', label: 'loop' }] }
                 ],
                 items: p.lists.sus_path.map(x => `[path] ${x}`).concat(p.lists.sus_path_loop.map(x => `[loop] ${x}`)),
                 onAdd: async ([path, mode]) => {
                     if (mode === 'loop') {
-                        const next = Array.from(new Set(p.lists.sus_path_loop.concat([path])));
-                        await persistList('sus_path_loop.list', next);
+                        await persistList('sus_path_loop.list', Array.from(new Set(p.lists.sus_path_loop.concat([path]))));
                         await execCtlOrProc(`add-path-loop ${shQ(path)}`, null, null);
                     } else {
-                        const next = Array.from(new Set(p.lists.sus_path.concat([path])));
-                        await persistList('sus_path.list', next);
+                        await persistList('sus_path.list', Array.from(new Set(p.lists.sus_path.concat([path]))));
                         await execCtlOrProc(`add-path ${shQ(path)}`, '/proc/susfs_path', `add ${path}`);
                     }
                 },
                 onRemove: async (it) => {
                     if (it.startsWith('[loop] ')) {
-                        const clean = it.slice(7);
-                        await persistList('sus_path_loop.list', p.lists.sus_path_loop.filter(x => x !== clean));
+                        await persistList('sus_path_loop.list', p.lists.sus_path_loop.filter(x => x !== it.slice(7)));
                     } else {
                         const clean = it.startsWith('[path] ') ? it.slice(7) : it;
                         await persistList('sus_path.list', p.lists.sus_path.filter(x => x !== clean));
@@ -1600,17 +1399,15 @@ function renderFeatures(p) {
         },
         {
             id: 'sus_map', lkmOnly: false, type: 'list',
-            titleEn: 'SusMap (/proc/pid/maps Hiding)', titleRu: 'Скрытие .so из памяти (SusMap)',
-            whatEn: 'Hides mapped libraries (.so) or injected files from /proc/<pid>/maps, smaps, and map_files so memory scanners cannot detect injected code.',
-            whatRu: 'Удаляет строки с указанными библиотеками (.so) или файлами из /proc/<pid>/maps, smaps и map_files от античитов и детекторов.',
-            exEn: 'Example: /data/adb/modules/zygisksu/lib/arm64-v8a/libzygisk.so',
-            exRu: 'Пример: /data/adb/modules/.../libinject.so',
+            titleEn: 'SusMap (/proc/pid/maps)', titleRu: 'Скрытие .so из maps (SusMap)',
+            shortEn: 'Hide .so libraries from memory map scans', shortRu: 'Удаление библиотек из /proc/pid/maps',
+            detailEn: 'Prevents apps from seeing injected .so libraries in /proc/self/maps and smaps.',
+            detailRu: 'Скрывает указанные .so файлы или сопоставления из /proc/<pid>/maps и smaps.',
             renderControls: makeRuleListControls({
                 fields: [{ type: 'text', placeholder: '/data/adb/modules/.../lib.so' }],
                 items: p.lists.sus_map,
                 onAdd: async ([path]) => {
-                    const next = Array.from(new Set(p.lists.sus_map.concat([path])));
-                    await persistList('sus_map.list', next);
+                    await persistList('sus_map.list', Array.from(new Set(p.lists.sus_map.concat([path]))));
                     await execCtlOrProc(`add-map ${shQ(path)}`, '/proc/susfs_map', `add ${path}`);
                 },
                 onRemove: async (it) => {
@@ -1621,33 +1418,26 @@ function renderFeatures(p) {
         },
         {
             id: 'sus_kstat', lkmOnly: false, type: 'list',
-            titleEn: 'SusKstat (Inode & Stat Spoofing)', titleRu: 'Подмена stat/inode файлов (SusKstat)',
-            whatEn: 'Records stock stat/statfs metadata for a path before modification ("add_sus_kstat") or updates timestamps/blocks after replacement ("update" / "full_clone").',
-            whatRu: 'Запоминает оригинальные метаданные файла (inode, размер, даты) до замены («add_sus_kstat») или синхронизирует их после («update» / «full_clone»).',
-            exEn: 'Use add_sus_kstat before replacing a target file, or full_clone afterward.',
-            exRu: 'Вызывайте add_sus_kstat перед подменой системного файла, а full_clone / update после.',
+            titleEn: 'SusKstat', titleRu: 'Подмена stat/inode (SusKstat)',
+            shortEn: 'Spoof original file inode/mtime/statfs', shortRu: 'Сохранение оригинального stat перед заменой',
+            detailEn: 'Run add_sus_kstat before modifying a system file, and update/full_clone after.',
+            detailRu: 'Вызовите add_sus_kstat до подмены файла и full_clone/update после.',
             renderControls: makeRuleListControls({
                 fields: [
                     { type: 'text', placeholder: '/system/bin/app_process64' },
-                    { type: 'select', options: [
-                        { value: 'add', label: 'add_sus_kstat' },
-                        { value: 'update', label: 'update_sus_kstat' },
-                        { value: 'full', label: 'full_clone' }
-                    ]}
+                    { type: 'select', options: [{ value: 'add', label: 'add' }, { value: 'update', label: 'update' }, { value: 'full', label: 'full_clone' }] }
                 ],
                 items: p.lists.sus_kstat,
                 onAdd: async ([path, mode]) => {
                     const val = mode === 'add' ? path : `${mode}|${path}`;
-                    const next = Array.from(new Set(p.lists.sus_kstat.concat([val])));
-                    await persistList('sus_kstat.list', next);
+                    await persistList('sus_kstat.list', Array.from(new Set(p.lists.sus_kstat.concat([val]))));
                     if (mode === 'full') await execCtlOrProc(null, '/proc/susfs_kstat', `update_sus_kstat_full_clone ${path}`);
                     else if (mode === 'update') await execCtlOrProc(`update-kstat ${shQ(path)}`, '/proc/susfs_kstat', `update_sus_kstat ${path}`);
                     else await execCtlOrProc(`add-kstat ${shQ(path)}`, '/proc/susfs_kstat', `add_sus_kstat ${path}`);
                 },
                 onRemove: async (it) => {
-                    const path = it.includes('|') ? it.split('|')[1] : it;
                     await persistList('sus_kstat.list', p.lists.sus_kstat.filter(x => x !== it));
-                    await execCtlOrProc(null, '/proc/susfs_kstat', `del ${path}`);
+                    await execCtlOrProc(null, '/proc/susfs_kstat', `del ${it.includes('|') ? it.split('|')[1] : it}`);
                 }
             })
         }
@@ -1656,7 +1446,6 @@ function renderFeatures(p) {
     const list = $('features-list');
     list.innerHTML = '';
     let shown = 0, hiddenInMgr = 0;
-
     for (const s of specs) {
         const inMgr = !s.lkmOnly && native.has(s.id);
         if (inMgr) hiddenInMgr++;
@@ -1666,9 +1455,8 @@ function renderFeatures(p) {
     }
 
     $('features-subtitle').textContent = showAll
-        ? tr(`Showing all ${shown} SusFS controls & LKM features (${p.manager.label}).`, `Показаны все ${shown} функций SusFS и LKM (менеджер: ${p.manager.label}).`)
-        : tr(`Detected ${p.manager.label} — showing ${shown} missing / LKM-exclusive features (${hiddenInMgr} already in manager). All changes apply live without reboot.`,
-             `Обнаружен ${p.manager.label} — показаны ${shown} недостающих и LKM-функций (${hiddenInMgr} уже есть в менеджере). Всё применяется сразу без перезагрузки.`);
+        ? tr(`${p.manager.label} · showing all ${shown} controls`, `${p.manager.label} · все ${shown} функций`)
+        : tr(`${p.manager.label} · ${shown} missing/LKM (${hiddenInMgr} in manager)`, `${p.manager.label} · ${shown} доп. функций (${hiddenInMgr} уже в менеджере)`);
 
     if (shown === 0) {
         const card = document.createElement('div');
@@ -1678,27 +1466,23 @@ function renderFeatures(p) {
     }
 }
 
+/* ---- Render Kernel & 27 Params ---- */
 function renderKernel(p) {
-    const swEarly = $('sw-early');
-    swEarly.querySelector('input').checked = p.earlyCfg;
-    const swAdv = $('sw-advanced');
-    swAdv.querySelector('input').checked = state.advMode;
+    $('sw-early').querySelector('input').checked = p.earlyCfg;
+    $('pill-params-all').classList.toggle('selected', state.paramsScope === 'all');
+    $('pill-params-mod').classList.toggle('selected', state.paramsScope === 'mod');
 
-    // KMI custom select
-    const wrap = $('kmi-select-wrapper');
-    const valEl = $('kmi-select-value');
-    const menu = $('kmi-select-menu');
+    const wrap = $('kmi-select-wrapper'), valEl = $('kmi-select-value'), menu = $('kmi-select-menu');
     const curKmi = (p.kmiOverride && p.kmis.includes(p.kmiOverride)) ? p.kmiOverride : '';
     valEl.textContent = curKmi || tr('Auto', 'Авто');
     menu.replaceChildren();
-    const opts = [{ v: '', lbl: tr('Auto (match uname)', 'Авто (по ядру)') }].concat(p.kmis.map(k => ({ v: k, lbl: k })));
+    const opts = [{ v: '', lbl: tr('Auto', 'Авто') }].concat(p.kmis.map(k => ({ v: k, lbl: k })));
     for (const o of opts) {
         const d = document.createElement('div');
         d.className = `custom-select-option ${o.v === curKmi ? 'selected' : ''}`;
         d.textContent = o.lbl;
         d.onclick = async (e) => {
-            e.stopPropagation();
-            wrap.classList.remove('open');
+            e.stopPropagation(); wrap.classList.remove('open');
             try {
                 const w = dir => o.v === '' ? `: > ${dir}/kmi_override` : `printf '%s\\n' ${shQ(o.v)} > ${dir}/kmi_override`;
                 await runShell(`{ mkdir -p ${MODDIR} && ${w(MODDIR)}; } && { [ ! -d ${UPDDIR} ] || ${w(UPDDIR)}; }`);
@@ -1710,56 +1494,43 @@ function renderKernel(p) {
         menu.appendChild(d);
     }
 
-    const pSec = $('params-section');
-    pSec.style.display = state.advMode ? '' : 'none';
-    if (!state.advMode) return;
-
     const list = $('params-list');
     list.innerHTML = '';
+    const onlyMod = state.paramsScope === 'mod';
+
     for (const grp of MODULE_PARAM_GROUPS) {
+        const items = grp.items.filter(it => !onlyMod || (p.persistParams[it.name] !== undefined && p.persistParams[it.name] !== ''));
+        if (!items.length) continue;
+
         const det = document.createElement('details');
         det.className = 'param-group-card';
+        if (onlyMod) det.open = true;
         const sum = document.createElement('summary');
-        sum.innerHTML = `<span>${tr(grp.titleEn, grp.titleRu)} (${grp.items.length})</span><span class="chev">▶</span>`;
+        sum.innerHTML = `<span>${tr(grp.titleEn, grp.titleRu)} (${items.length})</span><span class="chev">▶</span>`;
         det.appendChild(sum);
-        const gsub = document.createElement('div');
-        gsub.className = 'param-group-sub';
-        gsub.textContent = tr(grp.subEn, grp.subRu);
-        det.appendChild(gsub);
 
-        for (const it of grp.items) {
-            const row = document.createElement('div');
-            row.className = 'param-item';
-
-            const meta = document.createElement('div');
-            meta.className = 'param-meta';
-            meta.innerHTML = `<div><span class="param-name">${it.name}</span> · <span style="font-weight:550">${tr(it.titleEn, it.titleRu)}</span></div>`;
-            meta.appendChild(makeChip(t(it.live ? 'badge_live' : 'badge_boot'), it.live ? 'ok' : 'secondary'));
+        for (const it of items) {
+            const row = document.createElement('div'); row.className = 'param-item';
+            const meta = document.createElement('div'); meta.className = 'param-meta';
+            const left = document.createElement('div');
+            left.innerHTML = `<span class="param-name">${it.name}</span> · <span style="font-size:12.5px;font-weight:550">${tr(it.shortEn, it.shortRu)}</span>`;
+            const right = document.createElement('div'); right.className = 'feat-actions';
+            right.appendChild(makeInfoBtn(it.name, `${tr(it.shortEn, it.shortRu)}\n\n${tr(it.detailEn, it.detailRu)}`));
+            right.appendChild(makeChip(t(it.live ? 'badge_live' : 'badge_boot'), it.live ? 'ok' : 'secondary'));
+            meta.appendChild(left); meta.appendChild(right);
             row.appendChild(meta);
 
-            const desc = document.createElement('div');
-            desc.className = 'feat-summary';
-            desc.textContent = tr(it.descEn, it.descRu);
-            row.appendChild(desc);
-
-            const cur = p.sysParams[it.name];
-            const saved = p.persistParams[it.name];
-            const curLine = document.createElement('div');
-            curLine.className = 'param-cur';
-            curLine.textContent = `${tr('active', 'сейчас')}: ${cur !== undefined && cur !== '' ? cur : '—'}   |   ${tr('saved', 'в конфиге')}: ${saved !== undefined && saved !== '' ? saved : tr('unset', 'не задано')}`;
+            const cur = p.sysParams[it.name], saved = p.persistParams[it.name];
+            const curLine = document.createElement('div'); curLine.className = 'param-cur';
+            curLine.textContent = `${tr('cur', 'сейчас')}: ${cur !== undefined && cur !== '' ? cur : '—'} | ${tr('cfg', 'конфиг')}: ${saved !== undefined && saved !== '' ? saved : tr('unset', 'авто')}`;
             row.appendChild(curLine);
 
-            const ctrl = document.createElement('div');
-            ctrl.className = 'input-row';
+            const ctrl = document.createElement('div'); ctrl.className = 'input-row';
             let input;
             if (it.type === 'bool') {
-                input = document.createElement('select');
-                input.className = 'md-select';
-                for (const [v, l] of [['1', '1 (true / Y)'], ['0', '0 (false / N)']]) {
-                    const op = document.createElement('option');
-                    op.value = v;
-                    op.textContent = l;
-                    input.appendChild(op);
+                input = document.createElement('select'); input.className = 'md-select';
+                for (const [v, l] of [['1', '1 (on / Y)'], ['0', '0 (off / N)']]) {
+                    const op = document.createElement('option'); op.value = v; op.textContent = l; input.appendChild(op);
                 }
                 input.value = boolVal((saved !== undefined ? saved : cur) || '0') ? '1' : '0';
             } else {
@@ -1770,13 +1541,9 @@ function renderKernel(p) {
             }
             ctrl.appendChild(input);
 
-            const applyB = document.createElement('button');
-            applyB.type = 'button';
-            applyB.className = 'btn-hot-action primary';
-            applyB.textContent = t('apply');
+            const applyB = document.createElement('button'); applyB.type = 'button'; applyB.className = 'btn-hot-action primary'; applyB.textContent = t('apply');
             applyB.addEventListener('click', async () => {
-                const v = input.value.trim();
-                if (v === '') return;
+                const v = input.value.trim(); if (v === '') return;
                 applyB.disabled = true;
                 try {
                     await persistKV(`${CFGDIR}/params.conf`, it.name, v);
@@ -1784,27 +1551,16 @@ function renderKernel(p) {
                         const sp = `/sys/module/susfs_guard_lkm/parameters/${it.name}`;
                         await runShell(`[ -e ${shQ(sp)} ] && printf '%s' ${shQ(v)} > ${shQ(sp)} || true`);
                         showToast(t('saved_live'));
-                    } else {
-                        state.dirtyBoot = true;
-                        showToast(t('saved_boot'));
-                    }
-                } catch (_) { showToast(t('err_save')); }
-                finally { applyB.disabled = false; refresh(); }
+                    } else { state.dirtyBoot = true; showToast(t('saved_boot')); }
+                } catch (_) { showToast(t('err_save')); } finally { applyB.disabled = false; refresh(); }
             });
             ctrl.appendChild(applyB);
 
-            const rstB = document.createElement('button');
-            rstB.type = 'button';
-            rstB.className = 'btn-hot-action tonal';
-            rstB.textContent = t('reset');
+            const rstB = document.createElement('button'); rstB.type = 'button'; rstB.className = 'btn-hot-action tonal'; rstB.textContent = t('reset');
             rstB.addEventListener('click', async () => {
                 rstB.disabled = true;
-                try {
-                    await persistKV(`${CFGDIR}/params.conf`, it.name, null);
-                    state.dirtyBoot = true;
-                    showToast(t('saved_boot'));
-                } catch (_) { showToast(t('err_save')); }
-                finally { rstB.disabled = false; refresh(); }
+                try { await persistKV(`${CFGDIR}/params.conf`, it.name, null); state.dirtyBoot = true; showToast(t('saved_boot')); }
+                catch (_) { showToast(t('err_save')); } finally { rstB.disabled = false; refresh(); }
             });
             ctrl.appendChild(rstB);
 
@@ -1813,78 +1569,59 @@ function renderKernel(p) {
         }
         list.appendChild(det);
     }
+
+    if (onlyMod && !list.children.length) {
+        const empty = document.createElement('div');
+        empty.className = 'module-card';
+        empty.innerHTML = `<p class="feat-summary">${tr('No parameters overridden yet.', 'Пока нет изменённых параметров.')}</p>`;
+        list.appendChild(empty);
+    }
 }
 
+/* ---- Pickers & Navigation ---- */
 function renderPickers() {
-    // Language dropdown
     const lw = $('lang-select-wrapper'), lv = $('lang-select-value'), lm = $('lang-select-menu');
-    const langOpts = [
-        { k: 'auto', l: t('lang_auto') },
-        { k: 'ru', l: 'Русский' },
-        { k: 'en', l: 'English' }
-    ];
     lm.replaceChildren();
-    for (const o of langOpts) {
+    for (const o of [{ k: 'auto', l: t('lang_auto') }, { k: 'ru', l: 'Русский' }, { k: 'en', l: 'English' }]) {
         if (o.k === state.langSetting) lv.textContent = o.l;
-        const el = document.createElement('div');
-        el.className = `custom-select-option ${o.k === state.langSetting ? 'selected' : ''}`;
-        el.textContent = o.l;
+        const el = document.createElement('div'); el.className = `custom-select-option ${o.k === state.langSetting ? 'selected' : ''}`; el.textContent = o.l;
         el.onclick = (e) => {
-            e.stopPropagation();
-            lw.classList.remove('open');
-            state.langSetting = o.k;
-            localStorage.setItem('susfs_lang', o.k);
-            if (o.k === 'auto') {
-                const sys = (state.parsed?.locale || navigator.language || '').toLowerCase();
-                state.lang = sys.startsWith('ru') ? 'ru' : 'en';
-            } else {
-                state.lang = o.k;
-            }
+            e.stopPropagation(); lw.classList.remove('open');
+            state.langSetting = o.k; localStorage.setItem('susfs_lang', o.k);
+            state.lang = o.k === 'auto' ? (((state.parsed?.locale || navigator.language || '').toLowerCase().startsWith('ru')) ? 'ru' : 'en') : o.k;
             render();
         };
         lm.appendChild(el);
     }
 
-    // Theme dropdown
     const tw = $('theme-select-wrapper'), tv = $('theme-select-value'), tm = $('theme-select-menu');
     tm.replaceChildren();
     for (const k of ['system', 'light', 'dark', 'amoled']) {
         const lbl = t('theme_' + k);
         if (k === activeTheme) tv.textContent = lbl;
-        const el = document.createElement('div');
-        el.className = `custom-select-option ${k === activeTheme ? 'selected' : ''}`;
-        el.textContent = lbl;
+        const el = document.createElement('div'); el.className = `custom-select-option ${k === activeTheme ? 'selected' : ''}`; el.textContent = lbl;
         el.onclick = (e) => {
-            e.stopPropagation();
-            tw.classList.remove('open');
-            activeTheme = k;
-            localStorage.setItem('susfs_theme', k);
-            applyAppearance();
-            renderPickers();
+            e.stopPropagation(); tw.classList.remove('open');
+            activeTheme = k; localStorage.setItem('susfs_theme', k);
+            applyAppearance(); renderPickers();
         };
         tm.appendChild(el);
     }
 
-    // Manager capability profile dropdown
     const mw = $('mgr-select-wrapper'), mv = $('mgr-select-value'), mm = $('mgr-select-menu');
     mm.replaceChildren();
-    for (const k of ['auto', 'none', 'finasu', 'sukisu']) {
+    for (const k of ['auto', 'none', 'bakasu', 'finasu', 'sukisu']) {
         const lbl = t('mgr_' + k);
         if (k === state.mgrProfile) mv.textContent = lbl;
-        const el = document.createElement('div');
-        el.className = `custom-select-option ${k === state.mgrProfile ? 'selected' : ''}`;
-        el.textContent = lbl;
+        const el = document.createElement('div'); el.className = `custom-select-option ${k === state.mgrProfile ? 'selected' : ''}`; el.textContent = lbl;
         el.onclick = (e) => {
-            e.stopPropagation();
-            mw.classList.remove('open');
-            state.mgrProfile = k;
-            localStorage.setItem('susfs_mgr_profile', k);
+            e.stopPropagation(); mw.classList.remove('open');
+            state.mgrProfile = k; localStorage.setItem('susfs_mgr_profile', k);
             render();
         };
         mm.appendChild(el);
     }
 
-    // Material You & Custom Color visibility
     $('sw-material').querySelector('input').checked = isMaterial;
     const cc = $('custom-color-card'), my = $('material-you-card');
     cc.style.display = isMaterial ? 'none' : '';
@@ -1919,30 +1656,17 @@ function openInfoDialog(title, body) {
 }
 
 async function copyText(text) {
+    try { if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(text); showToast(t('copied')); return; } } catch (_) {}
     try {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-            await navigator.clipboard.writeText(text);
-            showToast(t('copied'));
-            return;
-        }
-    } catch (_) {}
-    try {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.cssText = 'position:fixed;opacity:0';
-        document.body.appendChild(ta);
-        ta.select();
-        const ok = document.execCommand('copy');
-        document.body.removeChild(ta);
+        const ta = document.createElement('textarea'); ta.value = text; ta.style.cssText = 'position:fixed;opacity:0';
+        document.body.appendChild(ta); ta.select();
+        const ok = document.execCommand('copy'); document.body.removeChild(ta);
         showToast(ok ? t('copied') : t('copy_fail'));
-    } catch (_) {
-        showToast(t('copy_fail'));
-    }
+    } catch (_) { showToast(t('copy_fail')); }
 }
 
 async function refresh() {
-    const rb = $('btn-refresh');
-    if (rb) rb.disabled = true;
+    const rb = $('btn-refresh'); if (rb) rb.disabled = true;
     try {
         const res = await execCmd(SNAPSHOT_CMD);
         state.snap = parseSections(res.stdout);
@@ -1950,22 +1674,16 @@ async function refresh() {
         $('no-root-banner').classList.remove('show');
         state.parsed = parseTelemetry(state.snap);
         if (state.langSetting === 'auto') {
-            const loc = (state.parsed.locale || navigator.language || '').toLowerCase();
-            state.lang = loc.startsWith('ru') ? 'ru' : 'en';
-        } else {
-            state.lang = state.langSetting;
-        }
+            state.lang = (state.parsed.locale || navigator.language || '').toLowerCase().startsWith('ru') ? 'ru' : 'en';
+        } else state.lang = state.langSetting;
         render();
     } catch (_) {
         applyStaticLabels();
         $('no-root-text').textContent = t('no_ksu');
         $('no-root-banner').classList.add('show');
-    } finally {
-        if (rb) rb.disabled = false;
-    }
+    } finally { if (rb) rb.disabled = false; }
 }
 
-/* ---- Navigation, Dropdowns & Color Picker Init ---- */
 function wireSelect(wrapperId, triggerId) {
     const w = $(wrapperId), trEl = $(triggerId);
     if (!w || !trEl) return;
@@ -1980,26 +1698,21 @@ function initUI() {
     applyIcons();
     applyStaticLabels();
 
-    // Scroll top app bar fade
-    const pc = $('page-container');
-    const bar = $('top-app-bar');
+    const pc = $('page-container'), bar = $('top-app-bar');
     pc.addEventListener('scroll', () => {
         const y = pc.scrollTop;
-        const p = Math.min(1, y / 44);
-        bar.style.setProperty('--top-app-bar-opacity', String(p));
+        bar.style.setProperty('--top-app-bar-opacity', String(Math.min(1, y / 44)));
         bar.style.setProperty('--top-app-title-opacity', String(Math.max(0, (y - 26) / 20)));
         bar.classList.toggle('show-title', y > 26);
     }, { passive: true });
 
-    // Bottom navigation
     document.querySelectorAll('.bottom-nav .nav-item').forEach(item => {
         item.addEventListener('click', () => {
             const target = item.dataset.target;
             state.activeView = target;
             document.querySelectorAll('.view-content').forEach(v => v.classList.toggle('active', v.id === target));
             document.querySelectorAll('.bottom-nav .nav-item').forEach(n => {
-                const active = n === item;
-                n.classList.toggle('active', active);
+                const active = n === item; n.classList.toggle('active', active);
                 const ic = n.querySelector('md-icon');
                 if (ic) setIcon(ic, ic.dataset.icon, active ? 'filled' : 'outline');
             });
@@ -2017,91 +1730,49 @@ function initUI() {
     wireSelect('mgr-select-wrapper', 'mgr-select-trigger');
 
     $('btn-refresh').addEventListener('click', refresh);
-    $('home-status-card').addEventListener('click', () => {
-        openInfoDialog('load.log', state.parsed?.loadLog || tr('load.log not created yet.', 'load.log ещё не создан.'));
-    });
-    $('btn-view-loadlog').addEventListener('click', () => {
-        openInfoDialog('load.log', state.parsed?.loadLog || tr('load.log not created yet.', 'load.log ещё не создан.'));
-    });
-    $('btn-view-applylog').addEventListener('click', () => {
-        openInfoDialog('apply.log', state.parsed?.applyLog || tr('apply.log not created yet.', 'apply.log ещё не создан.'));
-    });
+    $('home-status-card').addEventListener('click', () => openInfoDialog('load.log', state.parsed?.loadLog));
+    $('btn-view-loadlog').addEventListener('click', () => openInfoDialog('load.log', state.parsed?.loadLog));
+    $('btn-view-applylog').addEventListener('click', () => openInfoDialog('apply.log', state.parsed?.applyLog));
     $('btn-info-close').addEventListener('click', () => $('dialog-info').classList.remove('show'));
     $('btn-info-copy').addEventListener('click', () => copyText($('dialog-info-body').textContent));
     $('dialog-info').addEventListener('click', (e) => { if (e.target === $('dialog-info')) $('dialog-info').classList.remove('show'); });
 
-    $('pill-missing').addEventListener('click', () => {
-        state.featureScope = 'missing';
-        localStorage.setItem('susfs_feat_scope', 'missing');
-        if (state.advMode) {
-            state.advMode = false;
-            localStorage.setItem('susfs_adv_mode', '0');
-        }
-        render();
-    });
-    $('pill-all').addEventListener('click', () => {
-        state.featureScope = 'all';
-        localStorage.setItem('susfs_feat_scope', 'all');
-        render();
-    });
+    $('pill-missing').addEventListener('click', () => { state.featureScope = 'missing'; localStorage.setItem('susfs_feat_scope', 'missing'); render(); });
+    $('pill-all').addEventListener('click', () => { state.featureScope = 'all'; localStorage.setItem('susfs_feat_scope', 'all'); render(); });
+    $('pill-params-all').addEventListener('click', () => { state.paramsScope = 'all'; localStorage.setItem('susfs_params_scope', 'all'); render(); });
+    $('pill-params-mod').addEventListener('click', () => { state.paramsScope = 'mod'; localStorage.setItem('susfs_params_scope', 'mod'); render(); });
 
-    // Kernel controls
     $('sw-early').querySelector('input').addEventListener('change', async (ev) => {
-        const on = ev.target.checked;
-        $('sw-early').classList.add('switch-busy');
+        const on = ev.target.checked; $('sw-early').classList.add('switch-busy');
         const setDir = d => on ? `rm -f ${d}/no_early_load && touch ${d}/early_load` : `rm -f ${d}/early_load && touch ${d}/no_early_load`;
-        const hook = on
-            ? ` && mkdir -p /data/adb/post-fs-data.d && { [ -f ${EARLY_HOOK} ] || { s=${MODDIR}/early-dispatch.sh; [ -f "$s" ] || s=${UPDDIR}/early-dispatch.sh; cp "$s" ${EARLY_HOOK} && chmod 0755 ${EARLY_HOOK}; }; }`
-            : '';
+        const hook = on ? ` && mkdir -p /data/adb/post-fs-data.d && { [ -f ${EARLY_HOOK} ] || { s=${MODDIR}/early-dispatch.sh; [ -f "$s" ] || s=${UPDDIR}/early-dispatch.sh; cp "$s" ${EARLY_HOOK} && chmod 0755 ${EARLY_HOOK}; }; }` : '';
         try {
             await runShell(`{ mkdir -p ${MODDIR} && ${setDir(MODDIR)}${hook}; } && { [ ! -d ${UPDDIR} ] || ${setDir(UPDDIR)}; }`);
-            state.dirtyBoot = true;
-            showToast(t('saved_boot'));
-        } catch (_) {
-            ev.target.checked = !on;
-            showToast(t('err_save'));
-        } finally {
-            $('sw-early').classList.remove('switch-busy');
-            refresh();
-        }
-    });
-
-    $('sw-advanced').querySelector('input').addEventListener('change', (ev) => {
-        state.advMode = ev.target.checked;
-        localStorage.setItem('susfs_adv_mode', state.advMode ? '1' : '0');
-        render();
+            state.dirtyBoot = true; showToast(t('saved_boot'));
+        } catch (_) { ev.target.checked = !on; showToast(t('err_save')); }
+        finally { $('sw-early').classList.remove('switch-busy'); refresh(); }
     });
 
     $('btn-probe-map').addEventListener('click', async () => {
         $('btn-probe-map').disabled = true;
-        try {
-            await runShell(`${MODDIR}/bin/susfs_insmod -P`);
-            showToast(t('saved_live'));
-        } catch (_) { showToast(t('err_save')); }
+        try { await runShell(`${MODDIR}/bin/susfs_insmod -P`); showToast(t('saved_live')); }
+        catch (_) { showToast(t('err_save')); }
         finally { $('btn-probe-map').disabled = false; refresh(); }
     });
 
-    // Appearance controls
     $('sw-material').querySelector('input').addEventListener('change', (ev) => {
-        isMaterial = ev.target.checked;
-        localStorage.setItem('susfs_material', isMaterial ? 'true' : 'false');
-        applyAppearance();
-        renderPickers();
+        isMaterial = ev.target.checked; localStorage.setItem('susfs_material', isMaterial ? 'true' : 'false');
+        applyAppearance(); renderPickers();
     });
 
     $('custom-color-card').addEventListener('click', () => {
-        const grid = $('color-presets-grid');
-        grid.replaceChildren();
+        const grid = $('color-presets-grid'); grid.replaceChildren();
         for (const c of COLOR_PRESETS) {
-            const b = document.createElement('div');
-            b.className = `preset-swatch ${c === customColor ? 'selected' : ''}`;
+            const b = document.createElement('div'); b.className = `preset-swatch ${c === customColor ? 'selected' : ''}`;
             b.style.backgroundColor = c;
             b.onclick = () => {
-                customColor = c;
-                localStorage.setItem('susfs_custom_color', c);
-                applyAppearance();
-                renderPickers();
-                $('dialog-color-presets').classList.remove('show');
+                customColor = c; localStorage.setItem('susfs_custom_color', c);
+                applyAppearance(); renderPickers(); $('dialog-color-presets').classList.remove('show');
             };
             grid.appendChild(b);
         }
@@ -2110,83 +1781,55 @@ function initUI() {
     $('btn-color-presets-close').addEventListener('click', () => $('dialog-color-presets').classList.remove('show'));
 
     let advHex = customColor;
-    const syncAdvPreview = () => {
-        const h = parseInt($('adv-slider-h').value, 10);
-        const s = parseInt($('adv-slider-s').value, 10);
-        const l = parseInt($('adv-slider-l').value, 10);
-        advHex = hslToHex(h, s, l);
+    const syncAdv = () => {
+        advHex = hslToHex(parseInt($('adv-slider-h').value, 10), parseInt($('adv-slider-s').value, 10), parseInt($('adv-slider-l').value, 10));
         $('adv-color-preview').style.backgroundColor = advHex;
         $('adv-hex-input').value = advHex.slice(1).toUpperCase();
     };
     $('btn-adv-color-open').addEventListener('click', () => {
         $('dialog-color-presets').classList.remove('show');
         const hsl = hexToHSL(customColor);
-        $('adv-slider-h').value = hsl.h;
-        $('adv-slider-s').value = hsl.s;
-        $('adv-slider-l').value = Math.min(85, Math.max(15, hsl.l));
-        syncAdvPreview();
-        $('dialog-adv-color').classList.add('show');
+        $('adv-slider-h').value = hsl.h; $('adv-slider-s').value = hsl.s; $('adv-slider-l').value = Math.min(85, Math.max(15, hsl.l));
+        syncAdv(); $('dialog-adv-color').classList.add('show');
     });
-    ['adv-slider-h', 'adv-slider-s', 'adv-slider-l'].forEach(id => $(id).addEventListener('input', syncAdvPreview));
+    ['adv-slider-h', 'adv-slider-s', 'adv-slider-l'].forEach(id => $(id).addEventListener('input', syncAdv));
     $('adv-hex-input').addEventListener('input', (e) => {
         const raw = e.target.value.replace(/[^0-9a-fA-F]/g, '').slice(0, 6);
         e.target.value = raw.toUpperCase();
-        if (raw.length === 6) {
-            advHex = '#' + raw.toLowerCase();
-            $('adv-color-preview').style.backgroundColor = advHex;
-        }
+        if (raw.length === 6) { advHex = '#' + raw.toLowerCase(); $('adv-color-preview').style.backgroundColor = advHex; }
     });
     $('btn-adv-color-cancel').addEventListener('click', () => $('dialog-adv-color').classList.remove('show'));
     $('btn-adv-color-accept').addEventListener('click', () => {
-        customColor = advHex;
-        localStorage.setItem('susfs_custom_color', advHex);
-        applyAppearance();
-        renderPickers();
-        $('dialog-adv-color').classList.remove('show');
+        customColor = advHex; localStorage.setItem('susfs_custom_color', advHex);
+        applyAppearance(); renderPickers(); $('dialog-adv-color').classList.remove('show');
     });
 
-    // Maintenance actions
     $('btn-apply-now').addEventListener('click', async () => {
         $('btn-apply-now').disabled = true;
-        try {
-            await runShell(`sh ${MODDIR}/apply-config.sh manual`);
-            showToast(t('saved_live'));
-        } catch (_) { showToast(t('err_save')); }
+        try { await runShell(`sh ${MODDIR}/apply-config.sh manual`); showToast(t('saved_live')); }
+        catch (_) { showToast(t('err_save')); }
         finally { $('btn-apply-now').disabled = false; refresh(); }
     });
     $('btn-reset-all').addEventListener('click', async () => {
         $('btn-reset-all').disabled = true;
-        try {
-            await runShell(`rm -rf ${CFGDIR} && mkdir -p ${CFGDIR}`);
-            state.dirtyBoot = true;
-            showToast(t('saved_boot'));
-        } catch (_) { showToast(t('err_save')); }
+        try { await runShell(`rm -rf ${CFGDIR} && mkdir -p ${CFGDIR}`); state.dirtyBoot = true; showToast(t('saved_boot')); }
+        catch (_) { showToast(t('err_save')); }
         finally { $('btn-reset-all').disabled = false; refresh(); }
     });
     $('btn-copy-diag').addEventListener('click', () => {
         const p = state.parsed;
         if (!p) return copyText('SusFS LKM Diagnostics (unavailable)');
         const paramLines = Object.keys(p.sysParams).sort().map(k => `  ${k}=${p.sysParams[k]}`);
-        const text = [
+        copyText([
             'SusFS LKM Diagnostics',
-            `Status: ${p.loadState}`,
-            `Manager: ${p.manager.label}${p.manager.hasSusfs4Ksu ? ' + susfs4ksu' : ''}`,
-            `Supercall ABI: ${p.ctlVer || '-'} ${p.ctlVar || ''}`,
-            `Loaded .ko: ${p.koVer || '-'}`,
-            `Module: ${p.modVer || '-'}`,
+            `Status: ${p.loadState} | Manager: ${p.manager.label}${p.manager.hasSusfs4Ksu ? ' + susfs4ksu' : ''}`,
+            `Supercall: ${p.ctlVer || '-'} ${p.ctlVar || ''} | .ko: ${p.koVer || '-'} | Module: ${p.modVer || '-'}`,
             `Kernel: ${p.kernel || '-'} (KMI=${p.activeKmi || '-'}, mode=${p.kmiMode}, override=${p.kmiOverride || 'auto'})`,
-            `Early load: ${p.earlyCfg ? 'on' : 'off'} | Probe map: ${p.probeMap ? 'ready' : 'missing'}`,
-            `/proc/modules: ${p.inProcModules ? 'VISIBLE' : 'hidden'} | /proc nodes: ${p.procNodes}`,
-            'Layers:',
-            ...p.layers.map(l => `  - ${l.id}: [${l.dot}] ${l.meta}`),
-            '',
-            '--- sysfs params ---',
-            ...paramLines,
-            '',
-            '--- load.log ---',
-            p.loadLog || '(empty)'
-        ].join('\n');
-        copyText(text);
+            `Early: ${p.earlyCfg ? 'on' : 'off'} | Probe map: ${p.probeMap ? 'ready' : 'missing'} | /proc/modules: ${p.inProcModules ? 'VISIBLE' : 'hidden'}`,
+            'Layers:', ...p.layers.map(l => `  - ${l.id}: [${l.dot}] ${l.meta}`),
+            '', '--- sysfs params ---', ...paramLines,
+            '', '--- load.log ---', p.loadLog || '(empty)'
+        ].join('\n'));
     });
 
     document.body.classList.remove('loading');

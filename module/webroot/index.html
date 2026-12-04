@@ -51,42 +51,42 @@
                     <div class="segment-row home-segment-row">
                         <div class="segment-icon"><md-icon>memory</md-icon></div>
                         <div class="info-data">
-                            <span class="info-label" data-i18n="lbl_driver">Driver &amp; Module Version</span>
+                            <span class="info-label" data-i18n="lbl_driver">Driver &amp; Module</span>
                             <span class="info-value mono" id="val-driver">—</span>
                         </div>
                     </div>
                     <div class="segment-row home-segment-row">
                         <div class="segment-icon"><md-icon>settings_suggest</md-icon></div>
                         <div class="info-data">
-                            <span class="info-label" data-i18n="lbl_kernel_kmi">Kernel &amp; Active KMI</span>
+                            <span class="info-label" data-i18n="lbl_kernel_kmi">Kernel &amp; KMI</span>
                             <span class="info-value mono" id="val-kernel">—</span>
                         </div>
                     </div>
                     <div class="segment-row home-segment-row">
                         <div class="segment-icon"><md-icon>link_off</md-icon></div>
                         <div class="info-data">
-                            <span class="info-label" data-i18n="lbl_stealth">Module Stealth &amp; Probe Map (-p)</span>
+                            <span class="info-label" data-i18n="lbl_stealth">Stealth &amp; Probe Map</span>
                             <span class="info-value" id="val-stealth">—</span>
                         </div>
                     </div>
                     <div class="segment-row home-segment-row">
                         <div class="segment-icon"><md-icon>shield</md-icon></div>
                         <div class="info-data">
-                            <span class="info-label" data-i18n="lbl_manager">Root Manager &amp; Supercall ABI</span>
+                            <span class="info-label" data-i18n="lbl_manager">Manager &amp; Supercall</span>
                             <span class="info-value" id="val-manager">—</span>
                         </div>
                     </div>
                 </div>
 
-                <div class="segment-section-label" data-i18n="lbl_layers_section">Protection Layers (tap any card for details)</div>
+                <div class="segment-section-label" data-i18n="lbl_layers_section">Protection Layers</div>
                 <div class="layers-grid" id="layers-grid"></div>
             </div>
 
-            <!-- FEATURES (ADAPTIVE TO MANAGER) -->
+            <!-- FEATURES -->
             <div id="view-features" class="view-content">
                 <div class="page-header-row">
                     <div class="header-title" data-i18n="nav_features">Features</div>
-                    <div class="mode-pills" id="feature-scope-pills">
+                    <div class="mode-pills">
                         <button type="button" class="mode-pill selected" id="pill-missing" data-i18n="pill_missing">Missing</button>
                         <button type="button" class="mode-pill" id="pill-all" data-i18n="pill_all">All</button>
                     </div>
@@ -95,17 +95,16 @@
                 <div id="features-list" class="list"></div>
             </div>
 
-            <!-- KERNEL & ADVANCED PARAMS -->
+            <!-- KERNEL & MODULE PARAMETERS -->
             <div id="view-kernel" class="view-content">
                 <div class="header-title" data-i18n="nav_kernel">Kernel</div>
-                <div class="header-sub" data-i18n="kernel_sub">Loader behaviour, hook probing, and full 27 kernel parameter controls.</div>
 
-                <div class="segment-section-label" data-i18n="loader_controls">Loader &amp; Diagnostics</div>
+                <div class="segment-section-label" data-i18n="loader_controls">Loader &amp; Hooks</div>
                 <div class="segment-group">
                     <div class="segment-card setting-item">
                         <div class="setting-text">
-                            <h3 data-i18n="early_load_title">Early Load (before Zygote)</h3>
-                            <p data-i18n="early_load_desc">Loads susfs_guard_lkm.ko as soon as post-fs-data starts so detection runs see spoofed mounts and paths from the very first app launch. Needs reboot.</p>
+                            <h3 data-i18n="early_load_title">Early Load</h3>
+                            <p data-i18n="early_load_desc">Load before Zygote via post-fs-data (reboot)</p>
                         </div>
                         <label class="custom-switch" id="sw-early">
                             <input type="checkbox" class="switch-input" aria-label="Early Load">
@@ -115,8 +114,8 @@
 
                     <div class="segment-card setting-item" style="z-index: 1002;">
                         <div class="setting-text">
-                            <h3 data-i18n="kmi_override_title">Manual KMI Override</h3>
-                            <p data-i18n="kmi_override_desc">Normally keep Auto. Pick a specific Android KMI only if uname-based detection selects the wrong .ko for a custom kernel. Needs reboot.</p>
+                            <h3 data-i18n="kmi_override_title">KMI Override</h3>
+                            <p data-i18n="kmi_override_desc">Auto matches kernel; force only on custom KMI</p>
                         </div>
                         <div class="custom-select-wrapper" id="kmi-select-wrapper">
                             <div class="custom-select-trigger" id="kmi-select-trigger">
@@ -126,28 +125,21 @@
                             <div class="custom-select-menu" id="kmi-select-menu"></div>
                         </div>
                     </div>
-
-                    <div class="segment-card setting-item">
-                        <div class="setting-text">
-                            <h3 data-i18n="adv_mode_title">Advanced Settings Mode</h3>
-                            <p data-i18n="adv_mode_desc">Unlocks every SusFS feature regardless of manager UI and exposes all 27 susfs_guard_lkm kernel parameters with live apply &amp; boot persistence.</p>
-                        </div>
-                        <label class="custom-switch" id="sw-advanced">
-                            <input type="checkbox" class="switch-input" aria-label="Advanced Mode">
-                            <span class="switch-track"><span class="switch-thumb"></span></span>
-                        </label>
-                    </div>
                 </div>
 
                 <div class="btn-grid">
-                    <button type="button" class="custom-tonal-btn" id="btn-probe-map" data-i18n="btn_probe">Rebuild Probe Map (-P)</button>
+                    <button type="button" class="custom-tonal-btn" id="btn-probe-map" data-i18n="btn_probe">Rebuild Probe Map</button>
                     <button type="button" class="custom-tonal-btn" id="btn-view-loadlog" data-i18n="btn_loadlog">View load.log</button>
                 </div>
 
-                <div id="params-section" style="display: none;">
-                    <div class="segment-section-label" id="params-section-label" data-i18n="params_section">All Kernel Module Parameters (susfs_guard_lkm)</div>
-                    <div id="params-list" class="list"></div>
+                <div class="page-header-row" style="margin-top: 6px;">
+                    <div class="segment-section-label" style="margin:0 0 0 8px;" data-i18n="params_section">Kernel Parameters</div>
+                    <div class="mode-pills">
+                        <button type="button" class="mode-pill selected" id="pill-params-all" data-i18n="pill_all_params">All (27)</button>
+                        <button type="button" class="mode-pill" id="pill-params-mod" data-i18n="pill_mod_params">Modified</button>
+                    </div>
                 </div>
+                <div id="params-list" class="list"></div>
             </div>
 
             <!-- OPTIONS -->
@@ -159,7 +151,7 @@
                     <div class="segment-card setting-item" style="z-index: 1003;">
                         <div class="setting-text">
                             <h3 data-i18n="language">Language</h3>
-                            <p data-i18n="language_desc">Auto-detects Android system language or lets you switch between English and Russian.</p>
+                            <p data-i18n="language_desc">Select interface language</p>
                         </div>
                         <div class="custom-select-wrapper" id="lang-select-wrapper">
                             <div class="custom-select-trigger" id="lang-select-trigger">
@@ -173,7 +165,7 @@
                     <div class="segment-card setting-item" style="z-index: 1002;">
                         <div class="setting-text">
                             <h3 data-i18n="theme_mode">Theme</h3>
-                            <p data-i18n="theme_desc">System, Light, Dark, or pure black AMOLED mode.</p>
+                            <p data-i18n="theme_desc">System, Light, Dark, or AMOLED</p>
                         </div>
                         <div class="custom-select-wrapper" id="theme-select-wrapper">
                             <div class="custom-select-trigger" id="theme-select-trigger">
@@ -187,7 +179,7 @@
                     <div class="segment-card setting-item" id="material-you-card">
                         <div class="setting-text">
                             <h3 data-i18n="material_you">Material You</h3>
-                            <p data-i18n="material_you_desc">Match your Android wallpaper Monet accent palette automatically.</p>
+                            <p data-i18n="material_you_desc">Use system wallpaper palette</p>
                         </div>
                         <label class="custom-switch" id="sw-material">
                             <input type="checkbox" class="switch-input" aria-label="Material You">
@@ -197,19 +189,19 @@
 
                     <div class="segment-card setting-item" id="custom-color-card" style="display: none; cursor: pointer;">
                         <div class="setting-text">
-                            <h3 data-i18n="custom_color">Custom Accent Color</h3>
-                            <p data-i18n="custom_color_desc">Choose a preset or pick any custom accent color.</p>
+                            <h3 data-i18n="custom_color">Custom Color</h3>
+                            <p data-i18n="custom_color_desc">Pick interface accent color</p>
                         </div>
                         <div class="color-indicator" id="custom-color-indicator"></div>
                     </div>
                 </div>
 
-                <div class="segment-section-label" data-i18n="manager_filter_section">Root Manager Capability Filter</div>
+                <div class="segment-section-label" data-i18n="manager_filter_section">Manager Filter</div>
                 <div class="segment-group">
                     <div class="segment-card setting-item" style="z-index: 1001;">
                         <div class="setting-text">
                             <h3 data-i18n="mgr_profile_title">Capability Profile</h3>
-                            <p data-i18n="mgr_profile_desc">Auto hides settings that your root manager already shows natively, leaving only missing &amp; LKM-exclusive controls in Features.</p>
+                            <p data-i18n="mgr_profile_desc">Hide features built into your root manager</p>
                         </div>
                         <div class="custom-select-wrapper" id="mgr-select-wrapper">
                             <div class="custom-select-trigger" id="mgr-select-trigger">
@@ -221,12 +213,12 @@
                     </div>
                 </div>
 
-                <div class="segment-section-label" data-i18n="maintenance_section">Maintenance &amp; Diagnostics</div>
+                <div class="segment-section-label" data-i18n="maintenance_section">Maintenance</div>
                 <div class="btn-grid">
-                    <button type="button" class="custom-tonal-btn" id="btn-apply-now" data-i18n="btn_apply_now">Apply Config Now</button>
+                    <button type="button" class="custom-tonal-btn" id="btn-apply-now" data-i18n="btn_apply_now">Apply Config</button>
                     <button type="button" class="custom-tonal-btn" id="btn-view-applylog" data-i18n="btn_applylog">View apply.log</button>
                     <button type="button" class="custom-tonal-btn" id="btn-copy-diag" data-i18n="btn_copy_diag">Copy Diagnostics</button>
-                    <button type="button" class="custom-tonal-btn error" id="btn-reset-all" data-i18n="btn_reset_all">Reset Custom Configs</button>
+                    <button type="button" class="custom-tonal-btn error" id="btn-reset-all" data-i18n="btn_reset_all">Reset Overrides</button>
                 </div>
             </div>
         </div>
@@ -251,10 +243,9 @@
         </div>
     </div>
 
-    <!-- Color Presets Modal -->
     <div class="md-dialog-overlay" id="dialog-color-presets">
         <div class="md-dialog">
-            <h3 class="md-dialog-title" data-i18n="custom_color">Custom Accent Color</h3>
+            <h3 class="md-dialog-title" data-i18n="custom_color">Custom Color</h3>
             <div class="color-presets-grid" id="color-presets-grid"></div>
             <div class="md-dialog-actions">
                 <button type="button" class="btn-text" id="btn-adv-color-open" data-i18n="btn_custom_hsv">Advanced</button>
@@ -263,11 +254,10 @@
         </div>
     </div>
 
-    <!-- Advanced Color Picker Modal -->
     <div class="md-dialog-overlay" id="dialog-adv-color">
         <div class="md-dialog">
             <h3 class="md-dialog-title" data-i18n="btn_custom_hsv">Advanced Color</h3>
-            <div id="adv-color-preview" style="height:56px;border-radius:16px;border:2px solid var(--md-sys-color-outline);"></div>
+            <div id="adv-color-preview" style="height:50px;border-radius:14px;border:2px solid var(--md-sys-color-outline);"></div>
             <div class="adv-hex-container">
                 <span class="adv-hex-hash">#</span>
                 <input type="text" id="adv-hex-input" class="adv-hex-input" maxlength="6" autocomplete="off" spellcheck="false" placeholder="6750a4">
@@ -291,10 +281,9 @@
         </div>
     </div>
 
-    <!-- Log / Detail Info Modal -->
     <div class="md-dialog-overlay" id="dialog-info">
         <div class="md-dialog">
-            <h3 class="md-dialog-title" id="dialog-info-title">Log</h3>
+            <h3 class="md-dialog-title" id="dialog-info-title">Info</h3>
             <pre class="log-pre" id="dialog-info-body">...</pre>
             <div class="md-dialog-actions">
                 <button type="button" class="btn-text" id="btn-info-copy" data-i18n="copy">Copy</button>
