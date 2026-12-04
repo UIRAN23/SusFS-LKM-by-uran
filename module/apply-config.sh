@@ -139,7 +139,73 @@ if [ -n "$U_REL" ] || [ -n "$U_VER" ]; then
   fi
 fi
 
-# 3. Bootconfig / /proc/cmdline spoof (supports multi-line bootconfig.txt)
+# 3. Bootconfig / /proc/cmdline spoof (two-way sync with ksud susfs config + bootconfig.txt)
+find_ksud_bin() {
+  for c in ksud /data/adb/ksu/bin/ksud /data/adb/ksud; do
+    if command -v "$c" >/dev/null 2>&1; then
+      command -v "$c"
+      return 0
+    elif [ -x "$c" ]; then
+      printf '%s\n' "$c"
+      return 0
+    fi
+  done
+  return 1
+}
+
+sync_mgr_bootconfig() {
+  KSUD_BIN=$(find_ksud_bin || true)
+  [ -n "$KSUD_BIN" ] || return 0
+  raw_cfg=$("$KSUD_BIN" susfs config cmdline_or_bootconfig list 2>/dev/null) || return 0
+  raw_cfg=$(printf '%s' "$raw_cfg" | tr -d '\r\n')
+  mgr_path=""
+  case "$raw_cfg" in
+    \"*\")
+      mgr_path=${raw_cfg#\"}
+      mgr_path=${mgr_path%\"}
+      ;;
+  esac
+
+  sync_file="$CFG_DIR/.mgr_bootcfg.path"
+  if [ -f "$sync_file" ]; then
+    prev_path=$(head -n 1 "$sync_file" 2>/dev/null | tr -d '\r\n' || true)
+    if [ "$mgr_path" != "$prev_path" ]; then
+      if [ -z "$mgr_path" ]; then
+        rm -f "$CFG_DIR/bootconfig.txt"
+        : > "$sync_file"
+      elif [ "$mgr_path" = "$CFG_DIR/bootconfig.txt" ]; then
+        printf '%s\n' "$mgr_path" > "$sync_file"
+      elif [ -s "$mgr_path" ]; then
+        cp -f "$mgr_path" "$CFG_DIR/bootconfig.txt" 2>/dev/null || true
+        printf '%s\n' "$mgr_path" > "$sync_file"
+      fi
+    elif [ -n "$mgr_path" ] && [ "$mgr_path" != "$CFG_DIR/bootconfig.txt" ] && [ -s "$mgr_path" ]; then
+      if ! cmp -s "$mgr_path" "$CFG_DIR/bootconfig.txt" 2>/dev/null; then
+        cp -f "$mgr_path" "$CFG_DIR/bootconfig.txt" 2>/dev/null || true
+      fi
+    elif [ "$mgr_path" = "$CFG_DIR/bootconfig.txt" ] && [ ! -s "$CFG_DIR/bootconfig.txt" ]; then
+      "$KSUD_BIN" susfs config cmdline_or_bootconfig remove >/dev/null 2>&1 || true
+      : > "$sync_file"
+    fi
+  else
+    if [ -n "$mgr_path" ] && [ "$mgr_path" != "$CFG_DIR/bootconfig.txt" ] && [ ! -s "$CFG_DIR/bootconfig.txt" ] && [ -s "$mgr_path" ]; then
+      cp -f "$mgr_path" "$CFG_DIR/bootconfig.txt" 2>/dev/null || true
+      printf '%s\n' "$mgr_path" > "$sync_file"
+    elif [ -z "$mgr_path" ] && [ -s "$CFG_DIR/bootconfig.txt" ]; then
+      if "$KSUD_BIN" susfs config cmdline_or_bootconfig add "$CFG_DIR/bootconfig.txt" >/dev/null 2>&1; then
+        printf '%s\n' "$CFG_DIR/bootconfig.txt" > "$sync_file"
+      fi
+    else
+      if [ -n "$mgr_path" ]; then
+        printf '%s\n' "$mgr_path" > "$sync_file"
+      else
+        : > "$sync_file"
+      fi
+    fi
+  fi
+}
+
+sync_mgr_bootconfig || true
 if [ -s "$CFG_DIR/bootconfig.txt" ] && [ "$HAS_CTL" = 1 ]; then
   "$CTL" bootconfig "@$CFG_DIR/bootconfig.txt" || echo "warn: bootconfig apply failed"
 fi

@@ -509,6 +509,7 @@ const SNAPSHOT_CMD = [
     ['PERSIST_RT', `cat ${CFGDIR}/runtime.conf 2>/dev/null || true`],
     ['PERSIST_PARAMS', `cat ${CFGDIR}/params.conf 2>/dev/null || true`],
     ['PERSIST_BOOTCFG', `cat ${CFGDIR}/bootconfig.txt 2>/dev/null || true`],
+    ['MGR_BOOTCFG', `K=$(command -v ksud 2>/dev/null || true); [ -x "$K" ] || K=/data/adb/ksu/bin/ksud; [ -x "$K" ] || K=/data/adb/ksud; if [ -x "$K" ] && raw=$("$K" susfs config cmdline_or_bootconfig list 2>/dev/null); then echo "OK:1"; p=""; raw=$(printf '%s' "$raw" | tr -d '\\r\\n'); case "$raw" in \\"*\\") p=\${raw#\\"}; p=\${p%\\"};; esac; printf 'PATH:%s\\n' "$p"; if [ -f ${CFGDIR}/.mgr_bootcfg.path ]; then printf 'SYNC:1:%s\\n' "$(head -n 1 ${CFGDIR}/.mgr_bootcfg.path 2>/dev/null | tr -d '\\r\\n')"; else echo "SYNC:0"; fi; if [ -n "$p" ] && [ -f "$p" ]; then echo "TXT:"; head -c 8192 "$p" 2>/dev/null || cat "$p" 2>/dev/null || true; fi; else echo "OK:0"; fi`],
     ['PERSIST_PATH', `cat ${CFGDIR}/sus_path.list 2>/dev/null || true`],
     ['PERSIST_PATH_LOOP', `cat ${CFGDIR}/sus_path_loop.list 2>/dev/null || true`],
     ['PERSIST_MAP', `cat ${CFGDIR}/sus_map.list 2>/dev/null || true`],
@@ -578,6 +579,96 @@ function effectiveNativeSet(p) {
     if (state.mgrProfile === 'finasu') return MANAGER_PROFILES.finasu.native;
     if (state.mgrProfile === 'sukisu') return MANAGER_PROFILES.sukisu_nova.native;
     return p.manager.native;
+}
+
+function parseMgrBootcfg(raw) {
+    const out = { supported: false, path: '', hasSynced: false, syncedPath: '', txt: '' };
+    if (!raw) return out;
+    const lines = raw.split(/\r?\n/);
+    let inTxt = false;
+    const txtLines = [];
+    for (const line of lines) {
+        if (inTxt) { txtLines.push(line); continue; }
+        if (line === 'OK:1') out.supported = true;
+        else if (line.startsWith('PATH:')) out.path = line.slice(5).trim();
+        else if (line.startsWith('SYNC:1:')) { out.hasSynced = true; out.syncedPath = line.slice(7).trim(); }
+        else if (line === 'SYNC:0') out.hasSynced = false;
+        else if (line === 'TXT:') inTxt = true;
+    }
+    out.txt = txtLines.join('\n').trim();
+    return out;
+}
+
+const KSUD_FIND = 'K=$(command -v ksud 2>/dev/null || true); [ -x "$K" ] || K=/data/adb/ksu/bin/ksud; [ -x "$K" ] || K=/data/adb/ksud';
+
+async function syncManagerBootconfig(action, textVal) {
+    const syncFile = `${CFGDIR}/.mgr_bootcfg.path`;
+    const targetFile = `${CFGDIR}/bootconfig.txt`;
+    if (action === 'set') {
+        await runShell(cmdWriteFile(targetFile, textVal.trim() + '\n'));
+        await execCtlOrProc(`bootconfig @${targetFile}`, null, null);
+        await runShell(`${KSUD_FIND}; if [ -x "$K" ] && "$K" susfs config cmdline_or_bootconfig add ${shQ(targetFile)} >/dev/null 2>&1; then ${cmdWriteFile(syncFile, targetFile + '\n')}; fi`);
+    } else if (action === 'reset') {
+        await runShell(`rm -f ${shQ(targetFile)}`);
+        await execCtlOrProc('bootconfig default', null, null);
+        await runShell(`${KSUD_FIND}; if [ -x "$K" ] && "$K" susfs config cmdline_or_bootconfig remove >/dev/null 2>&1; then ${cmdWriteFile(syncFile, '')}; fi`);
+    }
+}
+
+async function reconcileBootcfgOnRefresh(s) {
+    const mb = parseMgrBootcfg(s.MGR_BOOTCFG || '');
+    if (!mb.supported) return false;
+    const syncFile = `${CFGDIR}/.mgr_bootcfg.path`;
+    const localFile = `${CFGDIR}/bootconfig.txt`;
+    const localTxt = (s.PERSIST_BOOTCFG || '').trim();
+    let changed = false;
+
+    if (!mb.hasSynced) {
+        if (mb.path && mb.path !== localFile && !localTxt && mb.txt) {
+            await runShell(cmdWriteFile(localFile, mb.txt + '\n'));
+            await execCtlOrProc(`bootconfig @${localFile}`, null, null);
+            await runShell(cmdWriteFile(syncFile, mb.path + '\n'));
+            s.PERSIST_BOOTCFG = mb.txt + '\n';
+            s.SYS_PARAMS = (s.SYS_PARAMS || '').replace(/^bootconfig=.*$/gm, '') + `\nbootconfig=${mb.txt.split(/\r?\n/)[0]}`;
+            changed = true;
+        } else if (!mb.path && localTxt) {
+            const res = await execCmd(`${KSUD_FIND}; if [ -x "$K" ] && "$K" susfs config cmdline_or_bootconfig add ${shQ(localFile)} >/dev/null 2>&1; then ${cmdWriteFile(syncFile, localFile + '\n')} && echo SYNCED; fi`);
+            if ((res.stdout || '').includes('SYNCED')) {
+                s.MGR_BOOTCFG = `OK:1\nPATH:${localFile}\nSYNC:1:${localFile}\nTXT:\n${localTxt}`;
+                changed = true;
+            }
+        } else {
+            await runShell(cmdWriteFile(syncFile, mb.path ? (mb.path + '\n') : ''));
+        }
+    } else if (mb.path !== mb.syncedPath) {
+        if (!mb.path) {
+            await runShell(`rm -f ${shQ(localFile)}`);
+            await execCtlOrProc('bootconfig default', null, null);
+            await runShell(cmdWriteFile(syncFile, ''));
+            s.PERSIST_BOOTCFG = '';
+            s.SYS_PARAMS = (s.SYS_PARAMS || '').replace(/^bootconfig=.*$/gm, '');
+            changed = true;
+        } else if (mb.txt) {
+            if (mb.path !== localFile) await runShell(cmdWriteFile(localFile, mb.txt + '\n'));
+            await execCtlOrProc(`bootconfig @${localFile}`, null, null);
+            await runShell(cmdWriteFile(syncFile, mb.path + '\n'));
+            s.PERSIST_BOOTCFG = mb.txt + '\n';
+            s.SYS_PARAMS = (s.SYS_PARAMS || '').replace(/^bootconfig=.*$/gm, '') + `\nbootconfig=${mb.txt.split(/\r?\n/)[0]}`;
+            changed = true;
+        }
+    } else if (mb.path && mb.path !== localFile && mb.txt && mb.txt !== localTxt) {
+        await runShell(cmdWriteFile(localFile, mb.txt + '\n'));
+        await execCtlOrProc(`bootconfig @${localFile}`, null, null);
+        s.PERSIST_BOOTCFG = mb.txt + '\n';
+        s.SYS_PARAMS = (s.SYS_PARAMS || '').replace(/^bootconfig=.*$/gm, '') + `\nbootconfig=${mb.txt.split(/\r?\n/)[0]}`;
+        changed = true;
+    } else if (mb.path === localFile && !localTxt) {
+        const res = await execCmd(`${KSUD_FIND}; if [ -x "$K" ] && "$K" susfs config cmdline_or_bootconfig remove >/dev/null 2>&1; then ${cmdWriteFile(syncFile, '')} && echo SYNCED; fi`);
+        if ((res.stdout || '').includes('SYNCED')) {
+            s.MGR_BOOTCFG = 'OK:1\nPATH:\nSYNC:1:\n';
+        }
+    }
+    return changed;
 }
 
 function parseHideModulesNames(raw) {
@@ -665,9 +756,11 @@ function parseTelemetry(s) {
             meta = pr ? tr(`${cnt} UIDs filtered` + (hits ? ` · ${hits} hits` : ''), `Фильтр: ${cnt} UID` + (hits ? ` · ${hits} перехв.` : '')) : tr('Ready', 'Готов');
             extraDetail = pr;
         }
-        return { id, dot, meta, extraDetail };
+        const mgrBootcfg = parseMgrBootcfg(s.MGR_BOOTCFG || '');
+    return { id, dot, meta, extraDetail };
     });
 
+    const mgrBootcfg = parseMgrBootcfg(s.MGR_BOOTCFG || '');
     return {
         locale: s.LOCALE || '',
         sysLoaded, procBuiltin, loadState,
@@ -691,6 +784,7 @@ function parseTelemetry(s) {
         manager: detectManager(s),
         sysParams, persistParams, persistRt,
         persistBootcfg: s.PERSIST_BOOTCFG || '',
+        mgrBootcfg,
         activeHiddenMods,
         lists: {
             sus_path: parseLines(s.PERSIST_PATH),
@@ -1335,10 +1429,10 @@ function renderFeatures(p) {
         {
             id: 'bootconfig', lkmOnly: false, type: 'custom',
             titleEn: 'Cmdline / Bootconfig Spoof', titleRu: 'Подмена Cmdline / Bootconfig',
-            shortEn: 'Replace /proc/cmdline & /proc/bootconfig (text here, path in BakaSU)',
-            shortRu: 'Подмена cmdline/bootconfig (здесь текст, в BakaSU нужен путь к файлу)',
-            detailEn: 'Replaces /proc/cmdline & /proc/bootconfig for non-SU apps. Note: root managers (BakaSU/SukiSU) require a file path here (e.g. /data/adb/susfs_lkm/bootconfig.txt), whereas passing raw text fails with ENOENT. Use "From /proc/cmdline (green)" below to keep all stock boot parameters while changing verifiedbootstate to green.',
-            detailRu: 'Подменяет /proc/cmdline и /proc/bootconfig для приложений. Важно: в менеджере BakaSU нужно указывать ПУТЬ к файлу (например /data/adb/susfs_lkm/bootconfig.txt), поэтому ввод строки вроде androidboot.verifiedbootstate=green напрямую в BakaSU даёт «Операция провалена». Используйте кнопку «Из /proc/cmdline (green)», чтобы сохранить все штатные параметры, заменив только флаги загрузчика.',
+            shortEn: 'Replace /proc/cmdline & /proc/bootconfig (two-way sync with manager)',
+            shortRu: 'Подмена cmdline/bootconfig (двусторонняя синхр. с менеджером)',
+            detailEn: 'Replaces /proc/cmdline & /proc/bootconfig for non-SU apps. Saved to /data/adb/susfs_lkm/bootconfig.txt and synced automatically with BakaSU/SukiSU (which require a file path rather than raw text). Use "From /proc/cmdline (green)" to copy stock parameters with verifiedbootstate=green.',
+            detailRu: 'Подменяет /proc/cmdline и /proc/bootconfig для приложений. Сохраняется в /data/adb/susfs_lkm/bootconfig.txt и автоматически синхронизируется с BakaSU/SukiSU (в самом менеджере нужно указывать путь к файлу, поэтому ввод сырой строки там даёт ошибку). Кнопка «Из /proc/cmdline (green)» подставит штатные параметры с verifiedbootstate=green.',
             renderControls: () => {
                 const wrap = document.createElement('div'); wrap.className = 'input-stack';
                 const ta = document.createElement('textarea'); ta.className = 'md-textarea mono';
@@ -1376,21 +1470,29 @@ function renderFeatures(p) {
                     if (!val) return;
                     aB.disabled = true;
                     try {
-                        await runShell(cmdWriteFile(`${CFGDIR}/bootconfig.txt`, val + '\n'));
-                        await execCtlOrProc(`bootconfig @${CFGDIR}/bootconfig.txt`, null, null);
+                        await syncManagerBootconfig('set', val);
                         showToast(t('saved_live'));
                     } catch (_) { showToast(t('err_save')); } finally { aB.disabled = false; refresh(); }
                 });
                 rB.addEventListener('click', async () => {
                     rB.disabled = true;
                     try {
-                        await runShell(`rm -f ${CFGDIR}/bootconfig.txt`);
-                        await execCtlOrProc('bootconfig default', null, null);
+                        await syncManagerBootconfig('reset');
                         showToast(t('saved_live'));
                     } catch (_) { showToast(t('err_save')); } finally { rB.disabled = false; refresh(); }
                 });
                 row.appendChild(aB); row.appendChild(rB);
-                wrap.appendChild(ta); wrap.appendChild(helperRow); wrap.appendChild(row);
+                wrap.appendChild(ta);
+                if (p.mgrBootcfg && p.mgrBootcfg.supported) {
+                    const syncNote = document.createElement('div');
+                    syncNote.className = 'param-meta mono';
+                    const mp = p.mgrBootcfg.path;
+                    syncNote.textContent = mp
+                        ? `${tr('Synced with', 'Синхр. с')} ${p.manager.label}: ${mp}`
+                        : `${p.manager.label}: ${tr('not set (sync on Apply)', 'не задано (синхр. при сохранении)')}`;
+                    wrap.appendChild(syncNote);
+                }
+                wrap.appendChild(helperRow); wrap.appendChild(row);
                 return wrap;
             }
         },
@@ -1732,6 +1834,7 @@ async function refresh() {
         state.snap = parseSections(res.stdout);
         if (!('SYS_LOADED' in state.snap)) throw new Error('BAD_OUT');
         $('no-root-banner').classList.remove('show');
+        try { await reconcileBootcfgOnRefresh(state.snap); } catch (_) {}
         state.parsed = parseTelemetry(state.snap);
         if (state.langSetting === 'auto') {
             state.lang = (state.parsed.locale || navigator.language || '').toLowerCase().startsWith('ru') ? 'ru' : 'en';
