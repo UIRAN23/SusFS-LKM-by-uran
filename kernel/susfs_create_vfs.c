@@ -36,13 +36,25 @@ static int (*create_user_path_at_empty_fn)(int dfd, const char __user *name,
 					   unsigned int flags,
 					   struct path *path, int *empty);
 #endif
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 11, 0)
+static struct filename *(*create_getname_fn)(const char __user *name, int flags);
+#else
 static struct filename *(*create_getname_fn)(const char __user *name, int flags,
 					     int *empty);
+#endif
 static int (*create_filename_lookup_fn)(int dfd, struct filename *name,
 					unsigned int flags, struct path *path,
 					struct path *root);
 static void (*create_putname_fn)(struct filename *name);
 static char *(*create_d_path_fn)(const struct path *path, char *buf, int buflen);
+
+/* A kernel pointer on arm64 has its top 16 bits set.  Alongside IS_ERR_OR_NULL() this catches
+ * a resolver that landed on a symbol returning int: a 32-bit -ENOENT (0xFFFFFFFE) is neither
+ * ERR_PTR nor NULL on 64-bit, so it used to travel as a struct filename * into putname(). */
+static bool create_is_kernel_ptr(const void *p)
+{
+	return (unsigned long)p >= 0xffff000000000000UL;
+}
 
 int susfs_create_vfs_init(void)
 {
@@ -92,11 +104,15 @@ static __nocfi noinline int create_resolve_user_path(int dfd,
 #endif
 	if (create_getname_fn && create_filename_lookup_fn &&
 	    create_putname_fn) {
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 11, 0)
+		struct filename *name = create_getname_fn(upath, 0);
+#else
 		struct filename *name = create_getname_fn(upath, 0, NULL);
+#endif
 		int rc;
 
-		if (IS_ERR(name))
-			return PTR_ERR(name);
+		if (IS_ERR_OR_NULL(name) || !create_is_kernel_ptr(name))
+			return IS_ERR(name) ? PTR_ERR(name) : -EINVAL;
 		rc = create_filename_lookup_fn(dfd, name, 0, out, NULL);
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 15, 0)
 		/* filename_lookup() consumed `name` before 5.15. */

@@ -65,6 +65,10 @@ static int susfs_avc_register_locked(struct susfs_hook *hook)
 		return -EOPNOTSUPP;
 	}
 	rc = susfs_hook_register(hook);
+	if (rc == SUSFS_HOOK_ERR_KPROBE) {
+		pr_warn("avc_spoof: slow_avc_audit is owned by a kprobe and cannot be shared - avc spoof stays off\n");
+		return rc;
+	}
 	if (rc < 0)
 		return rc;
 	susfs_avc_registered = true;
