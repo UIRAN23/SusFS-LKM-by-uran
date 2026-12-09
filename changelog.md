@@ -1,5 +1,9 @@
 # Changelog
 
+## v2.4.0-r20
+
+**Full Changelog**: https://github.com/UIRAN23/SusFS-LKM-by-uran/compare/v2.4.0-r19...v2.4.0-r20
+
 ## v2.4.0-r19
 
 **Full Changelog**: https://github.com/UIRAN23/SusFS-LKM-by-uran/compare/v2.4.0-r18...v2.4.0-r19
