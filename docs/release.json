@@ -80,41 +80,6 @@
         "Добавлены уведомление об обновлении, установка ZIP из WebUI, баннер перезагрузки и ченджлог (RU/EN)",
         "Обновлён сайт с живым макетом WebUI, прямым скачиванием ZIP/.ko и динамическим ченджлогом"
       ]
-    },
-    {
-      "tag": "v2.4.0-r19",
-      "en": [
-        "Synced upstream kernel stealth hooks and refactored loader-only WebUI controls."
-      ],
-      "ru": [
-        "Синхронизированы апстрим-хуки ядра и упрощён одноэкранный интерфейс загрузчика в WebUI."
-      ]
-    },
-    {
-      "tag": "v2.4.0-r6",
-      "en": [
-        "Replaced unsafe `filename_parentat` / `mnt_want_write` path in `create_gate` with exported `user_path_at_empty` / `user_path_at` + lookup bypass, fixing spontaneous kernel panics.",
-        "Set `selinux_hide` LKM takeover to opt-in (`selinux_hide_force=0`) so native manager `selinux_hide` works with `early_load`.",
-        "Fixed `__ro_after_init` writes in `spoof_cmdline_phys.c` via `ksu_patch_text()`.",
-        "Added full ARM64 BTI/PAC landing-pad support (`susfs_bti.h`), fixed AArch32 `compat` `unshare` syscall number (`97` -> `337`), and hardened APatch installer support."
-      ],
-      "ru": [
-        "Заменён небезопасный путь в `create_gate` на `user_path_at_empty` / `user_path_at`, что устранило спонтанные паники ядра.",
-        "Перехват `selinux_hide` в LKM сделан опциональным для совместимости с менеджерами BakaSU, SukiSU-Nova, FinaSU и KernelSU.",
-        "Исправлена запись в `__ro_after_init` через `ksu_patch_text()`.",
-        "Добавлена полная поддержка ARM64 BTI/PAC и улучшена установка в APatch."
-      ]
-    },
-    {
-      "tag": "v2.4.0-r5",
-      "en": [
-        "Enabled `early_load` by default during module install/upgrade.",
-        "Synced `hide_modules`, `init_uts_ns`, `0x55554` allowlist, and `/data` bind-mount hiding improvements."
-      ],
-      "ru": [
-        "По умолчанию включена ранняя загрузка `early_load` при установке и обновлении модуля.",
-        "Обновлены механизмы скрытия модулей ядра, `init_uts_ns`, исключений `0x55554` и bind-маунтов `/data`."
-      ]
     }
   ]
 }
