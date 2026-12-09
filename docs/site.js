@@ -19,8 +19,12 @@
     });
   }
 
-  /* ---- 2. Tactile M3E press physics (--ps & 140ms hold) ---- */
+  /* ---- 2. Tactile M3E press physics (--ps & 140ms hold) & keyboard-only focus tracking ---- */
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Tab") root.classList.add("kbd");
+  }, true);
   document.addEventListener("pointerdown", function (e) {
+    root.classList.remove("kbd");
     var el = e.target.closest(".st");
     if (!el || reducedMotion) return;
     var w = el.offsetWidth || 80;
@@ -80,22 +84,136 @@
     document.querySelectorAll(".lang-button[aria-expanded='true']").forEach(function (b) { b.setAttribute("aria-expanded", "false"); });
   });
 
-  /* ---- 4. Theme toggle with circular View Transitions reveal ---- */
+  /* ---- 4. System AccentColor M3E Palette & Theme toggle with View Transitions ---- */
+  function rgbToHsl(r, g, b) {
+    r /= 255; g /= 255; b /= 255;
+    var max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+    var h = 0, s = 0, l = (max + min) / 2;
+    if (d) {
+      s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+      h = max === r ? ((g - b) / d + (g < b ? 6 : 0)) : (max === g ? (b - r) / d + 2 : (r - g) / d + 4);
+      h *= 60;
+    }
+    return { h: Math.round(h), s: Math.round(s * 100), l: Math.round(l * 100) };
+  }
+  function hslHex(h, s, l) {
+    s /= 100; l /= 100;
+    var k = function (n) { return (n + h / 30) % 12; };
+    var a = s * Math.min(l, 1 - l);
+    var f = function (n) {
+      var x = l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));
+      return Math.round(255 * x).toString(16).padStart(2, "0");
+    };
+    return "#" + f(0) + f(8) + f(4);
+  }
+  function detectSystemAccent() {
+    if (!window.CSS || !CSS.supports || !CSS.supports("color", "AccentColor")) return null;
+    var probe = document.createElement("span");
+    probe.style.cssText = "position:fixed;opacity:0;pointer-events:none;color:AccentColor";
+    (document.body || document.documentElement).appendChild(probe);
+    var cs = getComputedStyle(probe).color;
+    probe.remove();
+    var m = cs && cs.match(/rgba?\(\s*(\d+),\s*(\d+),\s*(\d+)/i);
+    if (!m) return null;
+    var hsl = rgbToHsl(Number(m[1]), Number(m[2]), Number(m[3]));
+    return hsl.s >= 12 ? hsl : null;
+  }
+  function buildM3Scheme(h, s, dark) {
+    var h3 = (h + 42) % 360;
+    if (!dark) {
+      return {
+        "--surface": hslHex(h, Math.min(28, s * 0.25), 98),
+        "--surface-lowest": "#ffffff",
+        "--surface-low": hslHex(h, Math.min(34, s * 0.3), 96),
+        "--surface-mid": hslHex(h, Math.min(34, s * 0.3), 94),
+        "--surface-high": hslHex(h, Math.min(32, s * 0.28), 91),
+        "--surface-highest": hslHex(h, Math.min(30, s * 0.26), 88),
+        "--on-surface": hslHex(h, 16, 12),
+        "--on-surface-variant": hslHex(h, 14, 30),
+        "--outline": hslHex(h, 12, 48),
+        "--outline-variant": hslHex(h, 16, 78),
+        "--primary": hslHex(h, Math.min(82, Math.max(45, s)), 40),
+        "--on-primary": "#ffffff",
+        "--primary-container": hslHex(h, Math.min(85, s * 0.85), 90),
+        "--on-primary-container": hslHex(h, Math.min(85, s), 16),
+        "--secondary": hslHex(h, Math.min(36, s * 0.45), 38),
+        "--secondary-container": hslHex(h, Math.min(48, s * 0.55), 89),
+        "--on-secondary-container": hslHex(h, Math.min(45, s * 0.5), 18),
+        "--tertiary-container": hslHex(h3, Math.min(55, s * 0.6), 88),
+        "--on-tertiary-container": hslHex(h3, Math.min(55, s * 0.55), 18)
+      };
+    }
+    return {
+      "--surface": hslHex(h, Math.min(24, s * 0.22), 8),
+      "--surface-lowest": hslHex(h, Math.min(24, s * 0.22), 5),
+      "--surface-low": hslHex(h, Math.min(24, s * 0.22), 11),
+      "--surface-mid": hslHex(h, Math.min(24, s * 0.22), 13),
+      "--surface-high": hslHex(h, Math.min(22, s * 0.2), 17),
+      "--surface-highest": hslHex(h, Math.min(22, s * 0.2), 22),
+      "--on-surface": hslHex(h, 18, 90),
+      "--on-surface-variant": hslHex(h, 16, 77),
+      "--outline": hslHex(h, 14, 58),
+      "--outline-variant": hslHex(h, 16, 30),
+      "--primary": hslHex(h, Math.min(85, Math.max(52, s)), 79),
+      "--on-primary": hslHex(h, Math.min(85, s), 18),
+      "--primary-container": hslHex(h, Math.min(62, s * 0.7), 29),
+      "--on-primary-container": hslHex(h, Math.min(85, s * 0.85), 90),
+      "--secondary": hslHex(h, Math.min(42, s * 0.45), 76),
+      "--secondary-container": hslHex(h, Math.min(40, s * 0.45), 27),
+      "--on-secondary-container": hslHex(h, Math.min(50, s * 0.55), 89),
+      "--tertiary-container": hslHex(h3, Math.min(42, s * 0.48), 26),
+      "--on-tertiary-container": hslHex(h3, Math.min(58, s * 0.6), 88)
+    };
+  }
+  var PAL_KEYS = [
+    "--surface", "--surface-lowest", "--surface-low", "--surface-mid", "--surface-high", "--surface-highest",
+    "--on-surface", "--on-surface-variant", "--outline", "--outline-variant",
+    "--primary", "--on-primary", "--primary-container", "--on-primary-container",
+    "--secondary", "--secondary-container", "--on-secondary-container", "--tertiary-container", "--on-tertiary-container"
+  ];
+  var sysAccent = detectSystemAccent();
+
   function isDarkActive() {
     var explicit = root.dataset.theme;
     if (explicit === "dark") return true;
     if (explicit === "light") return false;
     return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
   }
+  function applyDynamicPalette(dark) {
+    if (!sysAccent) {
+      PAL_KEYS.forEach(function (k) { root.style.removeProperty(k); });
+      return dark ? "#1a110f" : "#fff8f6";
+    }
+    var active = buildM3Scheme(sysAccent.h, sysAccent.s, dark);
+    var light = buildM3Scheme(sysAccent.h, sysAccent.s, false);
+    var dpal = buildM3Scheme(sysAccent.h, sysAccent.s, true);
+    PAL_KEYS.forEach(function (k) { root.style.setProperty(k, active[k]); });
+    var mapW = {
+      bg: "--surface", surf: "--surface-mid", "surf-hi": "--surface-high", ink: "--on-surface",
+      muted: "--on-surface-variant", prim: "--primary", "on-prim": "--on-primary",
+      "sec-c": "--secondary-container", "on-sec-c": "--on-secondary-container", out: "--outline"
+    };
+    Object.keys(mapW).forEach(function (wk) {
+      root.style.setProperty("--w-light-" + wk, light[mapW[wk]]);
+      root.style.setProperty("--w-dark-" + wk, dpal[mapW[wk]]);
+    });
+    return active["--surface"];
+  }
   function syncThemeButtons() {
     var dark = isDarkActive();
     document.querySelectorAll(".theme-button").forEach(function (b) { b.classList.toggle("is-dark", dark); });
+    var surfColor = applyDynamicPalette(dark);
     var metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme) metaTheme.content = dark ? "#1a110f" : "#fff8f6";
+    if (metaTheme) metaTheme.content = surfColor;
+    var pw = document.getElementById("webui-preview");
+    if (pw && !pw.dataset.manual) pw.setAttribute("data-pw-theme", dark ? "dark" : "light");
   }
   syncThemeButtons();
   if (window.matchMedia) {
-    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", syncThemeButtons);
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function () {
+      sysAccent = detectSystemAccent();
+      syncThemeButtons();
+    });
   }
 
   function toggleTheme(btn) {
@@ -197,6 +315,7 @@
   var pwStateTxt = document.getElementById("pw-state-txt");
   if (pwThemeBtn && pwBox) {
     pwThemeBtn.addEventListener("click", function () {
+      pwBox.dataset.manual = "1";
       var cur = pwBox.getAttribute("data-pw-theme") || (isDarkActive() ? "dark" : "light");
       pwBox.setAttribute("data-pw-theme", cur === "dark" ? "light" : "dark");
     });
