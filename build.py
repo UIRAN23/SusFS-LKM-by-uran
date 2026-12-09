@@ -8,6 +8,7 @@ import struct
 import subprocess
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -331,6 +332,89 @@ def package_zip(loader, ko_dir, output, requested, version_str, version_code, do
     return zip_path
 
 
+def _split_changelog_lines(text):
+    raw = (text or "").replace("\\n", "\n").strip()
+    if not raw:
+        return []
+    lines = [ln.strip() for ln in raw.splitlines() if ln.strip()]
+    if len(lines) == 1 and ";" in lines[0]:
+        lines = [part.strip() for part in lines[0].split(";") if part.strip()]
+    cleaned = []
+    for ln in lines:
+        ln = re.sub(r"^(?:[-*•]+|\d+[.)])\s*", "", ln).strip()
+        if ln:
+            cleaned.append(ln)
+    return cleaned
+
+
+def _format_bilingual_entry(notes_en="", notes_ru="", fallback_md="", tag="", repo_name=DEFAULT_REPO):
+    en_lines = _split_changelog_lines(notes_en)
+    ru_lines = _split_changelog_lines(notes_ru)
+    if en_lines or ru_lines:
+        blocks = []
+        if en_lines:
+            blocks.append("### English\n\n" + "\n".join(f"- {x}" for x in en_lines))
+        if ru_lines:
+            blocks.append("### Русский\n\n" + "\n".join(f"- {x}" for x in ru_lines))
+        return "\n\n".join(blocks)
+    fb = (fallback_md or "").strip()
+    if fb:
+        return re.sub(r"(?m)^#{1,2}\s+", "### ", fb)
+    return f"- Release `{tag}` ([GitHub Release](https://github.com/{repo_name}/releases/tag/{tag}))."
+
+
+def _extract_lang_bullets(section_body):
+    en_lines, ru_lines, other_lines = [], [], []
+    cur = "other"
+    for line in section_body.splitlines():
+        s = line.strip()
+        if not s:
+            continue
+        m_hdr = re.match(r"^#{2,4}\s+(.+)$", s)
+        if m_hdr:
+            label = m_hdr.group(1).strip().lower()
+            if label in ("english", "en"):
+                cur = "en"
+            elif label in ("русский", "russian", "ru"):
+                cur = "ru"
+            else:
+                cur = "other"
+            continue
+        item = re.sub(r"^[-*•]\s+", "", s).strip()
+        if not item:
+            continue
+        if cur == "en":
+            en_lines.append(item)
+        elif cur == "ru":
+            ru_lines.append(item)
+        else:
+            other_lines.append(item)
+    if not en_lines and other_lines:
+        en_lines = other_lines
+    return {"en": en_lines, "ru": ru_lines}
+
+
+def _parse_changelog_history(changelog_text, limit=12):
+    text = re.sub(r"^#\s+Changelog\s*", "", (changelog_text or "").strip(), count=1).strip()
+    if not text:
+        return []
+    out = []
+    for sec in re.split(r"(?m)(?=^## )", text):
+        sec = sec.strip()
+        if not sec:
+            continue
+        lines = sec.splitlines()
+        m_tag = re.match(r"^##\s+(\S+)", lines[0].strip())
+        if not m_tag:
+            continue
+        tag = m_tag.group(1).strip()
+        parsed = _extract_lang_bullets("\n".join(lines[1:]))
+        out.append({"tag": tag, "en": parsed["en"], "ru": parsed["ru"]})
+        if len(out) >= limit:
+            break
+    return out
+
+
 def write_update_metadata(
     update_json_path,
     tag,
@@ -339,6 +423,10 @@ def write_update_metadata(
     repo=None,
     changelog_path=None,
     changelog_notes_path=None,
+    release_json_path=None,
+    dist_dir=None,
+    notes_en="",
+    notes_ru="",
 ):
     tag = (tag or "").strip()
     zip_name = (zip_name or "").strip()
@@ -349,28 +437,30 @@ def write_update_metadata(
         raise ValueError(f"versionCode must be positive: {code}")
 
     repo_name = resolve_repo(repo)
+    zip_url = f"https://github.com/{repo_name}/releases/download/{tag}/{zip_name}"
     payload = {
         "version": tag,
         "versionCode": code,
-        "zipUrl": f"https://github.com/{repo_name}/releases/download/{tag}/{zip_name}",
+        "zipUrl": zip_url,
         "changelog": changelog_url(repo_name),
     }
     Path(update_json_path).write_bytes(
         (json.dumps(payload, indent=2) + "\n").encode("utf-8")
     )
 
-    if changelog_path:
-        notes = ""
-        if changelog_notes_path and Path(changelog_notes_path).is_file():
-            notes = Path(changelog_notes_path).read_text(encoding="utf-8").strip()
-        if notes:
-            notes = re.sub(r"(?m)^#{1,2}\s+", "### ", notes)
-        else:
-            notes = (
-                f"- Release `{tag}` "
-                f"([GitHub Release](https://github.com/{repo_name}/releases/tag/{tag}))."
-            )
+    fallback_md = ""
+    if changelog_notes_path and Path(changelog_notes_path).is_file():
+        fallback_md = Path(changelog_notes_path).read_text(encoding="utf-8").strip()
 
+    body = ""
+    if changelog_path:
+        notes_md = _format_bilingual_entry(
+            notes_en=notes_en,
+            notes_ru=notes_ru,
+            fallback_md=fallback_md,
+            tag=tag,
+            repo_name=repo_name,
+        )
         previous_sections = []
         target_changelog = Path(changelog_path)
         if target_changelog.is_file():
@@ -386,9 +476,50 @@ def write_update_metadata(
                         continue
                     previous_sections.append(sec)
 
-        entry = f"## {tag}\n\n{notes}"
+        entry = f"## {tag}\n\n{notes_md}"
         body = "\n\n".join([entry] + previous_sections)
         target_changelog.write_bytes(f"# Changelog\n\n{body}\n".encode("utf-8"))
+
+    if release_json_path:
+        dist = Path(dist_dir) if dist_dir else None
+        zip_size = 0
+        if dist and (dist / zip_name).is_file():
+            zip_size = (dist / zip_name).stat().st_size
+
+        assets = []
+        for kmi in KMIS:
+            ko_name = f"{ARTIFACT_PREFIX}-{tag}-{kmi}.ko"
+            ko_size = 0
+            if dist and (dist / ko_name).is_file():
+                ko_size = (dist / ko_name).stat().st_size
+            assets.append({
+                "kmi": kmi,
+                "name": ko_name,
+                "size": ko_size,
+                "url": f"https://github.com/{repo_name}/releases/download/{tag}/{ko_name}",
+            })
+
+        history = _parse_changelog_history(body) if body else []
+        if not history:
+            notes_parsed = _extract_lang_bullets(
+                _format_bilingual_entry(notes_en, notes_ru, fallback_md, tag, repo_name)
+            )
+            history = [{"tag": tag, "en": notes_parsed["en"], "ru": notes_parsed["ru"]}]
+
+        rel_payload = {
+            "tag": tag,
+            "versionCode": code,
+            "date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+            "zipName": zip_name,
+            "zipUrl": zip_url,
+            "zipSize": zip_size,
+            "assets": assets,
+            "notes": {"en": history[0]["en"], "ru": history[0]["ru"]},
+            "history": history,
+        }
+        rel_out = Path(release_json_path)
+        rel_out.parent.mkdir(parents=True, exist_ok=True)
+        rel_out.write_bytes((json.dumps(rel_payload, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
 
 
 def main():
@@ -416,7 +547,24 @@ def main():
     parser.add_argument("--repo", help="Optional owner/repo override for OTA metadata URLs")
     parser.add_argument("--write-changelog", help="Optional changelog.md path to prepend release notes")
     parser.add_argument("--changelog-notes", help="Optional markdown file with notes for --write-changelog")
+    parser.add_argument("--write-release-json", help="Optional release.json path for website and WebUI")
+    parser.add_argument("--dist-dir", help="Optional dist directory to inspect exact ZIP/.ko byte sizes")
+    parser.add_argument("--notes-en", default="", help="Changelog entries in English")
+    parser.add_argument("--notes-ru", default="", help="Changelog entries in Russian")
+    parser.add_argument("--format-release-notes", help="Format --notes-en/--notes-ru to a release body file")
     args = parser.parse_args()
+
+    if args.format_release_notes:
+        en_lines = _split_changelog_lines(args.notes_en)
+        ru_lines = _split_changelog_lines(args.notes_ru)
+        out = Path(args.format_release_notes)
+        if en_lines or ru_lines:
+            md = _format_bilingual_entry(args.notes_en, args.notes_ru)
+            out.write_bytes((md + "\n").encode("utf-8"))
+            write_github_outputs({"has_notes": "true", "body_path": str(out)})
+        else:
+            write_github_outputs({"has_notes": "false", "body_path": ""})
+        return
 
     if args.resolve:
         pub = args.publish_release or os.environ.get("PUBLISH_RELEASE", "").lower() == "true"
@@ -457,11 +605,15 @@ def main():
             repo=args.repo,
             changelog_path=args.write_changelog,
             changelog_notes_path=args.changelog_notes,
+            release_json_path=args.write_release_json,
+            dist_dir=args.dist_dir,
+            notes_en=args.notes_en,
+            notes_ru=args.notes_ru,
         )
         print(f"Wrote {args.write_update_json} for {args.tag} ({args.zip_name})")
         return
 
-    parser.error("Specify one of --resolve, --verify-ko, --package, or --write-update-json")
+    parser.error("Specify one of --resolve, --verify-ko, --package, --format-release-notes, or --write-update-json")
 
 
 if __name__ == "__main__":

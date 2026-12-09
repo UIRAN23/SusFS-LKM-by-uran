@@ -219,106 +219,208 @@
     });
   }
 
-  /* Hydrate direct ZIP & .ko asset URLs + sizes via raw update.json (no API rate limit) + cached GitHub API */
+  /* Dynamic Release Resolution: release.json (no API rate limit) + changelog.md + live GitHub Release description (rel.body) */
   function fmtMB(bytes) {
     return bytes ? (bytes / (1024 * 1024)).toFixed(1) + " MB" : "";
   }
-  function applyTagFallback(tag, zipUrl) {
-    if (!tag || !repo) return;
+  function parseSemCode(tag) {
+    var m = String(tag || "").match(/(\d+)\.(\d+)\.(\d+)(?:-r(\d+))?/);
+    if (!m) return 0;
+    return Number(m[1]) * 1000000 + Number(m[2]) * 10000 + Number(m[3]) * 100 + Number(m[4] || 0);
+  }
+  function escapeHtml(s) {
+    return String(s || "").replace(/[&<>"]/g, function (c) {
+      return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" })[c];
+    });
+  }
+  function formatInlineCode(s) {
+    return escapeHtml(s).replace(/`([^`]+)`/g, "<code>$1</code>");
+  }
+  function parseBodySections(body) {
+    var en = [], ru = [], other = [], cur = "other";
+    String(body || "").split(/\r?\n/).forEach(function (ln) {
+      var s = ln.trim();
+      if (!s) return;
+      var mh = s.match(/^#{2,4}\s+(.+)$/);
+      if (mh) {
+        var lbl = mh[1].trim().toLowerCase();
+        if (lbl === "english" || lbl === "en") cur = "en";
+        else if (lbl === "русский" || lbl === "russian" || lbl === "ru") cur = "ru";
+        else cur = "other";
+        return;
+      }
+      if (/^(?:[-*•]+\s*)?(?:\*\*)?Full Changelog\b/i.test(s)) return;
+      var item = s.replace(/^(?:[-•]+|\d+[.)]|\*+(?=\s))\s*/, "").trim();
+      if (!item) return;
+      if (cur === "en") en.push(item);
+      else if (cur === "ru") ru.push(item);
+      else other.push(item);
+    });
+    if (!en.length && other.length) en = other;
+    return { en: en, ru: ru };
+  }
+  function parseChangelogMd(md) {
+    var cleaned = String(md || "").replace(/^#\s+Changelog\s*/i, "").trim();
+    if (!cleaned) return [];
+    return cleaned.split(/(?=^##\s+)/m).map(function (sec) {
+      sec = sec.trim();
+      if (!sec) return null;
+      var lines = sec.split(/\r?\n/);
+      var m = lines[0].match(/^##\s+(\S+)/);
+      if (!m) return null;
+      var notes = parseBodySections(lines.slice(1).join("\n"));
+      return { tag: m[1].trim(), en: notes.en, ru: notes.ru };
+    }).filter(Boolean).slice(0, 12);
+  }
+  function renderBullets(items) {
+    if (!items || !items.length) return "";
+    return '<ul class="cl-bullets">' + items.map(function (x) { return "<li>" + formatInlineCode(x) + "</li>"; }).join("") + "</ul>";
+  }
+  function renderChangelog(history, latestTag, latestDate) {
+    var box = document.getElementById("changelog-list");
+    if (!box || !Array.isArray(history) || !history.length) return;
+    var first = history[0];
+    var en0 = first.en && first.en.length ? first.en : first.ru;
+    var ru0 = first.ru && first.ru.length ? first.ru : first.en;
+    var html = [];
+    html.push(
+      '<article class="card cl-latest">' +
+        '<div class="cl-head">' +
+          '<div class="cl-title-row">' +
+            '<span class="cl-tag">' + escapeHtml(first.tag || latestTag) + '</span>' +
+            '<span class="cl-badge">Latest</span>' +
+          '</div>' +
+          (latestDate ? '<span class="cl-date">' + escapeHtml(latestDate) + '</span>' : '') +
+        '</div>' +
+        '<div lang="ru">' + (renderBullets(ru0) || '<p class="muted-note">Релиз ' + escapeHtml(first.tag || latestTag) + '</p>') + '</div>' +
+        '<div lang="en">' + (renderBullets(en0) || '<p class="muted-note">Release ' + escapeHtml(first.tag || latestTag) + '</p>') + '</div>' +
+      '</article>'
+    );
+    if (history.length > 1) {
+      html.push('<div class="accordion cl-history">');
+      history.slice(1, 8).forEach(function (item) {
+        var enI = item.en && item.en.length ? item.en : item.ru;
+        var ruI = item.ru && item.ru.length ? item.ru : item.en;
+        html.push(
+          '<details>' +
+            '<summary>' +
+              '<span class="cl-tag">' + escapeHtml(item.tag) + '</span>' +
+              '<span class="disclosure" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' +
+            '</summary>' +
+            '<div class="faq-body">' +
+              '<div lang="ru">' + (renderBullets(ruI) || '<p>Release ' + escapeHtml(item.tag) + '</p>') + '</div>' +
+              '<div lang="en">' + (renderBullets(enI) || '<p>Release ' + escapeHtml(item.tag) + '</p>') + '</div>' +
+            '</div>' +
+          '</details>'
+        );
+      });
+      html.push('</div>');
+    }
+    box.innerHTML = html.join("");
+  }
+
+  var stateRel = { sem: 0, code: 0, tag: "", history: [], date: "" };
+  function applyDynamicData(d) {
+    if (!d || !d.tag) return;
+    var sem = parseSemCode(d.tag);
+    var code = Number(d.versionCode || 0);
+    if (stateRel.sem) {
+      if (sem < stateRel.sem) return;
+      if (sem === stateRel.sem && code && stateRel.code && code < stateRel.code) return;
+    }
+    stateRel.sem = sem || stateRel.sem;
+    if (code > stateRel.code) stateRel.code = code;
+    stateRel.tag = d.tag;
+    if (d.date) stateRel.date = d.date;
+    if (Array.isArray(d.history) && d.history.length) stateRel.history = d.history;
+
     var tagEl = document.getElementById("rel-tag");
-    if (tagEl) tagEl.textContent = tag;
+    if (tagEl) tagEl.textContent = d.tag;
     var pwMod = document.getElementById("pw-mod-ver");
-    if (pwMod) pwMod.textContent = "v2.4.0 · " + tag;
+    if (pwMod) pwMod.textContent = "v2.4.0 · " + d.tag;
+
     var zipBtn = document.getElementById("dl-zip-btn");
     var zipMeta = document.getElementById("dl-zip-meta");
     if (zipBtn) {
-      var changed = zipBtn.getAttribute("data-ver") && zipBtn.getAttribute("data-ver") !== tag;
-      zipBtn.href = zipUrl || ("https://github.com/" + repo + "/releases/download/" + tag + "/SusFS-LKM-by-uran-" + tag + ".zip");
-      zipBtn.setAttribute("data-ver", tag);
-      if (changed && zipMeta) zipMeta.textContent = "";
+      zipBtn.href = d.zipUrl || ("https://github.com/" + repo + "/releases/download/" + d.tag + "/SusFS-LKM-by-uran-" + d.tag + ".zip");
+      zipBtn.setAttribute("download", "");
     }
-    var list = document.getElementById("ko-list");
-    var listChanged = list && list.getAttribute("data-ver") && list.getAttribute("data-ver") !== tag;
-    if (list) list.setAttribute("data-ver", tag);
+    if (zipMeta && d.zipSize) zipMeta.textContent = fmtMB(d.zipSize);
+
+    var assetMap = {};
+    if (Array.isArray(d.assets)) {
+      d.assets.forEach(function (a) {
+        if (a && a.kmi) assetMap[a.kmi] = a;
+      });
+    }
     document.querySelectorAll("#ko-list [data-kmi]").forEach(function (link) {
       var kmi = link.getAttribute("data-kmi");
-      link.href = "https://github.com/" + repo + "/releases/download/" + tag + "/SusFS-LKM-by-uran-" + tag + "-" + kmi + ".ko";
-      if (listChanged) {
-        var sz = link.querySelector(".ko-sz");
-        if (sz) sz.textContent = "";
-      }
+      var hit = assetMap[kmi];
+      link.href = (hit && hit.url) || ("https://github.com/" + repo + "/releases/download/" + d.tag + "/SusFS-LKM-by-uran-" + d.tag + "-" + kmi + ".ko");
+      link.setAttribute("download", "");
+      var sz = link.querySelector(".ko-sz");
+      if (sz && hit && hit.size) sz.textContent = fmtMB(hit.size);
     });
+
+    renderChangelog(stateRel.history, d.tag, stateRel.date);
   }
-  function applyReleaseAssets(rel) {
-    if (!rel || !Array.isArray(rel.assets)) return;
-    var tag = rel.tag_name || "";
-    var tagEl = document.getElementById("rel-tag");
-    if (tagEl && tag) tagEl.textContent = tag;
-    var pwMod = document.getElementById("pw-mod-ver");
-    if (pwMod && tag) pwMod.textContent = "v2.4.0 · " + tag;
-    var zip = rel.assets.find(function (a) { return /\.zip$/i.test(a.name || ""); });
-    var zipBtn = document.getElementById("dl-zip-btn");
-    var zipMeta = document.getElementById("dl-zip-meta");
-    if (zip && zipBtn) {
-      zipBtn.href = zip.browser_download_url;
-      if (tag) zipBtn.setAttribute("data-ver", tag);
-    }
-    if (zip && zipMeta) zipMeta.textContent = fmtMB(zip.size);
-    var list = document.getElementById("ko-list");
-    if (list && tag) list.setAttribute("data-ver", tag);
-    document.querySelectorAll("#ko-list [data-kmi]").forEach(function (link) {
-      var kmi = link.getAttribute("data-kmi");
-      var hit = rel.assets.find(function (a) { return (a.name || "").indexOf(kmi + ".ko") !== -1; });
-      if (hit) {
-        link.href = hit.browser_download_url;
-        var sz = link.querySelector(".ko-sz");
-        if (sz) sz.textContent = fmtMB(hit.size);
-      }
-    });
-  }
+
   if (repo && typeof fetch === "function") {
-    var cacheKey = "susfs_rel_api_v1";
-    var bestCode = 20445;
+    var cacheKey = "susfs_rel_api_v2";
     var cached = null;
     try {
       var raw = JSON.parse(localStorage.getItem(cacheKey) || "null");
       if (raw && raw.ts && (Date.now() - raw.ts) < 600000) cached = raw.data;
     } catch (e) {}
-    if (cached) applyReleaseAssets(cached);
+    if (cached) applyDynamicData(cached);
 
-    var applyMeta = function (upd) {
-      if (!upd || !upd.version) return;
-      var code = Number(upd.versionCode || 0);
-      if (code && code < bestCode) return;
-      if (code) bestCode = code;
-      if (!cached || cached.tag_name !== upd.version) {
-        applyTagFallback(upd.version, upd.zipUrl);
-      }
-    };
-    fetch("./update.json?t=" + Math.floor(Date.now() / 60000))
+    var stamp = Math.floor(Date.now() / 60000);
+    fetch("./release.json?t=" + stamp)
       .then(function (r) { return r.ok ? r.json() : null; })
-      .then(applyMeta)
-      .catch(function () {});
-    fetch("https://raw.githubusercontent.com/" + repo + "/main/update.json?t=" + Math.floor(Date.now() / 60000))
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(applyMeta)
+      .then(applyDynamicData)
       .catch(function () {});
 
+    fetch("https://raw.githubusercontent.com/" + repo + "/main/docs/release.json?t=" + stamp)
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(applyDynamicData)
+      .catch(function () {});
+
+    fetch("https://raw.githubusercontent.com/" + repo + "/main/update.json?t=" + stamp)
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (upd) {
+        if (upd && upd.version) applyDynamicData({ tag: upd.version, versionCode: upd.versionCode, zipUrl: upd.zipUrl });
+      })
+      .catch(function () {});
+
+    // Optional live GitHub API check: picks up manual release edits / rel.body descriptions when not rate-limited
     if (!cached) {
       fetch("https://api.github.com/repos/" + repo + "/releases/latest", { headers: { Accept: "application/vnd.github+json" } })
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (rel) {
-          if (!rel || !Array.isArray(rel.assets)) return;
-          applyReleaseAssets(rel);
-          try {
-            localStorage.setItem(cacheKey, JSON.stringify({
-              ts: Date.now(),
-              data: {
-                tag_name: rel.tag_name,
-                assets: rel.assets.map(function (a) { return { name: a.name, size: a.size, browser_download_url: a.browser_download_url }; })
-              }
-            }));
-          } catch (e) {}
+          if (!rel || !rel.tag_name) return;
+          var parsedBody = parseBodySections(rel.body || "");
+          var assets = [];
+          var zip = (rel.assets || []).find(function (a) { return /\.zip$/i.test(a.name || ""); });
+          (rel.assets || []).forEach(function (a) {
+            var m = (a.name || "").match(/(android\d+-\d+\.\d+)\.ko$/);
+            if (m) assets.push({ kmi: m[1], name: a.name, size: a.size, url: a.browser_download_url });
+          });
+          var hist = stateRel.history.slice();
+          if (parsedBody.en.length || parsedBody.ru.length) {
+            var topEntry = { tag: rel.tag_name, en: parsedBody.en, ru: parsedBody.ru };
+            hist = [topEntry].concat(hist.filter(function (x) { return x.tag !== rel.tag_name; }));
+          }
+          var payload = {
+            tag: rel.tag_name,
+            versionCode: stateRel.tag === rel.tag_name ? stateRel.code : 0,
+            date: (rel.published_at || "").slice(0, 10),
+            zipUrl: zip ? zip.browser_download_url : "",
+            zipSize: zip ? zip.size : 0,
+            assets: assets,
+            history: hist
+          };
+          applyDynamicData(payload);
+          try { localStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), data: payload })); } catch (e) {}
         })
         .catch(function () {});
     }

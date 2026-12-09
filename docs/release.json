@@ -1,0 +1,116 @@
+{
+  "tag": "v2.4.0-r20",
+  "versionCode": 20445,
+  "date": "2026-12-09",
+  "zipName": "SusFS-LKM-by-uran-v2.4.0-r20.zip",
+  "zipUrl": "https://github.com/UIRAN23/SusFS-LKM-by-uran/releases/download/v2.4.0-r20/SusFS-LKM-by-uran-v2.4.0-r20.zip",
+  "zipSize": 19537037,
+  "assets": [
+    {
+      "kmi": "android12-5.10",
+      "name": "SusFS-LKM-by-uran-v2.4.0-r20-android12-5.10.ko",
+      "size": 10398280,
+      "url": "https://github.com/UIRAN23/SusFS-LKM-by-uran/releases/download/v2.4.0-r20/SusFS-LKM-by-uran-v2.4.0-r20-android12-5.10.ko"
+    },
+    {
+      "kmi": "android13-5.10",
+      "name": "SusFS-LKM-by-uran-v2.4.0-r20-android13-5.10.ko",
+      "size": 10329624,
+      "url": "https://github.com/UIRAN23/SusFS-LKM-by-uran/releases/download/v2.4.0-r20/SusFS-LKM-by-uran-v2.4.0-r20-android13-5.10.ko"
+    },
+    {
+      "kmi": "android13-5.15",
+      "name": "SusFS-LKM-by-uran-v2.4.0-r20-android13-5.15.ko",
+      "size": 10495016,
+      "url": "https://github.com/UIRAN23/SusFS-LKM-by-uran/releases/download/v2.4.0-r20/SusFS-LKM-by-uran-v2.4.0-r20-android13-5.15.ko"
+    },
+    {
+      "kmi": "android14-5.15",
+      "name": "SusFS-LKM-by-uran-v2.4.0-r20-android14-5.15.ko",
+      "size": 11531256,
+      "url": "https://github.com/UIRAN23/SusFS-LKM-by-uran/releases/download/v2.4.0-r20/SusFS-LKM-by-uran-v2.4.0-r20-android14-5.15.ko"
+    },
+    {
+      "kmi": "android14-6.1",
+      "name": "SusFS-LKM-by-uran-v2.4.0-r20-android14-6.1.ko",
+      "size": 8564616,
+      "url": "https://github.com/UIRAN23/SusFS-LKM-by-uran/releases/download/v2.4.0-r20/SusFS-LKM-by-uran-v2.4.0-r20-android14-6.1.ko"
+    },
+    {
+      "kmi": "android15-6.6",
+      "name": "SusFS-LKM-by-uran-v2.4.0-r20-android15-6.6.ko",
+      "size": 4991856,
+      "url": "https://github.com/UIRAN23/SusFS-LKM-by-uran/releases/download/v2.4.0-r20/SusFS-LKM-by-uran-v2.4.0-r20-android15-6.6.ko"
+    },
+    {
+      "kmi": "android16-6.12",
+      "name": "SusFS-LKM-by-uran-v2.4.0-r20-android16-6.12.ko",
+      "size": 6033488,
+      "url": "https://github.com/UIRAN23/SusFS-LKM-by-uran/releases/download/v2.4.0-r20/SusFS-LKM-by-uran-v2.4.0-r20-android16-6.12.ko"
+    },
+    {
+      "kmi": "android17-6.18",
+      "name": "SusFS-LKM-by-uran-v2.4.0-r20-android17-6.18.ko",
+      "size": 6313392,
+      "url": "https://github.com/UIRAN23/SusFS-LKM-by-uran/releases/download/v2.4.0-r20/SusFS-LKM-by-uran-v2.4.0-r20-android17-6.18.ko"
+    }
+  ],
+  "notes": {
+    "en": [
+      "Upgraded WebUI and GitHub Pages site to Material 3 Expressive with live WebUI showcase and direct ZIP/.ko downloads.",
+      "Simplified user descriptions and added multilingual release notes support."
+    ],
+    "ru": [
+      "Переведён WebUI и сайт проекта на Material 3 Expressive с живым макетом экрана WebUI и прямым скачиванием ZIP и .ko.",
+      "Упрощены описания и добавлена поддержка двуязычного ченджлога."
+    ]
+  },
+  "history": [
+    {
+      "tag": "v2.4.0-r20",
+      "en": [
+        "Upgraded WebUI and GitHub Pages site to Material 3 Expressive with live WebUI showcase and direct ZIP/.ko downloads.",
+        "Simplified user descriptions and added multilingual release notes support."
+      ],
+      "ru": [
+        "Переведён WebUI и сайт проекта на Material 3 Expressive с живым макетом экрана WebUI и прямым скачиванием ZIP и .ko.",
+        "Упрощены описания и добавлена поддержка двуязычного ченджлога."
+      ]
+    },
+    {
+      "tag": "v2.4.0-r19",
+      "en": [
+        "Synced upstream kernel stealth hooks and refactored loader-only WebUI controls."
+      ],
+      "ru": [
+        "Синхронизированы апстрим-хуки ядра и упрощён одноэкранный интерфейс загрузчика в WebUI."
+      ]
+    },
+    {
+      "tag": "v2.4.0-r6",
+      "en": [
+        "Replaced unsafe `filename_parentat` / `mnt_want_write` path in `create_gate` with exported `user_path_at_empty` / `user_path_at` + lookup bypass, fixing spontaneous kernel panics.",
+        "Set `selinux_hide` LKM takeover to opt-in (`selinux_hide_force=0`) so native manager `selinux_hide` works with `early_load`.",
+        "Fixed `__ro_after_init` writes in `spoof_cmdline_phys.c` via `ksu_patch_text()`.",
+        "Added full ARM64 BTI/PAC landing-pad support (`susfs_bti.h`), fixed AArch32 `compat` `unshare` syscall number (`97` -> `337`), and hardened APatch installer support."
+      ],
+      "ru": [
+        "Заменён небезопасный путь в `create_gate` на `user_path_at_empty` / `user_path_at`, что устранило спонтанные паники ядра.",
+        "Перехват `selinux_hide` в LKM сделан опциональным для совместимости с менеджерами BakaSU, SukiSU-Nova, FinaSU и KernelSU.",
+        "Исправлена запись в `__ro_after_init` через `ksu_patch_text()`.",
+        "Добавлена полная поддержка ARM64 BTI/PAC и улучшена установка в APatch."
+      ]
+    },
+    {
+      "tag": "v2.4.0-r5",
+      "en": [
+        "Enabled `early_load` by default during module install/upgrade.",
+        "Synced `hide_modules`, `init_uts_ns`, `0x55554` allowlist, and `/data` bind-mount hiding improvements."
+      ],
+      "ru": [
+        "По умолчанию включена ранняя загрузка `early_load` при установке и обновлении модуля.",
+        "Обновлены механизмы скрытия модулей ядра, `init_uts_ns`, исключений `0x55554` и bind-маунтов `/data`."
+      ]
+    }
+  ]
+}

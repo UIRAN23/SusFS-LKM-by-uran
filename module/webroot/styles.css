@@ -181,13 +181,15 @@ md-icon svg { width: 1em; height: 1em; fill: currentColor; display: block; }
 
 /* Home Status Hero + M3E Scalloped Cookie Emblem */
 .home-status-card {
-    display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: center; gap: 14px;
-    min-height: 88px; padding: 16px 18px; border-radius: 28px;
+    display: grid; grid-template-columns: 52px minmax(0, 1fr) 20px; align-items: center; gap: 14px;
+    min-height: 86px; padding: 15px 16px; border-radius: 28px;
     background: var(--md-sys-color-secondary-container);
     color: var(--md-sys-color-on-secondary-container);
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-secondary-container) 10%, transparent);
     cursor: pointer;
 }
+.status-chev { font-size: 20px; opacity: 0.65; justify-self: end; transition: transform 320ms var(--spring); }
+@media (hover: hover) { .home-status-card:hover .status-chev { transform: translateX(3px); } }
 .home-status-card.inactive {
     background: var(--md-sys-color-error-container);
     color: var(--md-sys-color-on-error-container);
@@ -237,14 +239,49 @@ md-icon svg { width: 1em; height: 1em; fill: currentColor; display: block; }
 
 .md-banner {
     display: none; align-items: center; gap: 8px;
-    padding: 10px 14px; border-radius: 14px;
+    padding: 10px 14px; border-radius: 16px;
     background: var(--md-sys-color-primary-container);
     color: var(--md-sys-color-on-primary-container);
     font-size: 12.5px; line-height: 1.35;
 }
-.md-banner.show { display: flex; }
+.md-banner.show { display: flex; animation: m3eBannerPop 380ms var(--spring) both; }
 .md-banner.error { background: var(--md-sys-color-error-container); color: var(--md-sys-color-on-error-container); }
 .md-banner md-icon { font-size: 18px; }
+
+/* M3E Update & Reboot Action Banners */
+.m3e-action-banner {
+    display: none; align-items: center; gap: 11px; flex-wrap: wrap;
+    padding: 12px 14px; border-radius: 22px;
+    background: color-mix(in srgb, var(--md-sys-color-primary) 11%, var(--md-sys-color-surface-container-high));
+    color: var(--md-sys-color-on-surface);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-primary) 24%, transparent);
+}
+.m3e-action-banner.show { display: flex; animation: m3eBannerPop 420ms var(--spring) both; }
+.m3e-action-banner.reboot {
+    background: color-mix(in srgb, var(--md-sys-color-primary-container) 82%, var(--md-sys-color-surface-container));
+    color: var(--md-sys-color-on-primary-container);
+}
+.ab-icon {
+    width: 36px; height: 36px; border-radius: 13px; flex-shrink: 0;
+    background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary);
+    display: grid; place-items: center;
+}
+.ab-icon md-icon { font-size: 20px; }
+.ab-icon.reboot-spin md-icon { animation: m3ePulseWobble 3.4s var(--spring) infinite; }
+.ab-text { flex: 1; min-width: 150px; display: flex; flex-direction: column; gap: 2px; }
+.ab-text strong { font-size: 13.5px; font-weight: 650; line-height: 1.25; }
+.ab-text span { font-size: 12px; opacity: 0.86; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.ab-actions { display: inline-flex; align-items: center; gap: 6px; margin-inline-start: auto; flex-wrap: wrap; }
+
+@keyframes m3eBannerPop {
+    from { opacity: 0; transform: translate3d(0, -8px, 0) scale(0.95); }
+    to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes m3ePulseWobble {
+    0%, 72%, 100% { transform: rotate(0deg) scale(1); }
+    82% { transform: rotate(-28deg) scale(1.1); }
+    92% { transform: rotate(12deg) scale(1.04); }
+}
 
 /* Segmented Groups (MD3 rhythm) */
 .segment-section-label {
@@ -418,13 +455,14 @@ html[data-scheme="dark"] .md-chip.ok, html[data-scheme="amoled"] .md-chip.ok { c
 .btn-hot-action:disabled, .custom-tonal-btn:disabled { opacity: 0.48; cursor: not-allowed; }
 
 .btn-hot-action {
-    min-height: 34px; padding: 0 13px; border-radius: 17px;
-    font-size: 12.5px; font-weight: 600; white-space: nowrap;
+    min-height: 34px; padding: 0 14px; border-radius: 999px;
+    font-size: 12.5px; font-weight: 650; white-space: nowrap;
     background: var(--md-sys-color-primary-container);
     color: var(--md-sys-color-on-primary-container);
 }
+.btn-hot-action.is-pressed { border-radius: 12px; }
 .btn-hot-action.primary { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
-.btn-hot-action.tonal { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+.btn-hot-action.tonal { background: var(--md-sys-color-surface-container-highest); color: var(--md-sys-color-on-surface); }
 
 .custom-tonal-btn {
     width: 100%; min-height: 44px; padding: 0 18px; border-radius: 999px;
@@ -438,19 +476,52 @@ html[data-scheme="dark"] .md-chip.ok, html[data-scheme="amoled"] .md-chip.ok { c
 .btn-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 @media (max-width: 400px) { .btn-grid { grid-template-columns: 1fr; } }
 
-/* M3 Expressive Wavy Divider & Log Container */
-.m3e-wave {
-    height: 12px; width: 100%; overflow: hidden; margin: 2px 0;
-    color: var(--md-sys-color-outline); opacity: 0.45;
+/* Bilingual Changelog & Update Installer Dialogs */
+.changelog-scroll {
+    max-height: 52vh; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;
+    scrollbar-width: none;
 }
-.m3e-wave svg { width: 100%; height: 12px; display: block; }
-.m3e-wave path { animation: m3eWave 2.8s linear infinite; }
-@keyframes m3eWave { from { transform: translateX(0); } to { transform: translateX(-40px); } }
-
-.log-card {
+.changelog-scroll::-webkit-scrollbar { display: none; }
+.changelog-scroll.compact { max-height: 34vh; }
+.cl-card {
     background: var(--md-sys-color-surface-container);
-    border-radius: 24px; padding: 12px 14px 14px;
-    display: flex; flex-direction: column; gap: 8px;
+    border-radius: 18px; padding: 12px 14px;
+    display: flex; flex-direction: column; gap: 6px;
+}
+.cl-card.latest {
+    background: color-mix(in srgb, var(--md-sys-color-primary) 9%, var(--md-sys-color-surface-container));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-primary) 22%, transparent);
+}
+.cl-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.cl-ver { font-family: var(--nm-mono); font-size: 13.5px; font-weight: 700; color: var(--md-sys-color-on-surface); }
+.cl-ul {
+    margin: 0; padding-inline-start: 18px; display: flex; flex-direction: column; gap: 4px;
+    font-size: 12.5px; line-height: 1.4; color: var(--md-sys-color-on-surface-variant);
+}
+.cl-ul code {
+    background: var(--md-sys-color-surface-container-highest);
+    color: var(--md-sys-color-on-surface);
+    padding: 1px 5px; border-radius: 5px; font-size: 11px;
+}
+.upd-meta-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.upd-progress-wrap { display: flex; flex-direction: column; gap: 6px; padding-top: 2px; }
+.upd-progress-bar {
+    height: 8px; width: 100%; border-radius: 999px; overflow: hidden;
+    background: var(--md-sys-color-surface-container-highest);
+}
+.upd-progress-fill {
+    height: 100%; width: 30%; border-radius: 999px;
+    background: var(--md-sys-color-primary);
+    transition: width 380ms var(--spring);
+}
+.upd-progress-fill.indeterminate {
+    width: 45%;
+    animation: m3eProgressRun 1.25s ease-in-out infinite;
+}
+.upd-progress-lbl { font-size: 12px; font-weight: 600; color: var(--md-sys-color-primary); }
+@keyframes m3eProgressRun {
+    0% { transform: translateX(-110%); }
+    100% { transform: translateX(240%); }
 }
 
 /* Custom Select Dropdowns (overflow fixed!) */
@@ -623,5 +694,5 @@ html[data-scheme="dark"] .md-chip.ok, html[data-scheme="amoled"] .md-chip.ok { c
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
     }
-    .cookie-emblem, .m3e-wave path { animation: none !important; }
+    .cookie-emblem, .ab-icon.reboot-spin md-icon, .upd-progress-fill.indeterminate { animation: none !important; }
 }

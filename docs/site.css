@@ -307,6 +307,7 @@ a { color: inherit; }
 .hero-copy {
   padding: clamp(28px, 4vw, 52px);
   display: flex; flex-direction: column; justify-content: center; gap: 20px;
+  overflow: visible;
 }
 .hero-pill {
   display: inline-flex; align-items: center; gap: 8px; align-self: flex-start;
@@ -385,7 +386,7 @@ a { color: inherit; }
   transform: rotate(180deg); border-radius: 10px;
   background: var(--primary); color: var(--on-primary);
 }
-.ko-panel { padding: 0 12px 12px; }
+.ko-panel { padding: 0 12px 14px; animation: popIn 220ms var(--spring) both; }
 .ko-grid {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px;
 }
@@ -398,14 +399,8 @@ a { color: inherit; }
 .ko-sz { font: 500 11px var(--font-mono); color: var(--on-surface-variant); white-space: nowrap; }
 .ko-item:hover { background: var(--secondary-container); color: var(--on-secondary-container); border-radius: 18px; }
 .ko-item:hover .ko-sz { color: inherit; opacity: 0.85; }
-@supports (interpolate-size: allow-keywords) {
-  .ko-details { interpolate-size: allow-keywords; }
-  .ko-details::details-content {
-    block-size: 0; overflow: hidden;
-    transition: block-size var(--d) var(--ease), content-visibility var(--d) allow-discrete;
-  }
-  .ko-details[open]::details-content { block-size: auto; }
-}
+
+/* Changelog Section (M3E Cards + Detaching History) */
 
 /* Hero Right: Live Interactive Module WebUI Frame */
 .hero-art {
@@ -615,6 +610,37 @@ a { color: inherit; }
 
 .kmi-pills { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 4px; }
 .kmi-pills code { padding: 6px 12px; border-radius: 12px; font-weight: 500; }
+
+/* Changelog */
+.cl-section-head {
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; max-width: none;
+}
+.cl-gh-link {
+  display: inline-flex; align-items: center; gap: 7px; text-decoration: none;
+  padding: 10px 16px; border-radius: 999px; font: 600 13.5px var(--font-mono);
+  background: var(--surface-mid); color: var(--on-surface);
+}
+.cl-gh-link svg { width: 16px; height: 16px; }
+.cl-gh-link:hover { border-radius: 14px; background: var(--secondary-container); color: var(--on-secondary-container); }
+
+.cl-stack { display: flex; flex-direction: column; gap: 10px; }
+.cl-latest { padding: 22px 24px; background: var(--surface-low); display: flex; flex-direction: column; gap: 12px; }
+.cl-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.cl-title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.cl-tag { font: 700 18px var(--font-mono); color: var(--on-surface); }
+.cl-badge {
+  font: 700 11.5px var(--font-mono); padding: 4px 10px; border-radius: 999px;
+  background: var(--primary); color: var(--on-primary);
+}
+.cl-date { font: 500 13px var(--font-mono); color: var(--on-surface-variant); }
+.cl-bullets {
+  margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px;
+  color: var(--on-surface-variant); font-size: 15px; line-height: 1.5;
+}
+.cl-bullets code { font-size: 0.86em; }
+.cl-history .cl-tag { font-size: 15.5px; }
+.cl-history summary { padding: 16px 22px; }
+.cl-history .faq-body { padding: 0 22px 18px; }
 
 /* Segmented Detaching FAQ Accordion (Exact rynet signature) */
 .accordion { display: grid; gap: 2px; }

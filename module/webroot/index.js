@@ -17,7 +17,11 @@ const ICON_PATHS = {
     check_circle: 'm424-408-86-86q-11-11-28-11t-28 11q-11 11-11 28t11 28l114 114q12 12 28 12t28-12l226-226q11-11 11-28t-11-28q-11-11-28-11t-28 11L424-408Zm56 328q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Z',
     error: 'M508.5-291.5Q520-303 520-320t-11.5-28.5Q497-360 480-360t-28.5 11.5Q440-337 440-320t11.5 28.5Q463-280 480-280t28.5-11.5Zm0-160Q520-463 520-480v-160q0-17-11.5-28.5T480-680q-17 0-28.5 11.5T440-640v160q0 17 11.5 28.5T480-440q17 0 28.5-11.5ZM480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Z',
     info: 'M440-280h80v-240h-80v240Zm40-320q17 0 28.5-11.5T520-640q0-17-11.5-28.5T480-680q-17 0-28.5 11.5T440-640q0 17 11.5 28.5T480-600Zm0 520q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Z',
-    arrow_drop_down: 'M480-360 280-560h400L480-360Z'
+    arrow_drop_down: 'M480-360 280-560h400L480-360Z',
+    history: 'M480-120q-138 0-240.5-91.5T122-440h82q14 104 92.5 172T480-200q117 0 198.5-81.5T760-480q0-117-81.5-198.5T480-760q-69 0-129 32t-101 88h110v80H120v-240h80v94q51-64 124.5-99T480-840q75 0 140.5 28.5t114 77q48.5 48.5 77 114T840-480q0 75-28.5 140.5t-77 114q-48.5 48.5-114 77T480-120Zm112-192L440-464v-216h80v184l128 128-56 56Z',
+    download: 'M480-320 280-520l56-58 104 104v-326h80v326l104-104 56 58-200 200ZM240-160q-33 0-56.5-23.5T160-240v-120h80v120h480v-120h80v120q0 33-23.5 56.5T720-160H240Z',
+    restart_alt: 'M440-122q-121-15-200.5-105.5T160-440q0-66 26-126.5T260-672l57 57q-38 34-57.5 79T240-440q0 88 56 155.5T440-202v80Zm80 0v-80q87-16 143.5-83T720-440q0-100-70-170t-170-70h-3l44 44-56 56-140-140 140-140 56 56-44 44h3q134 0 227 93t93 227q0 121-79.5 211.5T520-122Z',
+    chevron_right: 'M504-480 320-664l56-56 240 240-240 240-56-56 184-184Z'
 };
 
 function setIcon(icon, name) {
@@ -281,7 +285,6 @@ const I18N = {
         early_load_title: 'Early Load', early_load_desc: 'Load before Zygote via post-fs-data (reboot)',
         kmi_override_title: 'KMI Override', kmi_override_desc: 'Keep Auto unless custom kernel needs manual KMI',
         btn_probe: 'Rebuild Probe Map (-P)', btn_copy_diag: 'Copy Diagnostics',
-        loadlog_section: 'Boot Log (load.log)', btn_expand: 'Expand',
         appearance: 'Appearance', language: 'Language', language_desc: 'Auto or manual UI language',
         theme_mode: 'Theme', theme_desc: 'System, Light, Dark, or AMOLED',
         material_you: 'Material You', material_you_desc: 'Use system wallpaper palette',
@@ -289,7 +292,16 @@ const I18N = {
         cleanup_section: 'Legacy Rules Cleanup', btn_clear_legacy: 'Clear Old WebUI Rules',
         btn_custom_hsv: 'Advanced', done: 'Done', cancel: 'Cancel', copy: 'Copy',
         no_ksu: 'KernelSU WebUI API unavailable. Open inside your root manager.',
-        pending_reboot: 'Boot setting staged — reboot to apply loader changes.',
+        reboot_title: 'Reboot Required',
+        pending_reboot: 'Changes staged — reboot to apply.',
+        btn_reboot: 'Reboot', btn_reboot_now: 'Reboot Now',
+        reboot_confirm_title: 'Reboot Device?',
+        reboot_confirm_desc: 'Restart Android now to apply staged module updates and boot settings.',
+        btn_changelog: 'Changelog', btn_install: 'Install', btn_install_now: 'Download & Install',
+        btn_copy_link: 'Copy Link', cl_dialog_title: 'Changelog', upd_dialog_title: 'Module Update',
+        upd_avail: 'Update available', upd_empty: 'Changelog unavailable offline.',
+        upd_downloading: 'Downloading update ZIP...', upd_installing: 'Installing via root manager...',
+        upd_done: 'Installed! Reboot to activate.', upd_fail: 'Could not download or install automatically.',
         legacy_cleaned: 'Old WebUI rules cleared — reboot to reset kernel state.',
         state_early: 'Early Loaded', state_active: 'Active', state_builtin: 'Built-in',
         state_failed: 'Failed', state_wait: 'Not Loaded',
@@ -309,7 +321,6 @@ const I18N = {
         early_load_title: 'Ранняя загрузка', early_load_desc: 'Загружать .ko до старта Zygote (ребут)',
         kmi_override_title: 'Выбор KMI вручную', kmi_override_desc: 'Оставьте Авто для стандартных GKI ядер (ребут)',
         btn_probe: 'Карта хуков (-P)', btn_copy_diag: 'Диагностика',
-        loadlog_section: 'Лог загрузки (load.log)', btn_expand: 'Развернуть',
         appearance: 'Внешний вид', language: 'Язык', language_desc: 'Автоопределение или выбор вручную',
         theme_mode: 'Тема', theme_desc: 'Системная, Светлая, Тёмная или AMOLED',
         material_you: 'Material You', material_you_desc: 'Цвета палитры обоев Android',
@@ -317,7 +328,16 @@ const I18N = {
         cleanup_section: 'Очистка старых правил', btn_clear_legacy: 'Удалить старые правила WebUI',
         btn_custom_hsv: 'Свой цвет', done: 'Готово', cancel: 'Отмена', copy: 'Копировать',
         no_ksu: 'API KernelSU WebUI недоступен. Откройте через менеджер рута.',
-        pending_reboot: 'Настройка сохранена — перезагрузите устройство для применения.',
+        reboot_title: 'Нужна перезагрузка',
+        pending_reboot: 'Изменения или обновление ждут перезагрузки.',
+        btn_reboot: 'Перезагрузить', btn_reboot_now: 'Перезагрузить сейчас',
+        reboot_confirm_title: 'Перезагрузить устройство?',
+        reboot_confirm_desc: 'Перезагрузить Android сейчас для применения обновления или настроек запуска.',
+        btn_changelog: 'Ченджлог', btn_install: 'Обновить', btn_install_now: 'Скачать и установить',
+        btn_copy_link: 'Скопировать ссылку', cl_dialog_title: 'История версий', upd_dialog_title: 'Обновление модуля',
+        upd_avail: 'Доступно обновление', upd_empty: 'История версий недоступна без сети.',
+        upd_downloading: 'Скачивание ZIP-архива...', upd_installing: 'Установка через менеджер рута...',
+        upd_done: 'Установлено! Перезагрузите телефон.', upd_fail: 'Не удалось скачать или установить автоматически.',
         legacy_cleaned: 'Старые правила удалены — перезагрузитесь для сброса состояния ядра.',
         state_early: 'Ранняя загрузка', state_active: 'Активен', state_builtin: 'Встроен',
         state_failed: 'Ошибка', state_wait: 'Не загружен',
@@ -340,7 +360,11 @@ function detectBrowserLang() {
 const state = {
     langSetting: detectBrowserLang(),
     lang: (navigator.language || '').toLowerCase().startsWith('ru') ? 'ru' : 'en',
+    clLang: null,
     dirtyBoot: false,
+    updInstalled: false,
+    installing: false,
+    remoteRel: null,
     snap: null,
     parsed: null
 };
@@ -423,6 +447,7 @@ function parseTelemetry(s) {
         sysLoaded, procBuiltin, loadState,
         koVer: s.KO_VER || '',
         modVer: parseProp(s.MOD_PROP, 'version'),
+        modVerCode: parseInt(parseProp(s.MOD_PROP, 'versionCode'), 10) || 0,
         updPending: s.UPD_PENDING === '1',
         kernel: s.KERNEL || '',
         kmis: (s.KMIS || '').split(/\r?\n/).map(x => x.trim()).filter(Boolean),
@@ -518,6 +543,208 @@ function renderNoRootStatus() {
     $('status-badge').textContent = '';
     $('status-subtitle').textContent = t('no_ksu');
     $('no-root-text').textContent = t('no_ksu');
+    $('reboot-banner').classList.toggle('show', !!(state.dirtyBoot || state.updInstalled));
+    renderUpdateBanner();
+}
+
+const REMOTE_REPO = 'UIRAN23/SusFS-LKM-by-uran';
+const REL_CACHE_KEY = 'susfs_webui_rel_v1';
+
+function parseClBullets(md) {
+    const cleaned = String(md || '').replace(/^#\s+Changelog\s*/i, '').trim();
+    if (!cleaned) return [];
+    return cleaned.split(/(?=^##\s+)/m).map(sec => {
+        const lines = sec.trim().split(/\r?\n/);
+        const m = (lines[0] || '').match(/^##\s+(\S+)/);
+        if (!m) return null;
+        let en = [], ru = [], other = [], cur = 'other';
+        for (const ln of lines.slice(1)) {
+            const s = ln.trim();
+            if (!s) continue;
+            const mh = s.match(/^#{2,4}\s+(.+)$/);
+            if (mh) {
+                const l = mh[1].trim().toLowerCase();
+                cur = (l === 'english' || l === 'en') ? 'en' : ((l === 'русский' || l === 'russian' || l === 'ru') ? 'ru' : 'other');
+                continue;
+            }
+            if (/^(?:[-*•]+\s*)?(?:\*\*)?Full Changelog\b/i.test(s)) continue;
+            const item = s.replace(/^(?:[-•]+|\d+[.)]|\*+(?=\s))\s*/, '').trim();
+            if (!item) continue;
+            if (cur === 'en') en.push(item);
+            else if (cur === 'ru') ru.push(item);
+            else other.push(item);
+        }
+        if (!en.length && other.length) en = other;
+        return { tag: m[1].trim(), en, ru };
+    }).filter(Boolean).slice(0, 12);
+}
+
+function getActiveClLang() {
+    return state.clLang || state.lang;
+}
+
+function getNotesForLang(entry, lang) {
+    if (!entry) return [];
+    const primary = lang === 'ru' ? entry.ru : entry.en;
+    const secondary = lang === 'ru' ? entry.en : entry.ru;
+    return (Array.isArray(primary) && primary.length) ? primary : (Array.isArray(secondary) ? secondary : []);
+}
+
+function renderClCards(container, history, lang, limit) {
+    if (!container) return;
+    container.replaceChildren();
+    const list = Array.isArray(history) ? history.slice(0, limit || history.length) : [];
+    if (!list.length) {
+        const empty = document.createElement('div');
+        empty.className = 'cl-card';
+        empty.textContent = t('upd_empty');
+        container.appendChild(empty);
+        return;
+    }
+    list.forEach((entry, idx) => {
+        const card = document.createElement('div');
+        card.className = `cl-card ${idx === 0 ? 'latest' : ''}`;
+        const head = document.createElement('div');
+        head.className = 'cl-card-head';
+        const ver = document.createElement('span');
+        ver.className = 'cl-ver';
+        ver.textContent = entry.tag || '';
+        head.appendChild(ver);
+        if (idx === 0) {
+            const b = document.createElement('span');
+            b.className = 'md-chip primary';
+            b.textContent = 'Latest';
+            head.appendChild(b);
+        }
+        card.appendChild(head);
+        const notes = getNotesForLang(entry, lang);
+        if (notes.length) {
+            const ul = document.createElement('ul');
+            ul.className = 'cl-ul';
+            notes.forEach(txt => {
+                const li = document.createElement('li');
+                txt.split(/(`[^`]+`)/g).forEach(part => {
+                    if (part.startsWith('`') && part.endsWith('`') && part.length > 2) {
+                        const c = document.createElement('code');
+                        c.className = 'mono';
+                        c.textContent = part.slice(1, -1);
+                        li.appendChild(c);
+                    } else if (part) li.appendChild(document.createTextNode(part));
+                });
+                ul.appendChild(li);
+            });
+            card.appendChild(ul);
+        }
+        container.appendChild(card);
+    });
+}
+
+function syncLangPills() {
+    const lang = getActiveClLang();
+    document.querySelectorAll('[data-cl-lang]').forEach(btn => {
+        btn.classList.toggle('selected', btn.dataset.clLang === lang);
+    });
+}
+
+function renderChangelogDialog() {
+    syncLangPills();
+    renderClCards($('changelog-dialog-body'), state.remoteRel?.history || [], getActiveClLang(), 10);
+}
+
+function isUpdateAvailable() {
+    const r = state.remoteRel, p = state.parsed;
+    if (!r || !p || state.updInstalled) return false;
+    if (r.versionCode && p.modVerCode) return r.versionCode > p.modVerCode;
+    return !!(r.tag && p.modVer && r.tag !== p.modVer);
+}
+
+function renderUpdateBanner() {
+    const b = $('update-banner');
+    if (!b) return;
+    const avail = isUpdateAvailable();
+    b.classList.toggle('show', avail);
+    if (!avail) return;
+    const r = state.remoteRel;
+    $('update-banner-title').textContent = `${t('upd_avail')} ${r.tag}`;
+    const firstEntry = (r.history && r.history[0]) || { tag: r.tag, en: r.notes?.en || [], ru: r.notes?.ru || [] };
+    const notes = getNotesForLang(firstEntry, state.lang);
+    $('update-banner-desc').textContent = notes[0] || (r.zipName || 'ZIP');
+}
+
+function openUpdateDialog() {
+    const r = state.remoteRel;
+    if (!r) return;
+    syncLangPills();
+    const curVer = state.parsed?.modVer || '—';
+    $('upd-vers').textContent = `${curVer} → ${r.tag || '—'}`;
+    $('upd-size-lbl').textContent = r.zipSize ? `${(r.zipSize / (1024 * 1024)).toFixed(1)} MB` : '';
+    const first = (r.history && r.history[0]) ? [r.history[0]] : (r.notes ? [{ tag: r.tag, en: r.notes.en || [], ru: r.notes.ru || [] }] : []);
+    renderClCards($('upd-notes-box'), first, getActiveClLang(), 1);
+    $('upd-progress-wrap').style.display = state.installing ? 'flex' : 'none';
+    $('btn-install-start').style.display = state.updInstalled ? 'none' : 'inline-flex';
+    $('btn-install-start').disabled = state.installing;
+    $('btn-upd-reboot').style.display = state.updInstalled ? 'inline-flex' : 'none';
+    $('btn-update-close').textContent = t(state.updInstalled ? 'done' : 'cancel');
+    $('btn-update-copy-url').style.display = 'none';
+    $('dialog-update').classList.add('show');
+}
+
+async function checkRemoteRelease(force = false) {
+    if (!force && state.remoteRel) return state.remoteRel;
+    try {
+        const cached = JSON.parse(localStorage.getItem(REL_CACHE_KEY) || 'null');
+        if (!force && cached && cached.ts && (Date.now() - cached.ts) < 120000) {
+            state.remoteRel = cached.data;
+            renderUpdateBanner();
+        }
+    } catch (_) {}
+
+    const stamp = Math.floor(Date.now() / 60000);
+    const tryFetchJson = async (url) => {
+        const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+        const tmr = ctrl ? setTimeout(() => ctrl.abort(), 5000) : 0;
+        try {
+            const resp = await fetch(url, ctrl ? { signal: ctrl.signal } : undefined);
+            if (!resp.ok) return null;
+            return await resp.json();
+        } catch (_) { return null; }
+        finally { if (tmr) clearTimeout(tmr); }
+    };
+    const tryFetchText = async (url) => {
+        const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+        const tmr = ctrl ? setTimeout(() => ctrl.abort(), 5000) : 0;
+        try {
+            const resp = await fetch(url, ctrl ? { signal: ctrl.signal } : undefined);
+            return resp.ok ? await resp.text() : null;
+        } catch (_) { return null; }
+        finally { if (tmr) clearTimeout(tmr); }
+    };
+
+    let data = await tryFetchJson(`https://raw.githubusercontent.com/${REMOTE_REPO}/main/docs/release.json?t=${stamp}`);
+    if (!data && (location.hostname === '127.0.0.1' || location.hostname === 'localhost')) {
+        data = await tryFetchJson(`../../docs/release.json?t=${stamp}`);
+    }
+    if (!data) {
+        const upd = await tryFetchJson(`https://raw.githubusercontent.com/${REMOTE_REPO}/main/update.json?t=${stamp}`);
+        if (upd && upd.version) {
+            const md = await tryFetchText(`https://raw.githubusercontent.com/${REMOTE_REPO}/main/changelog.md?t=${stamp}`);
+            data = {
+                tag: upd.version,
+                versionCode: Number(upd.versionCode || 0),
+                zipUrl: upd.zipUrl,
+                zipSize: 0,
+                history: md ? parseClBullets(md) : []
+            };
+        }
+    }
+    if (data && data.tag) {
+        state.remoteRel = data;
+        try { localStorage.setItem(REL_CACHE_KEY, JSON.stringify({ ts: Date.now(), data })); } catch (_) {}
+        renderUpdateBanner();
+        if ($('dialog-changelog')?.classList.contains('show')) renderChangelogDialog();
+        if ($('dialog-update')?.classList.contains('show')) openUpdateDialog();
+    }
+    return state.remoteRel;
 }
 
 function render() {
@@ -547,21 +774,21 @@ function render() {
     $('status-title').textContent = stateTitles[p.loadState] || p.loadState;
     $('status-badge').textContent = p.activeKmi || '';
     $('status-subtitle').textContent = p.sysLoaded
-        ? tr('Loader-only GKI driver active · tap for log', 'Только загрузчик GKI · тап для лога загрузки')
+        ? tr('Loader-only GKI driver · tap for load.log', 'Только загрузчик GKI · тап для load.log')
         : (p.procBuiltin
-            ? tr('Built-in SusFS detected in kernel (LKM skipped)', 'В ядре обнаружен встроенный SusFS (LKM пропущен)')
+            ? tr('Built-in SusFS in kernel · tap for load.log', 'Встроенный SusFS в ядре · тап для load.log')
             : tr('Module not loaded · tap for diagnostics', 'Модуль не загружен · тап для лога'));
 
-    $('val-driver').textContent = `${p.koVer || '—'} · ${tr('Module', 'Модуль')} ${p.modVer || '—'}${p.updPending ? tr(' (update pending)', ' (ждет ребута)') : ''}`;
+    $('val-driver').textContent = `${p.koVer || '—'} · ${tr('Module', 'Модуль')} ${p.modVer || '—'}${p.updPending ? tr(' (update staged)', ' (ждёт ребута)') : ''}`;
     $('val-kernel').textContent = `${p.kernel || '—'} · ${p.activeKmi || '—'} (${p.kmiMode})${p.kmiOverride ? ` · override ${p.kmiOverride}` : ''}`;
     $('val-stealth').textContent = `${p.inProcModules ? t('mod_visible') : t('mod_hidden')} · ${p.probeMap ? t('probe_ready') : t('probe_missing')} · ${p.procNodes} /proc`;
 
     $('reboot-banner-text').textContent = t('pending_reboot');
-    $('reboot-banner').classList.toggle('show', state.dirtyBoot);
+    $('reboot-banner').classList.toggle('show', !!(state.dirtyBoot || p.updPending || state.updInstalled));
+    renderUpdateBanner();
 
     $('sw-early').querySelector('input').checked = p.earlyCfg;
     renderKmiPicker(p);
-    $('loadlog-preview').textContent = p.loadLog || t('log_empty');
     $('legacy-clean-section').style.display = p.hasLegacy ? 'flex' : 'none';
 }
 
@@ -637,7 +864,127 @@ function initUI() {
             { transform: 'rotate(360deg)' }
         ], 520);
         refresh();
+        checkRemoteRelease(true);
     });
+    $('btn-changelog').addEventListener('click', async () => {
+        kickAnim($('btn-changelog').querySelector('md-icon'), [
+            { transform: 'scale(1)' },
+            { transform: 'scale(1.16) rotate(-12deg)' },
+            { transform: 'scale(1)' }
+        ], 380);
+        $('dialog-changelog').classList.add('show');
+        renderChangelogDialog();
+        await checkRemoteRelease(false);
+        renderChangelogDialog();
+    });
+    $('btn-changelog-close').addEventListener('click', () => $('dialog-changelog').classList.remove('show'));
+    $('dialog-changelog').addEventListener('click', (e) => { if (e.target === $('dialog-changelog')) $('dialog-changelog').classList.remove('show'); });
+
+    document.querySelectorAll('[data-cl-lang]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            state.clLang = btn.dataset.clLang;
+            renderChangelogDialog();
+            if ($('dialog-update').classList.contains('show')) openUpdateDialog();
+        });
+    });
+
+    $('btn-upd-whatsnew').addEventListener('click', () => {
+        $('dialog-changelog').classList.add('show');
+        renderChangelogDialog();
+    });
+    $('btn-upd-install').addEventListener('click', openUpdateDialog);
+    $('btn-update-close').addEventListener('click', () => { if (!state.installing) $('dialog-update').classList.remove('show'); });
+    $('dialog-update').addEventListener('click', (e) => { if (!state.installing && e.target === $('dialog-update')) $('dialog-update').classList.remove('show'); });
+    $('btn-update-copy-url').addEventListener('click', () => copyText(state.remoteRel?.zipUrl || ''));
+    $('btn-upd-reboot').addEventListener('click', () => {
+        $('dialog-update').classList.remove('show');
+        $('dialog-reboot').classList.add('show');
+    });
+
+    $('btn-install-start').addEventListener('click', async () => {
+        const r = state.remoteRel;
+        const url = r?.zipUrl || '';
+        if (!/^https:\/\/github\.com\/UIRAN23\/SusFS-LKM-by-uran\/releases\/download\/[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+\.zip$/.test(url)) {
+            showToast(t('err_save'));
+            return;
+        }
+        state.installing = true;
+        $('btn-install-start').disabled = true;
+        $('btn-update-close').disabled = true;
+        $('btn-update-copy-url').style.display = 'none';
+        $('upd-progress-wrap').style.display = 'flex';
+        const fill = $('upd-progress-fill'), lbl = $('upd-progress-lbl');
+        fill.classList.add('indeterminate');
+        fill.style.width = '45%';
+        lbl.textContent = t('upd_downloading');
+
+        const tmp = '/data/local/tmp/susfs_guard_lkm_upd.zip';
+        const dlCmd = [
+            `TMP=${tmp}; URL='${url}'; rm -f "$TMP"; ok=0`,
+            'for w in /data/adb/ksu/bin/busybox /data/adb/ap/bin/busybox /data/adb/magisk/busybox busybox; do',
+            '  if command -v "$w" >/dev/null 2>&1 || [ -x "$w" ]; then',
+            '    if "$w" wget --no-check-certificate -O "$TMP" "$URL" >/dev/null 2>&1 && [ -s "$TMP" ]; then ok=1; break; fi',
+            '  fi',
+            'done',
+            'if [ "$ok" -eq 0 ] && command -v curl >/dev/null 2>&1; then',
+            '  if curl -fsSL -k -L -o "$TMP" "$URL" >/dev/null 2>&1 && [ -s "$TMP" ]; then ok=1; fi',
+            'fi',
+            'if [ "$ok" -eq 0 ] && command -v wget >/dev/null 2>&1; then',
+            '  if wget --no-check-certificate -q -O "$TMP" "$URL" >/dev/null 2>&1 && [ -s "$TMP" ]; then ok=1; fi',
+            'fi',
+            '[ "$ok" -eq 1 ] || { echo DL_FAIL; exit 2; }',
+            'magic=$(dd if="$TMP" bs=2 count=1 2>/dev/null || true)',
+            '[ "$magic" = "PK" ] || { rm -f "$TMP"; echo BAD_ZIP; exit 3; }'
+        ].join('\n');
+
+        const instCmd = [
+            `TMP=${tmp}; inst=""`,
+            'for c in ksud /data/adb/ksu/bin/ksud /data/adb/ksud; do',
+            '  if command -v "$c" >/dev/null 2>&1 || [ -x "$c" ]; then "$c" module install "$TMP" && inst=1 && break; fi',
+            'done',
+            'if [ -z "$inst" ]; then',
+            '  for c in apd /data/adb/ap/bin/apd /data/adb/apd; do',
+            '    if command -v "$c" >/dev/null 2>&1 || [ -x "$c" ]; then "$c" module install "$TMP" && inst=1 && break; fi',
+            '  done',
+            'fi',
+            'if [ -z "$inst" ] && command -v magisk >/dev/null 2>&1; then magisk --install-module "$TMP" && inst=1; fi',
+            'rc=$?; rm -f "$TMP"; [ -n "$inst" ] || exit "${rc:-4}"'
+        ].join('\n');
+
+        try {
+            await runShell(dlCmd);
+            lbl.textContent = t('upd_installing');
+            await runShell(instCmd);
+            fill.classList.remove('indeterminate');
+            fill.style.width = '100%';
+            lbl.textContent = t('upd_done');
+            state.updInstalled = true;
+            state.dirtyBoot = true;
+            $('btn-install-start').style.display = 'none';
+            $('btn-upd-reboot').style.display = 'inline-flex';
+            $('btn-update-close').textContent = t('done');
+            render();
+        } catch (_) {
+            fill.classList.remove('indeterminate');
+            fill.style.width = '0%';
+            lbl.textContent = t('upd_fail');
+            $('btn-update-copy-url').style.display = 'inline-flex';
+        } finally {
+            state.installing = false;
+            $('btn-install-start').disabled = false;
+            $('btn-update-close').disabled = false;
+        }
+    });
+
+    $('btn-reboot-now').addEventListener('click', () => $('dialog-reboot').classList.add('show'));
+    $('btn-reboot-cancel').addEventListener('click', () => $('dialog-reboot').classList.remove('show'));
+    $('dialog-reboot').addEventListener('click', (e) => { if (e.target === $('dialog-reboot')) $('dialog-reboot').classList.remove('show'); });
+    $('btn-reboot-confirm').addEventListener('click', async () => {
+        $('btn-reboot-confirm').disabled = true;
+        try { await runShell('svc power reboot || reboot'); }
+        catch (_) { showToast(t('err_save')); $('btn-reboot-confirm').disabled = false; }
+    });
+
     $('btn-options-open').addEventListener('click', () => {
         kickAnim($('btn-options-open').querySelector('md-icon'), [
             { transform: 'rotate(0deg) scale(1)' },
@@ -652,7 +999,6 @@ function initUI() {
         if (e.target === $('dialog-options')) $('dialog-options').classList.remove('show');
     });
     $('home-status-card').addEventListener('click', () => openInfoDialog('load.log', state.parsed?.loadLog));
-    $('btn-view-loadlog').addEventListener('click', () => openInfoDialog('load.log', state.parsed?.loadLog));
     $('btn-info-close').addEventListener('click', () => $('dialog-info').classList.remove('show'));
     $('btn-info-copy').addEventListener('click', () => copyText($('dialog-info-body').textContent));
     $('dialog-info').addEventListener('click', (e) => { if (e.target === $('dialog-info')) $('dialog-info').classList.remove('show'); });
@@ -756,6 +1102,7 @@ function initUI() {
     document.body.classList.remove('loading');
     if (!reducedMotion()) document.querySelector('.single-view')?.classList.add('m3e-enter');
     refresh();
+    checkRemoteRelease(false);
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initUI);

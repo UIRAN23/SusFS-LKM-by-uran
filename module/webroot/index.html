@@ -22,6 +22,9 @@
                 <div class="page-header-row">
                     <div class="header-title">SusFS LKM</div>
                     <div class="header-actions">
+                        <button type="button" class="icon-action-btn st" id="btn-changelog" aria-label="Changelog">
+                            <md-icon>history</md-icon>
+                        </button>
                         <button type="button" class="icon-action-btn st" id="btn-refresh" aria-label="Refresh">
                             <md-icon>refresh</md-icon>
                         </button>
@@ -35,9 +38,28 @@
                     <md-icon>error</md-icon>
                     <span id="no-root-text">KernelSU WebUI API unavailable. Open inside your root manager.</span>
                 </div>
-                <div class="md-banner" id="reboot-banner">
-                    <md-icon>info</md-icon>
-                    <span id="reboot-banner-text"></span>
+
+                <!-- Animated M3E Reboot Required Banner -->
+                <div class="m3e-action-banner reboot" id="reboot-banner">
+                    <div class="ab-icon reboot-spin"><md-icon>restart_alt</md-icon></div>
+                    <div class="ab-text">
+                        <strong id="reboot-banner-title" data-i18n="reboot_title">Reboot Required</strong>
+                        <span id="reboot-banner-text" data-i18n="pending_reboot">Changes staged — reboot to apply.</span>
+                    </div>
+                    <button type="button" class="btn-hot-action primary st" id="btn-reboot-now" data-i18n="btn_reboot">Reboot</button>
+                </div>
+
+                <!-- Animated M3E Update Available Banner -->
+                <div class="m3e-action-banner update" id="update-banner">
+                    <div class="ab-icon"><md-icon>download</md-icon></div>
+                    <div class="ab-text">
+                        <strong id="update-banner-title">Update Available</strong>
+                        <span id="update-banner-desc">—</span>
+                    </div>
+                    <div class="ab-actions">
+                        <button type="button" class="btn-hot-action tonal st" id="btn-upd-whatsnew" data-i18n="btn_changelog">Changelog</button>
+                        <button type="button" class="btn-hot-action primary st" id="btn-upd-install" data-i18n="btn_install">Install</button>
+                    </div>
                 </div>
 
                 <div class="home-status-card st" id="home-status-card">
@@ -54,6 +76,7 @@
                         </div>
                         <div id="status-subtitle" class="status-label">...</div>
                     </div>
+                    <md-icon class="status-chev">chevron_right</md-icon>
                 </div>
 
                 <div class="segment-group">
@@ -111,20 +134,6 @@
                 <div class="btn-grid">
                     <button type="button" class="custom-tonal-btn primary st" id="btn-probe-map" data-i18n="btn_probe">Rebuild Probe Map (-P)</button>
                     <button type="button" class="custom-tonal-btn st" id="btn-copy-diag" data-i18n="btn_copy_diag">Copy Diagnostics</button>
-                </div>
-
-                <div class="m3e-wave" aria-hidden="true">
-                    <svg viewBox="0 0 720 12" preserveAspectRatio="xMinYMid slice">
-                        <path d="M0,6 Q10,1 20,6 T40,6 T60,6 T80,6 T100,6 T120,6 T140,6 T160,6 T180,6 T200,6 T220,6 T240,6 T260,6 T280,6 T300,6 T320,6 T340,6 T360,6 T380,6 T400,6 T420,6 T440,6 T460,6 T480,6 T500,6 T520,6 T540,6 T560,6 T580,6 T600,6 T620,6 T640,6 T660,6 T680,6 T700,6 T720,6 T740,6 T760,6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-                    </svg>
-                </div>
-
-                <div class="log-card">
-                    <div class="page-header-row">
-                        <div class="segment-section-label" style="margin:0 0 0 4px;" data-i18n="loadlog_section">Boot Log (load.log)</div>
-                        <button type="button" class="btn-text st" id="btn-view-loadlog" style="padding:5px 12px;" data-i18n="btn_expand">Expand</button>
-                    </div>
-                    <pre class="log-pre" id="loadlog-preview" style="max-height: 170px;">—</pre>
                 </div>
             </div>
         </main>
@@ -240,6 +249,63 @@
             <div class="md-dialog-actions">
                 <button type="button" class="btn-text st" id="btn-info-copy" data-i18n="copy">Copy</button>
                 <button type="button" class="btn-text st" id="btn-info-close" data-i18n="done">Done</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bilingual Changelog Dialog -->
+    <div class="md-dialog-overlay" id="dialog-changelog">
+        <div class="md-dialog">
+            <div class="page-header-row">
+                <h3 class="md-dialog-title" data-i18n="cl_dialog_title">Changelog</h3>
+                <div class="mode-pills" id="cl-lang-pills">
+                    <button type="button" class="mode-pill st" data-cl-lang="ru">RU</button>
+                    <button type="button" class="mode-pill st" data-cl-lang="en">EN</button>
+                </div>
+            </div>
+            <div class="changelog-scroll" id="changelog-dialog-body"></div>
+            <div class="md-dialog-actions">
+                <button type="button" class="btn-text st" id="btn-changelog-close" data-i18n="done">Done</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- In-WebUI Update Installer Dialog -->
+    <div class="md-dialog-overlay" id="dialog-update">
+        <div class="md-dialog">
+            <div class="page-header-row">
+                <h3 class="md-dialog-title" data-i18n="upd_dialog_title">Module Update</h3>
+                <span class="md-chip primary mono" id="upd-vers">—</span>
+            </div>
+            <div class="upd-meta-row">
+                <span class="mono" id="upd-size-lbl" style="font-size:12px;color:var(--md-sys-color-on-surface-variant);"></span>
+                <div class="mode-pills" id="upd-lang-pills">
+                    <button type="button" class="mode-pill st" data-cl-lang="ru">RU</button>
+                    <button type="button" class="mode-pill st" data-cl-lang="en">EN</button>
+                </div>
+            </div>
+            <div class="changelog-scroll compact" id="upd-notes-box"></div>
+            <div class="upd-progress-wrap" id="upd-progress-wrap" style="display:none;">
+                <div class="upd-progress-bar"><div class="upd-progress-fill" id="upd-progress-fill"></div></div>
+                <div class="upd-progress-lbl" id="upd-progress-lbl">...</div>
+            </div>
+            <div class="md-dialog-actions">
+                <button type="button" class="btn-text st" id="btn-update-close" data-i18n="cancel">Cancel</button>
+                <button type="button" class="btn-hot-action tonal st" id="btn-update-copy-url" style="display:none;" data-i18n="btn_copy_link">Copy Link</button>
+                <button type="button" class="btn-hot-action primary st" id="btn-install-start" data-i18n="btn_install_now">Download &amp; Install</button>
+                <button type="button" class="btn-hot-action primary st" id="btn-upd-reboot" style="display:none;" data-i18n="btn_reboot_now">Reboot Now</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reboot Confirmation Dialog -->
+    <div class="md-dialog-overlay higher" id="dialog-reboot">
+        <div class="md-dialog">
+            <h3 class="md-dialog-title" data-i18n="reboot_confirm_title">Reboot Device?</h3>
+            <p style="margin:0;font-size:13.5px;color:var(--md-sys-color-on-surface-variant);line-height:1.45;" data-i18n="reboot_confirm_desc">Restart Android now to apply staged module updates and boot settings.</p>
+            <div class="md-dialog-actions">
+                <button type="button" class="btn-text st" id="btn-reboot-cancel" data-i18n="cancel">Cancel</button>
+                <button type="button" class="btn-hot-action primary st" id="btn-reboot-confirm" data-i18n="btn_reboot_now">Reboot Now</button>
             </div>
         </div>
     </div>

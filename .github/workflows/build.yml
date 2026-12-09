@@ -29,6 +29,14 @@ on:
         description: Custom release tag (optional, e.g. v2.4.0-r2 or r2; auto-increments v2.4.0-rN if empty)
         type: string
         default: ''
+      changelog_en:
+        description: Changelog EN (separate items with ';' or '-' newline; blank = GitHub auto-notes)
+        type: string
+        default: ''
+      changelog_ru:
+        description: Ченджлог RU (пункты через ';' или с новой строки; если пусто — авто)
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -191,6 +199,17 @@ jobs:
             const {id} = await client.uploadArtifact(zipName, [path.join(distDir, zipName)], distDir, {skipArchive: true});
             const url = `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}/artifacts/${id}`;
             await core.summary.addRaw(`- Download ZIP: [${zipName}](${url})\n`).write();
+      - name: Prepare release notes
+        id: relnotes
+        if: ${{ needs.prepare.outputs.is_release == 'true' }}
+        env:
+          NOTES_EN: ${{ inputs.changelog_en }}
+          NOTES_RU: ${{ inputs.changelog_ru }}
+        run: |
+          set -eu
+          python3 build.py --format-release-notes /tmp/release_body.md \
+            --notes-en "$NOTES_EN" \
+            --notes-ru "$NOTES_RU"
       - name: Publish GitHub Release
         if: ${{ needs.prepare.outputs.is_release == 'true' }}
         uses: softprops/action-gh-release@v2
@@ -198,15 +217,18 @@ jobs:
           tag_name: ${{ needs.prepare.outputs.tag }}
           target_commitish: ${{ needs.prepare.outputs.commit }}
           name: SusFS LKM by uran ${{ needs.prepare.outputs.tag }}
-          generate_release_notes: true
+          body_path: ${{ steps.relnotes.outputs.has_notes == 'true' && steps.relnotes.outputs.body_path || '' }}
+          generate_release_notes: ${{ steps.relnotes.outputs.has_notes != 'true' }}
           files: dist/*
-      - name: Update update.json and changelog.md
+      - name: Update update.json, release.json and changelog.md
         if: ${{ needs.prepare.outputs.is_release == 'true' && (inputs.kernel == 'universal' || inputs.kernel == '') }}
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ needs.prepare.outputs.tag }}
           VERSION_CODE: ${{ needs.prepare.outputs.version_code }}
           ZIP_NAME: ${{ steps.pkg.outputs.zip_name }}
+          NOTES_EN: ${{ inputs.changelog_en }}
+          NOTES_RU: ${{ inputs.changelog_ru }}
         run: |
           set -eu
           git config user.name "github-actions[bot]"
@@ -220,10 +242,14 @@ jobs:
             --version-code "$VERSION_CODE" \
             --zip-name "$ZIP_NAME" \
             --write-changelog changelog.md \
-            --changelog-notes "$notes_file"
+            --changelog-notes "$notes_file" \
+            --write-release-json docs/release.json \
+            --dist-dir dist \
+            --notes-en "$NOTES_EN" \
+            --notes-ru "$NOTES_RU"
           cp update.json docs/update.json
-          git add update.json docs/update.json changelog.md
+          git add update.json docs/update.json docs/release.json changelog.md
           if ! git diff --cached --quiet; then
-            git commit -m "chore: update update.json and changelog.md for ${RELEASE_TAG}"
+            git commit -m "chore: update metadata and changelog for ${RELEASE_TAG}"
             git push origin main
           fi
