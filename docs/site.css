@@ -337,6 +337,7 @@ a { color: inherit; }
   background: color-mix(in srgb, var(--on-primary) 16%, transparent);
   color: inherit;
 }
+.btn-size:empty, .ko-sz:empty { display: none; }
 .btn-tonal {
   --h: 68px;
   background: var(--surface-highest); color: var(--on-surface);

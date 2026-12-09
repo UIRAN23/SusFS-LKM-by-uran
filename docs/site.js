@@ -219,33 +219,109 @@
     });
   }
 
-  /* Hydrate direct ZIP & .ko asset URLs + sizes from latest GitHub Release */
+  /* Hydrate direct ZIP & .ko asset URLs + sizes via raw update.json (no API rate limit) + cached GitHub API */
   function fmtMB(bytes) {
     return bytes ? (bytes / (1024 * 1024)).toFixed(1) + " MB" : "";
   }
+  function applyTagFallback(tag, zipUrl) {
+    if (!tag || !repo) return;
+    var tagEl = document.getElementById("rel-tag");
+    if (tagEl) tagEl.textContent = tag;
+    var pwMod = document.getElementById("pw-mod-ver");
+    if (pwMod) pwMod.textContent = "v2.4.0 · " + tag;
+    var zipBtn = document.getElementById("dl-zip-btn");
+    var zipMeta = document.getElementById("dl-zip-meta");
+    if (zipBtn) {
+      var changed = zipBtn.getAttribute("data-ver") && zipBtn.getAttribute("data-ver") !== tag;
+      zipBtn.href = zipUrl || ("https://github.com/" + repo + "/releases/download/" + tag + "/SusFS-LKM-by-uran-" + tag + ".zip");
+      zipBtn.setAttribute("data-ver", tag);
+      if (changed && zipMeta) zipMeta.textContent = "";
+    }
+    var list = document.getElementById("ko-list");
+    var listChanged = list && list.getAttribute("data-ver") && list.getAttribute("data-ver") !== tag;
+    if (list) list.setAttribute("data-ver", tag);
+    document.querySelectorAll("#ko-list [data-kmi]").forEach(function (link) {
+      var kmi = link.getAttribute("data-kmi");
+      link.href = "https://github.com/" + repo + "/releases/download/" + tag + "/SusFS-LKM-by-uran-" + tag + "-" + kmi + ".ko";
+      if (listChanged) {
+        var sz = link.querySelector(".ko-sz");
+        if (sz) sz.textContent = "";
+      }
+    });
+  }
+  function applyReleaseAssets(rel) {
+    if (!rel || !Array.isArray(rel.assets)) return;
+    var tag = rel.tag_name || "";
+    var tagEl = document.getElementById("rel-tag");
+    if (tagEl && tag) tagEl.textContent = tag;
+    var pwMod = document.getElementById("pw-mod-ver");
+    if (pwMod && tag) pwMod.textContent = "v2.4.0 · " + tag;
+    var zip = rel.assets.find(function (a) { return /\.zip$/i.test(a.name || ""); });
+    var zipBtn = document.getElementById("dl-zip-btn");
+    var zipMeta = document.getElementById("dl-zip-meta");
+    if (zip && zipBtn) {
+      zipBtn.href = zip.browser_download_url;
+      if (tag) zipBtn.setAttribute("data-ver", tag);
+    }
+    if (zip && zipMeta) zipMeta.textContent = fmtMB(zip.size);
+    var list = document.getElementById("ko-list");
+    if (list && tag) list.setAttribute("data-ver", tag);
+    document.querySelectorAll("#ko-list [data-kmi]").forEach(function (link) {
+      var kmi = link.getAttribute("data-kmi");
+      var hit = rel.assets.find(function (a) { return (a.name || "").indexOf(kmi + ".ko") !== -1; });
+      if (hit) {
+        link.href = hit.browser_download_url;
+        var sz = link.querySelector(".ko-sz");
+        if (sz) sz.textContent = fmtMB(hit.size);
+      }
+    });
+  }
   if (repo && typeof fetch === "function") {
-    fetch("https://api.github.com/repos/" + repo + "/releases/latest", { headers: { Accept: "application/vnd.github+json" } })
+    var cacheKey = "susfs_rel_api_v1";
+    var bestCode = 20445;
+    var cached = null;
+    try {
+      var raw = JSON.parse(localStorage.getItem(cacheKey) || "null");
+      if (raw && raw.ts && (Date.now() - raw.ts) < 600000) cached = raw.data;
+    } catch (e) {}
+    if (cached) applyReleaseAssets(cached);
+
+    var applyMeta = function (upd) {
+      if (!upd || !upd.version) return;
+      var code = Number(upd.versionCode || 0);
+      if (code && code < bestCode) return;
+      if (code) bestCode = code;
+      if (!cached || cached.tag_name !== upd.version) {
+        applyTagFallback(upd.version, upd.zipUrl);
+      }
+    };
+    fetch("./update.json?t=" + Math.floor(Date.now() / 60000))
       .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (rel) {
-        if (!rel || !Array.isArray(rel.assets)) return;
-        var tagEl = document.getElementById("rel-tag");
-        if (tagEl && rel.tag_name) tagEl.textContent = rel.tag_name;
-        var zip = rel.assets.find(function (a) { return /\.zip$/i.test(a.name || ""); });
-        var zipBtn = document.getElementById("dl-zip-btn");
-        var zipMeta = document.getElementById("dl-zip-meta");
-        if (zip && zipBtn) zipBtn.href = zip.browser_download_url;
-        if (zip && zipMeta) zipMeta.textContent = fmtMB(zip.size);
-        document.querySelectorAll("#ko-list [data-kmi]").forEach(function (link) {
-          var kmi = link.getAttribute("data-kmi");
-          var hit = rel.assets.find(function (a) { return (a.name || "").indexOf(kmi + ".ko") !== -1; });
-          if (hit) {
-            link.href = hit.browser_download_url;
-            var sz = link.querySelector(".ko-sz");
-            if (sz) sz.textContent = fmtMB(hit.size);
-          }
-        });
-      })
+      .then(applyMeta)
       .catch(function () {});
+    fetch("https://raw.githubusercontent.com/" + repo + "/main/update.json?t=" + Math.floor(Date.now() / 60000))
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(applyMeta)
+      .catch(function () {});
+
+    if (!cached) {
+      fetch("https://api.github.com/repos/" + repo + "/releases/latest", { headers: { Accept: "application/vnd.github+json" } })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (rel) {
+          if (!rel || !Array.isArray(rel.assets)) return;
+          applyReleaseAssets(rel);
+          try {
+            localStorage.setItem(cacheKey, JSON.stringify({
+              ts: Date.now(),
+              data: {
+                tag_name: rel.tag_name,
+                assets: rel.assets.map(function (a) { return { name: a.name, size: a.size, browser_download_url: a.browser_download_url }; })
+              }
+            }));
+          } catch (e) {}
+        })
+        .catch(function () {});
+    }
   }
 
   /* ---- 9. Install Tabs + Copy ---- */

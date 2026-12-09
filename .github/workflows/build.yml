@@ -221,7 +221,8 @@ jobs:
             --zip-name "$ZIP_NAME" \
             --write-changelog changelog.md \
             --changelog-notes "$notes_file"
-          git add update.json changelog.md
+          cp update.json docs/update.json
+          git add update.json docs/update.json changelog.md
           if ! git diff --cached --quiet; then
             git commit -m "chore: update update.json and changelog.md for ${RELEASE_TAG}"
             git push origin main
