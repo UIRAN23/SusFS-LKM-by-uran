@@ -2,62 +2,52 @@
 <html lang="ru" data-theme="auto">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#fff8f6">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SusFS LKM by uran · SUSFS v2.4.0 для Android GKI</title>
-  <meta name="description" content="Загружаемый модуль ядра SUSFS v2.4.0 (susfs_guard_lkm) для arm64 Android GKI 5.10–6.18 с динамическим BTF, кэшем проб и одноэкранным WebUI.">
-  <meta name="author" content="uran">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="SusFS LKM by uran · SUSFS v2.4.0">
-  <meta property="og:description" content="Loadable kernel module implementing SUSFS v2.4.0 for arm64 Android GKI 5.10–6.18 without kernel rebuild.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='10' fill='%238f4c34'/%3E%3Cpath d='M16 5l8 3.2v6.6c0 5.4-3.4 9.7-8 11.7-4.6-2-8-6.3-8-11.7V8.2L16 5z' fill='none' stroke='%23ffdbcf' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpath d='M12.3 15.8l2.5 2.5 5-5.1' fill='none' stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <meta name="description" content="Модуль susfs_guard_lkm.ko для стоковых ядер Android GKI 5.10–6.18. Полный SUSFS v2.4.0 без пересборки ядра.">
+  <meta name="theme-color" content="#fff8f6">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="site.css">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script>
-    (function(){
-      try {
-        var t = localStorage.getItem("susfs_site_theme");
-        if (t === "light" || t === "dark") {
-          document.documentElement.dataset.theme = t;
-          document.documentElement.style.colorScheme = t;
-        }
-        var q = new URLSearchParams(location.search).get("lang");
-        var l = (q === "ru" || q === "en") ? q : (localStorage.getItem("susfs_site_lang") || ((navigator.language || "").toLowerCase().indexOf("ru") === 0 ? "ru" : "en"));
-        document.documentElement.lang = l;
-      } catch(e) {}
+    (function () {
+      var l = localStorage.getItem("susfs_site_lang");
+      if (l !== "en" && l !== "ru") l = /^ru\b/i.test(navigator.language || "") ? "ru" : "en";
+      document.documentElement.lang = l;
+      var t = localStorage.getItem("susfs_site_theme") || "auto";
+      document.documentElement.dataset.theme = t;
+      if (t === "dark" || t === "light") document.documentElement.style.colorScheme = t;
     })();
   </script>
+  <link rel="stylesheet" href="site.css">
 </head>
 <body>
   <a class="skip" href="#top"><span lang="ru">К содержимому</span><span lang="en">Skip to content</span></a>
 
-  <!-- Desktop Left Navigation Rail -->
+  <!-- Desktop Navigation Rail -->
   <aside class="rail" aria-label="Navigation">
     <a class="brand-button st" href="#top" aria-label="SusFS LKM">
-      <svg class="logo" viewBox="0 0 36 36" aria-hidden="true">
-        <path class="logo-path" d="M18 4 C25 4 31 9.5 31 16.5 C31 24 25.2 29.8 18 32 C10.8 29.8 5 24 5 16.5 C5 9.5 11 4 18 4 Z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/>
-        <circle class="logo-core" cx="18" cy="17.5" r="4.5" fill="currentColor"/>
+      <svg class="logo" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 2.5 19.5 5.4v6.1c0 5-3.2 9.1-7.5 10.6C7.7 20.6 4.5 16.5 4.5 11.5V5.4L12 2.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+        <circle cx="12" cy="11.5" r="2.6" fill="currentColor"/>
       </svg>
     </a>
 
-    <nav class="rail-nav" aria-label="Primary">
-      <a class="nav-item st" href="#top" data-nav="top" aria-current="page">
+    <nav class="rail-nav">
+      <a class="nav-item st" href="#top" data-nav="top">
         <span class="nav-indicator">
-          <svg class="ico off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1v-9.5Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>
-          <svg class="ico on" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2 3.5 10v10a1.5 1.5 0 0 0 1.5 1.5h5v-6.5h4v6.5h5A1.5 1.5 0 0 0 20.5 20V10L12 3.2Z" fill="currentColor"/></svg>
+          <svg class="ico off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1v-8.5Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>
+          <svg class="ico on" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2 3.5 10a1 1 0 0 0-.4.8V19a2 2 0 0 0 2 2h4.2a.8.8 0 0 0 .8-.8V15h3.8v5.2a.8.8 0 0 0 .8.8H19a2 2 0 0 0 2-2v-8.2a1 1 0 0 0-.4-.8L12 3.2Z" fill="currentColor"/></svg>
         </span>
         <span class="nav-lbl"><span lang="ru">Главная</span><span lang="en">Home</span></span>
       </a>
 
       <a class="nav-item st" href="#core" data-nav="core">
         <span class="nav-indicator">
-          <svg class="ico off" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v2H6a1 1 0 0 0-1 1v3H3v2h2v2H3v2h2v3a1 1 0 0 0 1 1h3v2h2v-2h2v2h2v-2h3a1 1 0 0 0 1-1v-3h2v-2h-2v-2h2V9h-2V6a1 1 0 0 0-1-1h-3V3h-2v2h-2V3H9Zm8 4v10H7V7h10Z" fill="currentColor"/><rect x="9.5" y="9.5" width="5" height="5" rx="1" fill="currentColor"/></svg>
-          <svg class="ico on" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v2H6a1 1 0 0 0-1 1v3H3v2h2v2H3v2h2v3a1 1 0 0 0 1 1h3v2h2v-2h2v2h2v-2h3a1 1 0 0 0 1-1v-3h2v-2h-2v-2h2V9h-2V6a1 1 0 0 0-1-1h-3V3h-2v2h-2V3H9Zm5.5 6.5v5h-5v-5h5Z" fill="currentColor"/></svg>
+          <svg class="ico off" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M9.5 4v3M14.5 4v3M9.5 17v3M14.5 17v3M4 9.5h3M4 14.5h3M17 9.5h3M17 14.5h3" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+          <svg class="ico on" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 3.5a1 1 0 0 1 1 1V6h3V4.5a1 1 0 1 1 2 0V6h1a2.5 2.5 0 0 1 2.5 2.5v1H20.5a1 1 0 1 1 0 2H19v3h1.5a1 1 0 1 1 0 2H19v1a2.5 2.5 0 0 1-2.5 2.5h-1v1.5a1 1 0 1 1-2 0V20h-3v1.5a1 1 0 1 1-2 0V20h-1A2.5 2.5 0 0 1 6 17.5v-1H4.5a1 1 0 1 1 0-2H6v-3H4.5a1 1 0 1 1 0-2H6v-1A2.5 2.5 0 0 1 8.5 6h1V4.5a1 1 0 0 1 1-1Zm.5 6.5v4h4v-4h-4Z" fill="currentColor"/></svg>
         </span>
-        <span class="nav-lbl"><span lang="ru">Ядро</span><span lang="en">Engine</span></span>
+        <span class="nav-lbl"><span lang="ru">Модуль</span><span lang="en">Module</span></span>
       </a>
 
       <a class="nav-item st" href="#features" data-nav="features">
@@ -137,10 +127,10 @@
     </div>
     <nav class="drawer-links">
       <a class="drawer-link st" href="#top"><span lang="ru">Главная</span><span lang="en">Home</span></a>
-      <a class="drawer-link st" href="#core"><span lang="ru">Движок ядра</span><span lang="en">Kernel Engine</span></a>
-      <a class="drawer-link st" href="#features"><span lang="ru">Возможности v2.4.0</span><span lang="en">Features v2.4.0</span></a>
-      <a class="drawer-link st" href="#install"><span lang="ru">Установка и KMI</span><span lang="en">Install &amp; KMI</span></a>
-      <a class="drawer-link st" href="#faq"><span lang="ru">Вопросы и ответы</span><span lang="en">FAQ</span></a>
+      <a class="drawer-link st" href="#core"><span lang="ru">Как устроен</span><span lang="en">How it works</span></a>
+      <a class="drawer-link st" href="#features"><span lang="ru">Возможности</span><span lang="en">Features</span></a>
+      <a class="drawer-link st" href="#install"><span lang="ru">Установка</span><span lang="en">Install</span></a>
+      <a class="drawer-link st" href="#faq"><span lang="ru">Вопросы</span><span lang="en">FAQ</span></a>
       <a class="drawer-link st" href="https://github.com/UIRAN23/SusFS-LKM-by-uran" data-gh="" target="_blank" rel="noopener">GitHub</a>
     </nav>
   </dialog>
@@ -152,85 +142,140 @@
       <div class="hero-copy card">
         <div class="hero-pill">
           <span class="pill-dot"></span>
-          <span>v2.4.0 · GKI 5.10 – 6.18 · arm64</span>
+          <span><strong id="rel-tag">v2.4.0-r19</strong> · GKI 5.10 – 6.18 · arm64</span>
         </div>
         <h1>SusFS LKM</h1>
         <p class="hero-lead">
-          <span lang="ru">Полный набор SUSFS v2.4.0 в виде загружаемого модуля <code>susfs_guard_lkm.ko</code> для стоковых ядер Android GKI — без пересборки ядра и конфликтов с менеджером.</span>
-          <span lang="en">Full SUSFS v2.4.0 feature set inside a loadable <code>susfs_guard_lkm.ko</code> kernel module for stock Android GKI — no kernel rebuild required.</span>
+          <span lang="ru">Добавляет функции скрытия SUSFS v2.4.0 на обычное стоковое ядро Android через модуль <code>susfs_guard_lkm.ko</code> — пересборка ядра не нужна.</span>
+          <span lang="en">Brings full SUSFS v2.4.0 stealth features to stock Android GKI kernels via <code>susfs_guard_lkm.ko</code> — no kernel rebuild required.</span>
         </p>
+
         <div class="hero-cta-row">
-          <a class="btn btn-l st" href="https://github.com/UIRAN23/SusFS-LKM-by-uran/releases/latest" data-gh="/releases/latest">
-            <svg class="btn-ico dl-ico" viewBox="0 0 24 24" aria-hidden="true">
-              <path class="dl-arrow" d="M12 4v10m0 0-3.5-3.5M12 14l3.5-3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-              <path class="dl-tray" d="M5 17v1.5a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5V17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          <a class="btn btn-l st" id="dl-zip-btn" href="https://github.com/UIRAN23/SusFS-LKM-by-uran/releases/download/v2.4.0-r19/SusFS-LKM-by-uran-v2.4.0-r19.zip" download>
+            <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 4v10m0 0-3.5-3.5M12 14l3.5-3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M5 17v1.5a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5V17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
             </svg>
             <span lang="ru">Скачать ZIP</span><span lang="en">Download ZIP</span>
+            <span class="btn-size" id="dl-zip-meta">18.6 MB</span>
           </a>
           <a class="btn btn-tonal st" href="https://github.com/UIRAN23/SusFS-LKM-by-uran" data-gh="" target="_blank" rel="noopener">
             <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.52 2.34 1.08 2.91.83.09-.65.35-1.08.63-1.33-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z" fill="currentColor"/></svg>
             <span>GitHub</span>
           </a>
         </div>
+
+        <!-- Expandable Per-KMI .ko Direct Selector -->
+        <details class="ko-details" id="ko-picker">
+          <summary class="ko-trigger st">
+            <span class="ko-trigger-l">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M9.5 3.5v2.5M14.5 3.5v2.5M9.5 18v2.5M14.5 18v2.5M3.5 9.5H6M3.5 14.5H6M18 9.5h2.5M18 14.5h2.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+              <span><span lang="ru">Выбрать .ko под ядро вручную</span><span lang="en">Pick standalone .ko by KMI</span></span>
+            </span>
+            <span class="ko-trigger-r">
+              <span class="ko-badge">8 KMI</span>
+              <span class="ko-chev" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </span>
+          </summary>
+          <div class="ko-panel">
+            <div class="ko-grid" id="ko-list">
+              <a class="ko-item st" data-kmi="android12-5.10" href="https://github.com/UIRAN23/SusFS-LKM-by-uran/releases/download/v2.4.0-r19/SusFS-LKM-by-uran-v2.4.0-r19-android12-5.10.ko" download><code>android12-5.10</code><span class="ko-sz">9.9 MB</span></a>
+              <a class="ko-item st" data-kmi="android13-5.10" href="https://github.com/UIRAN23/SusFS-LKM-by-uran/releases/download/v2.4.0-r19/SusFS-LKM-by-uran-v2.4.0-r19-android13-5.10.ko" download><code>android13-5.10</code><span class="ko-sz">9.9 MB</span></a>
+              <a class="ko-item st" data-kmi="android13-5.15" href="https://github.com/UIRAN23/SusFS-LKM-by-uran/releases/download/v2.4.0-r19/SusFS-LKM-by-uran-v2.4.0-r19-android13-5.15.ko" download><code>android13-5.15</code><span class="ko-sz">10.0 MB</span></a>
+              <a class="ko-item st" data-kmi="android14-5.15" href="https://github.com/UIRAN23/SusFS-LKM-by-uran/releases/download/v2.4.0-r19/SusFS-LKM-by-uran-v2.4.0-r19-android14-5.15.ko" download><code>android14-5.15</code><span class="ko-sz">11.0 MB</span></a>
+              <a class="ko-item st" data-kmi="android14-6.1" href="https://github.com/UIRAN23/SusFS-LKM-by-uran/releases/download/v2.4.0-r19/SusFS-LKM-by-uran-v2.4.0-r19-android14-6.1.ko" download><code>android14-6.1</code><span class="ko-sz">8.2 MB</span></a>
+              <a class="ko-item st" data-kmi="android15-6.6" href="https://github.com/UIRAN23/SusFS-LKM-by-uran/releases/download/v2.4.0-r19/SusFS-LKM-by-uran-v2.4.0-r19-android15-6.6.ko" download><code>android15-6.6</code><span class="ko-sz">4.8 MB</span></a>
+              <a class="ko-item st" data-kmi="android16-6.12" href="https://github.com/UIRAN23/SusFS-LKM-by-uran/releases/download/v2.4.0-r19/SusFS-LKM-by-uran-v2.4.0-r19-android16-6.12.ko" download><code>android16-6.12</code><span class="ko-sz">5.8 MB</span></a>
+              <a class="ko-item st" data-kmi="android17-6.18" href="https://github.com/UIRAN23/SusFS-LKM-by-uran/releases/download/v2.4.0-r19/SusFS-LKM-by-uran-v2.4.0-r19-android17-6.18.ko" download><code>android17-6.18</code><span class="ko-sz">6.0 MB</span></a>
+            </div>
+          </div>
+        </details>
       </div>
 
-      <!-- Hero Expressive Showcase Stage -->
+      <!-- Hero Right: Live Interactive Module WebUI Screen Showcase -->
       <div class="hero-art card">
-        <div class="stage-collage">
-          <!-- Column 1 (upper card: Live Terminal Demo) -->
-          <div class="stage-col stage-col-a">
-            <div class="mini-card mini-demo" id="demo" data-view="app">
-              <div class="mini-head">
-                <span class="mini-title">/proc · probe</span>
-                <div class="mini-seg" role="group" aria-label="View">
-                  <button type="button" data-v="root" aria-pressed="false">root</button>
-                  <button type="button" data-v="app" aria-pressed="true"><span lang="ru">app</span><span lang="en">app</span></button>
-                </div>
-              </div>
-<pre class="mini-pre"><span class="p">$ ls /data/adb</span><span class="row">ksud</span><span class="row sus">modules/</span><span class="row sus">susfs.ko</span><span class="row">post-fs-data.d/</span><span class="p">$ grep -c susfs /proc/modules</span><span class="row sus">1</span><span class="row app-only">0</span></pre>
-            </div>
-            <div class="mini-card mini-accent">
-              <span class="mini-kpi">8 KMI</span>
-              <span class="mini-sub">5.10 · 5.15 · 6.1 · 6.6 · 6.12 · 6.18</span>
+        <div class="webui-device" id="webui-preview" data-early="true">
+          <div class="wd-status">
+            <span>17:12</span>
+            <span class="wd-pill"><span class="wd-dot"></span> WebUI</span>
+          </div>
+
+          <div class="wd-header">
+            <strong>SusFS LKM</strong>
+            <div class="wd-actions">
+              <button type="button" class="wd-ico-btn st" id="pw-refresh-btn" title="Refresh" aria-label="Refresh preview">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.65 6.35A7.95 7.95 0 0 0 12 4a8 8 0 1 0 7.75 10h-2.1A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35Z" fill="currentColor"/></svg>
+              </button>
+              <button type="button" class="wd-ico-btn st" id="pw-theme-btn" title="Switch preview theme" aria-label="Switch preview theme">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+              </button>
             </div>
           </div>
 
-          <!-- Column 2 (Center Scalloped Cookie Status Emblem Phone Card) -->
-          <div class="stage-col stage-col-b">
-            <div class="phone-card">
-              <div class="phone-bar">
-                <span>SusFS LKM</span>
-                <span class="phone-badge">GKI</span>
+          <!-- Active Status Card matching real WebUI -->
+          <div class="wd-hero-card">
+            <div class="wd-emblem">
+              <svg class="wd-cookie" viewBox="0 0 100 100" aria-hidden="true">
+                <path fill="currentColor" d="M97.8,50.0L96.8,52.9L94.1,55.6L90.8,57.8L87.9,59.7L86.3,61.8L86.4,64.4L87.6,67.7L89.0,71.4L89.6,75.1L88.7,78.1L86.1,79.9L82.4,80.5L78.4,80.3L74.9,80.1L72.5,80.9L71.0,83.0L70.0,86.4L68.9,90.2L67.3,93.6L64.8,95.5L61.7,95.4L58.3,93.7L55.2,91.2L52.5,89.0L50.0,88.2L47.5,89.0L44.8,91.2L41.7,93.7L38.3,95.4L35.2,95.5L32.7,93.6L31.1,90.2L30.0,86.4L29.0,83.0L27.5,80.9L25.1,80.1L21.6,80.3L17.6,80.5L13.9,79.9L11.3,78.1L10.4,75.1L11.0,71.4L12.4,67.7L13.6,64.4L13.7,61.8L12.1,59.7L9.2,57.8L5.9,55.6L3.2,52.9L2.2,50.0L3.2,47.1L5.9,44.4L9.2,42.2L12.1,40.3L13.7,38.2L13.6,35.6L12.4,32.3L11.0,28.6L10.4,24.9L11.3,21.9L13.9,20.1L17.6,19.5L21.6,19.7L25.1,19.9L27.5,19.1L29.0,17.0L30.0,13.6L31.1,9.8L32.7,6.4L35.2,4.5L38.3,4.6L41.7,6.3L44.8,8.8L47.5,11.0L50.0,11.8L52.5,11.0L55.2,8.8L58.3,6.3L61.7,4.6L64.8,4.5L67.3,6.4L68.9,9.8L70.0,13.6L71.0,17.0L72.5,19.1L74.9,19.9L78.4,19.7L82.4,19.5L86.1,20.1L88.7,21.9L89.6,24.9L89.0,28.6L87.6,32.3L86.4,35.6L86.3,38.2L87.9,40.3L90.8,42.2L94.1,44.4L96.8,47.1Z"/>
+              </svg>
+              <svg class="wd-shield" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 12.2 11.4 14l4.1-4.2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="wd-hero-txt">
+              <div class="wd-hero-top">
+                <strong id="pw-state-txt"><span lang="ru">Ранняя загрузка</span><span lang="en">Early Loaded</span></strong>
+                <span class="wd-kmi-badge">android14-6.1</span>
               </div>
-              <div class="cookie-stage">
-                <svg class="cookie-svg" viewBox="0 0 200 200" aria-hidden="true">
-                  <path class="cookie-shape" d="M100 10 C112 10 119 20 130 22 C142 24 152 19 161 27 C170 35 167 47 174 57 C181 67 192 71 193 83 C194 95 184 103 183 114 C182 126 189 137 183 147 C177 157 165 156 157 165 C149 173 148 186 137 190 C126 194 116 186 105 187 C93 188 85 196 73 193 C62 190 59 177 50 170 C40 163 29 165 22 155 C15 145 21 134 18 122 C15 111 6 104 7 92 C8 80 19 75 24 64 C29 53 25 41 34 33 C43 25 54 30 65 25 C76 20 82 10 100 10 Z" fill="currentColor"/>
-                </svg>
-                <svg class="cookie-check" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M12 3l7 2.8v5.8c0 4.6-2.9 8.2-7 9.9-4.1-1.7-7-5.3-7-9.9V5.8L12 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
-                  <path d="M9.2 12.2l2.1 2.1 3.9-4.1" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-              </div>
-              <div class="phone-status">
-                <strong><span lang="ru">Ранняя загрузка</span><span lang="en">Early Loaded</span></strong>
-                <span>android14-6.1 · Loader-Only</span>
-              </div>
-              <div class="phone-wave"></div>
+              <span><span lang="ru">Только загрузчик GKI · модуль активен</span><span lang="en">Loader-only GKI driver · active</span></span>
             </div>
           </div>
 
-          <!-- Column 3 (Specs & Supercall pills) -->
-          <div class="stage-col stage-col-c">
-            <div class="mini-card mini-list">
-              <div class="mini-row"><span>SUS_PATH</span><code>RCU x2</code></div>
-              <div class="mini-row"><span>SUS_KSTAT</span><code>fdinfo+stat</code></div>
-              <div class="mini-row"><span>SUS_MOUNT</span><code>mnt_id</code></div>
-              <div class="mini-row"><span>LSM BTF</span><code>runtime</code></div>
+          <!-- Telemetry Rows -->
+          <div class="wd-seg">
+            <div class="wd-row">
+              <span class="wd-row-ico">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+              </span>
+              <div class="wd-row-txt">
+                <strong><span lang="ru">Драйвер и модуль</span><span lang="en">Driver &amp; Module</span></strong>
+                <span>v2.4.0 · v2.4.0-r19</span>
+              </div>
             </div>
-            <div class="mini-card mini-pill-card">
-              <span>supercall</span>
-              <code>0x55550–0x60030</code>
+            <div class="wd-row">
+              <span class="wd-row-ico">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/></svg>
+              </span>
+              <div class="wd-row-txt">
+                <strong><span lang="ru">Ядро и KMI</span><span lang="en">Kernel &amp; KMI</span></strong>
+                <span>6.1.157-android14 (auto)</span>
+              </div>
             </div>
+            <div class="wd-row">
+              <span class="wd-row-ico">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12s3.5-5 8-5 8 5 8 5-3.5 5-8 5-8-5-8-5Z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>
+              </span>
+              <div class="wd-row-txt">
+                <strong><span lang="ru">Скрытность</span><span lang="en">Stealth</span></strong>
+                <span><span lang="ru">/proc/modules скрыт · Карта готова</span><span lang="en">/proc/modules hidden · Map ready</span></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Loader Switch & Buttons -->
+          <div class="wd-seg">
+            <div class="wd-ctrl">
+              <div class="wd-row-txt">
+                <strong><span lang="ru">Ранняя загрузка</span><span lang="en">Early Load</span></strong>
+                <span><span lang="ru">Запуск до Zygote</span><span lang="en">Load before Zygote</span></span>
+              </div>
+              <button type="button" class="wd-switch" id="pw-early-switch" aria-pressed="true" aria-label="Toggle early load preview">
+                <span class="wd-thumb"></span>
+              </button>
+            </div>
+          </div>
+
+          <div class="wd-btns">
+            <span class="wd-pill-btn primary"><span lang="ru">Карта хуков (-P)</span><span lang="en">Probe Map (-P)</span></span>
+            <span class="wd-pill-btn"><span lang="ru">Диагностика</span><span lang="en">Diagnostics</span></span>
           </div>
         </div>
       </div>
@@ -239,164 +284,178 @@
     <!-- Core Engine Section -->
     <section id="core" class="section shell">
       <div class="section-head">
-        <h2><span lang="ru">Архитектура без патчей ядра</span><span lang="en">Built for Stock GKI</span></h2>
-        <p><span lang="ru">Модуль адаптируется к устройству на лету через BTF ядра, PAC-безопасные entry-стабы и кэширование карты inline-хуков ещё до старта Zygote.</span><span lang="en">Adapts to your running kernel at load time via device BTF layouts, PAC-safe entry stubs, and pre-boot probe mapping before Zygote starts.</span></p>
+        <h2><span lang="ru">Просто и без лишних рисков</span><span lang="en">Simple &amp; Safe by Design</span></h2>
+        <p><span lang="ru">Модуль сам подстраивается под установленную прошивку и работает только как загрузчик драйвера.</span><span lang="en">Adapts automatically to your running firmware while staying strictly a clean kernel loader.</span></p>
       </div>
 
       <div class="grid grid-2">
-        <article class="card bento-card art-routing">
+        <!-- Original Art 1: Kernel Chip + Module Dock -->
+        <article class="card bento-card art-chip">
           <div class="art art-21" style="background: var(--art-orange);">
             <svg viewBox="0 0 800 400" aria-hidden="true">
-              <circle class="r-sun" cx="180" cy="300" r="145" fill="var(--art-gold)"/>
-              <path class="r-ribbon" d="M-20 190 C190 155 340 245 550 150 C680 95 770 120 830 105 L830 220 C720 235 610 195 510 250 C340 340 160 255 -20 285 Z" fill="var(--art-plum)"/>
-              <rect class="r-node" x="285" y="135" width="140" height="140" rx="44" fill="var(--surface-lowest)"/>
-              <path class="r-arch" d="M565 400 V240 a85 85 0 0 1 170 0 v160 Z" fill="var(--art-olive)"/>
+              <g class="k-pins" fill="var(--art-espresso)" opacity="0.22">
+                <rect x="280" y="70" width="36" height="260" rx="18"/>
+                <rect x="382" y="70" width="36" height="260" rx="18"/>
+                <rect x="484" y="70" width="36" height="260" rx="18"/>
+                <rect x="200" y="182" width="400" height="36" rx="18"/>
+              </g>
+              <rect class="k-base" x="235" y="130" width="330" height="190" rx="48" fill="var(--surface-lowest)"/>
+              <rect class="k-slot" x="285" y="178" width="230" height="94" rx="28" fill="var(--art-plum)"/>
+              <rect class="k-cap" x="315" y="54" width="170" height="86" rx="43" fill="var(--art-gold)"/>
+              <circle class="k-core" cx="400" cy="97" r="18" fill="var(--art-espresso)"/>
             </svg>
           </div>
           <div class="card-body">
-            <h3><span lang="ru">Динамический BTF + скан без BTF</span><span lang="en">Dynamic BTF &amp; No-BTF Scan</span></h3>
-            <p><span lang="ru"><code>lsm_hook</code> читает размеры и смещения <code>lsm_static_call</code> прямо из BTF ядра телефона вместо жёсткого <code>MAX_LSM_COUNT</code>, а на <code>5.10</code> без BTF находит головы списков сканированием.</span><span lang="en"><code>lsm_hook</code> derives <code>lsm_static_call</code> table geometry directly from the device BTF, with safe head-scanning fallback on no-BTF <code>5.10</code> kernels.</span></p>
+            <h3><span lang="ru">Без пересборки ядра</span><span lang="en">No Kernel Rebuild Needed</span></h3>
+            <p><span lang="ru">Ставится обычным ZIP поверх стокового GKI-ядра Android 12–17. Если в ядро уже встроен SUSFS, загрузка пропускается автоматически.</span><span lang="en">Flashes as a normal ZIP onto stock Android 12–17 GKI kernels. Automatically skips if built-in SUSFS is already present.</span></p>
           </div>
         </article>
 
-        <article class="card bento-card art-layers">
+        <!-- Original Art 2: Boot Sequence Chevron Trail to Shield -->
+        <article class="card bento-card art-boot">
           <div class="art art-21" style="background: var(--art-cobalt);">
             <svg viewBox="0 0 800 400" aria-hidden="true">
-              <path class="l-petals" d="M400 26 C442 26 462 66 498 76 C535 86 574 68 602 96 C630 124 612 163 622 200 C612 237 630 276 602 304 C574 332 535 314 498 324 C462 334 442 374 400 374 C358 374 338 334 302 324 C265 314 226 332 198 304 C170 276 188 237 178 200 C188 163 170 124 198 96 C226 68 265 86 302 76 C338 66 358 26 400 26 Z" fill="var(--art-sky)"/>
-              <path class="l-flower" d="M400 66 C430 66 447 95 473 102 C500 109 528 96 548 116 C568 136 555 164 562 191 C555 218 568 246 548 266 C528 286 500 273 473 280 C447 287 430 334 400 334 C370 334 353 287 327 280 C300 273 272 286 252 266 C232 246 245 218 238 191 C245 164 232 136 252 116 C272 96 300 109 327 102 C353 95 370 66 400 66 Z" fill="var(--art-pink)"/>
-              <circle class="l-gold" cx="400" cy="200" r="82" fill="var(--art-gold)"/>
-              <circle class="l-dot" cx="400" cy="200" r="32" fill="var(--art-espresso)"/>
+              <path class="b-s1" d="M110 120 L215 200 L110 280" fill="none" stroke="var(--art-sky)" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+              <path class="b-s2" d="M265 120 L370 200 L265 280" fill="none" stroke="var(--surface-lowest)" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+              <rect class="b-node" x="455" y="105" width="190" height="190" rx="56" fill="var(--art-gold)"/>
+              <path class="b-check" d="M518 202 L542 226 L588 176" fill="none" stroke="var(--art-espresso)" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
           </div>
           <div class="card-body">
-            <h3><span lang="ru">PAC-стабы и карта хуков (-P)</span><span lang="en">PAC-Safe Stubs &amp; Probe Map (-P)</span></h3>
-            <p><span lang="ru">Ассемблерные стабы для <code>slow_avc_audit</code>, <code>inode_permission</code> и <code>generic_shutdown_super</code>, приватный tracefs в <code>susfs_insmod</code> и паритет суперколлов <code>0x55550</code>–<code>0x60030</code>.</span><span lang="en">PAC-safe assembly entry stubs for key hooks, private tracefs capability probing via <code>susfs_insmod</code>, and standard SUSFS reboot supercall ABI <code>0x55550</code>–<code>0x60030</code>.</span></p>
+            <h3><span lang="ru">Запуск до старта приложений</span><span lang="en">Boots Before Apps Start</span></h3>
+            <p><span lang="ru">Загружается на раннем этапе запуска Android и находит нужные адреса ядра автоматически. Управляется в один тап через WebUI.</span><span lang="en">Loads early during boot and resolves kernel hook offsets automatically, with simple controls in the built-in WebUI.</span></p>
           </div>
         </article>
       </div>
     </section>
 
-    <!-- Features Bento Grid (10 SUSFS v2.4.0 modules) -->
+    <!-- Features Bento Grid -->
     <section id="features" class="section shell">
       <div class="section-head">
-        <h2><span lang="ru">Полный паритет SUSFS v2.4.0</span><span lang="en">Full SUSFS v2.4.0 Feature Parity</span></h2>
-        <p><span lang="ru">Все 10 подсистем оригинального <code>simonpunk/susfs4ksu</code> без патчей ядра. Модуль работает только как загрузчик — правила задаёт ваш менеджер или <code>ksu_susfs</code>.</span><span lang="en">All 10 subsystems matching upstream <code>simonpunk/susfs4ksu</code>. Pure loader architecture: your root manager or <code>ksu_susfs</code> controls every rule.</span></p>
+        <h2><span lang="ru">Что умеет SUSFS v2.4.0</span><span lang="en">What SUSFS v2.4.0 Does</span></h2>
+        <p><span lang="ru">Все основные инструменты скрытия в одном модуле — правила задаёт ваш менеджер рута.</span><span lang="en">All key hiding tools in one loader module — rules stay inside your root manager.</span></p>
       </div>
 
-      <!-- Row 1: 2 wide cards -->
+      <!-- Row 1: 2 wide original art cards -->
       <div class="grid grid-2">
-        <article class="card bento-card art-idle">
+        <!-- Original Art 3: Curtain Layers Hiding Folder Target -->
+        <article class="card bento-card art-stealth">
           <div class="art art-21" style="background: var(--surface-high);">
             <svg viewBox="0 0 800 400" aria-hidden="true">
-              <circle class="i-ring" cx="250" cy="200" r="115" fill="none" stroke="var(--primary)" stroke-width="26"/>
-              <rect class="i-bar" x="390" y="138" width="290" height="54" rx="27" fill="var(--primary-container)"/>
-              <rect class="i-pill" x="390" y="212" width="210" height="54" rx="27" fill="var(--tertiary-container)"/>
-              <circle class="i-core" cx="250" cy="200" r="42" fill="var(--art-gold)"/>
+              <circle class="st-target" cx="515" cy="200" r="82" fill="var(--art-pink)"/>
+              <rect class="st-b1" x="125" y="110" width="280" height="180" rx="46" fill="var(--tertiary-container)"/>
+              <rect class="st-b2" x="215" y="90" width="320" height="220" rx="52" fill="var(--primary)"/>
+              <rect class="st-pill" x="285" y="176" width="180" height="48" rx="24" fill="var(--surface-lowest)"/>
             </svg>
           </div>
           <div class="card-body">
-            <h3>sus_path · lockless RCU + UID filter</h3>
-            <p><span lang="ru">Двойной RCU хэш-индекс (<code>ptr</code> + <code>ino</code>), фильтр каталогов <code>getdents</code>, <code>create_gate</code>, пост-проверка <code>O_PATH</code>, <code>_LOOP</code> и фильтр исключений <code>0x55554</code>.</span><span lang="en">Lockless RCU dual-hash lookup, dirent filtering, <code>create_gate</code>, <code>O_PATH</code> post-check, <code>_LOOP</code> retry and UID allowlist <code>0x55554</code>.</span></p>
+            <h3><span lang="ru">Скрытие файлов и папок</span><span lang="en">Hide Files &amp; Folders</span></h3>
+            <p><span lang="ru">Прячет следы рута, бинарники и каталоги модулей от выбранных приложений, сохраняя доступ для root-процессов (<code>sus_path</code>).</span><span lang="en">Hides root traces, binaries, and module folders from apps while keeping full access for root processes (<code>sus_path</code>).</span></p>
           </div>
         </article>
 
-        <article class="card bento-card art-split">
+        <!-- Original Art 4: Clean Mount & Memory Matrix -->
+        <article class="card bento-card art-memory">
           <div class="art art-21" style="background: var(--tertiary-container);">
             <svg viewBox="0 0 800 400" aria-hidden="true">
-              <rect class="sp-left" x="95" y="105" width="260" height="190" rx="44" fill="var(--surface-lowest)"/>
-              <rect class="sp-right" x="445" y="105" width="260" height="190" rx="44" fill="var(--primary)"/>
-              <path class="sp-bridge" d="M320 200h160" stroke="var(--art-gold)" stroke-width="24" stroke-linecap="round"/>
-              <circle class="sp-dot" cx="400" cy="200" r="26" fill="var(--art-pink)"/>
+              <rect class="m-c1" x="115" y="95" width="175" height="92" rx="28" fill="var(--surface-lowest)"/>
+              <rect class="m-c2" x="312" y="95" width="175" height="92" rx="28" fill="var(--primary)"/>
+              <rect class="m-c3" x="510" y="95" width="175" height="92" rx="28" fill="var(--surface-lowest)"/>
+              <rect class="m-c4" x="115" y="212" width="272" height="92" rx="46" fill="var(--art-olive)"/>
+              <rect class="m-c5" x="412" y="212" width="273" height="92" rx="28" fill="var(--art-gold)"/>
             </svg>
           </div>
           <div class="card-body">
-            <h3>sus_kstat · fdinfo + statfs + maps</h3>
-            <p><span lang="ru">Подмена <code>stat</code>/<code>statx</code>, <code>show_map_vma</code>, <code>vfs_statfs</code> с <code>f_frsize</code>/<code>f_flags</code>, а также <code>/proc/&lt;pid&gt;/fdinfo</code> и <code>inotify</code> (включая <code>full_clone</code>).</span><span lang="en">Spoofs <code>stat</code>/<code>statx</code>, <code>show_map_vma</code>, <code>vfs_statfs</code> (<code>f_frsize</code>/<code>f_flags</code>), plus <code>/proc/&lt;pid&gt;/fdinfo</code> and <code>inotify</code> fdinfo.</span></p>
+            <h3><span lang="ru">Чистые маунты и память</span><span lang="en">Clean Mounts &amp; Memory</span></h3>
+            <p><span lang="ru">Убирает лишние точки монтирования и библиотеки из карт памяти процессов, а также скрывает сам <code>.ko</code> из системных списков.</span><span lang="en">Removes extra mount points and libraries from process memory maps, and hides the <code>.ko</code> module from kernel lists.</span></p>
           </div>
         </article>
       </div>
 
-      <!-- Row 2: 3 square/bento cards -->
+      <!-- Row 2: 3 original art cards -->
       <div class="grid grid-3" style="margin-top: var(--gap);">
-        <article class="card bento-card art-radar">
+        <!-- Original Art 5: Safe Redirect Track Switch -->
+        <article class="card bento-card art-redirect">
           <div class="art art-1610" style="background: var(--primary-container);">
             <svg viewBox="0 0 480 300" aria-hidden="true">
-              <circle class="rd-r1" cx="240" cy="150" r="110" fill="none" stroke="var(--primary)" stroke-width="18" stroke-dasharray="18 14"/>
-              <circle class="rd-r2" cx="240" cy="150" r="68" fill="none" stroke="var(--art-pink)" stroke-width="16"/>
-              <circle class="rd-c" cx="240" cy="150" r="28" fill="var(--on-primary-container)"/>
+              <path d="M68 205 H175 C235 205 250 95 320 95 H412" fill="none" stroke="var(--primary)" stroke-width="22" stroke-linecap="round"/>
+              <path d="M68 95 H195" fill="none" stroke="var(--outline-variant)" stroke-width="18" stroke-linecap="round"/>
+              <circle class="rd-start" cx="68" cy="205" r="24" fill="var(--on-primary-container)"/>
+              <rect class="rd-shuttle" x="208" y="122" width="64" height="56" rx="22" fill="var(--art-gold)"/>
+              <circle class="rd-end" cx="412" cy="95" r="24" fill="var(--art-pink)"/>
             </svg>
           </div>
           <div class="card-body">
-            <h3>sus_map &amp; hide_syms</h3>
-            <p><span lang="ru">Скрытие отображённых файлов в <code>maps</code>/<code>smaps</code>/<code>pagemap</code>/<code>map_files</code>, а также фильтры <code>/proc/modules</code>, <code>/sys/module</code> и точный список символов KSU/SUSFS в <code>/proc/kallsyms</code>.</span><span lang="en">Hides mapped libraries from <code>maps</code>/<code>smaps</code>/<code>pagemap</code> plus <code>/proc/modules</code>, <code>/sys/module</code> and exact KSU/SUSFS symbols in <code>/proc/kallsyms</code>.</span></p>
+            <h3><span lang="ru">Подмена файлов</span><span lang="en">File Redirect &amp; Stats</span></h3>
+            <p><span lang="ru">Перенаправляет открытие файлов на чистые копии и подставляет исходные параметры файлов и файловой системы (<code>open_redirect</code>, <code>sus_kstat</code>).</span><span lang="en">Redirects file reads to clean copies and reports stock file attributes for apps (<code>open_redirect</code>, <code>sus_kstat</code>).</span></p>
           </div>
         </article>
 
-        <article class="card bento-card art-chain">
+        <!-- Original Art 6: Rotating Identity Badge -->
+        <article class="card bento-card art-identity">
           <div class="art art-1610" style="background: var(--surface-highest);">
             <svg viewBox="0 0 480 300" aria-hidden="true">
-              <path class="chain-route" id="chain-route" d="M85 215 C165 75 315 225 395 85" fill="none" stroke="var(--outline-variant)" stroke-width="14" stroke-linecap="round"/>
-              <circle cx="85" cy="215" r="24" fill="var(--secondary)"/>
-              <circle cx="395" cy="85" r="24" fill="var(--primary)"/>
-              <circle class="chain-bead" r="20" cx="85" cy="215" fill="var(--art-gold)"/>
+              <polygon class="id-hex" points="240,42 332,95 332,205 240,258 148,205 148,95" fill="var(--secondary-container)" stroke="var(--primary)" stroke-width="14" stroke-linejoin="round"/>
+              <rect class="id-inner" x="192" y="102" width="96" height="96" rx="30" fill="var(--primary)"/>
+              <circle class="id-dot" cx="240" cy="150" r="20" fill="var(--on-primary)"/>
             </svg>
           </div>
           <div class="card-body">
-            <h3>open_redirect &amp; sus_mount</h3>
-            <p><span lang="ru">Подмена открытия файлов по 5 схемам UID (с маскировкой <code>d_path</code>/<code>fdinfo</code>) и очистка монтирований из <code>mountinfo</code>, <code>statx</code> и <code>fdinfo</code> для не-su.</span><span lang="en">Redirects <code>open()</code> across 5 UID schemes with <code>d_path</code>/<code>fdinfo</code> disguise, and hides KSU mounts across <code>mountinfo</code>, <code>statx</code> &amp; <code>fdinfo</code>.</span></p>
+            <h3><span lang="ru">Маскировка системы</span><span lang="en">System &amp; Boot Spoofing</span></h3>
+            <p><span lang="ru">Подменяет строку версии ядра (<code>uname</code>) и параметры загрузки вроде <code>verifiedbootstate</code>, чтобы система выглядела стандартной.</span><span lang="en">Spoofs kernel version strings (<code>uname</code>) and boot parameters like <code>verifiedbootstate</code> cleanly.</span></p>
           </div>
         </article>
 
-        <article class="card bento-card art-wall">
-          <div class="art art-1610" style="background: var(--surface-high);">
+        <!-- Original Art 7: Shielded Log Stream Filter -->
+        <article class="card bento-card art-logs">
+          <div class="art art-1610" style="background: var(--art-plum);">
             <svg viewBox="0 0 480 300" aria-hidden="true">
-              <rect class="wl-b1" x="64" y="175" width="96" height="58" rx="29" fill="var(--primary)"/>
-              <rect class="wl-b2" x="184" y="145" width="112" height="88" rx="34" fill="var(--art-sky)"/>
-              <rect class="wl-b3" x="320" y="120" width="96" height="113" rx="34" fill="var(--art-olive)"/>
-              <path class="wl-wave live-wave" d="M40 92 Q100 52 160 92 T280 92 T400 92 T460 92" fill="none" stroke="var(--art-pink)" stroke-width="12" stroke-linecap="round"/>
+              <rect class="lg-r1" x="68" y="68" width="240" height="36" rx="18" fill="var(--art-sky)"/>
+              <rect class="lg-r2" x="68" y="132" width="344" height="36" rx="18" fill="var(--surface-lowest)"/>
+              <rect class="lg-r3" x="68" y="196" width="190" height="36" rx="18" fill="var(--art-gold)"/>
+              <circle class="lg-gate" cx="378" cy="214" r="34" fill="var(--art-orange)"/>
             </svg>
           </div>
           <div class="card-body">
-            <h3>uname · cmdline · prio · avc</h3>
-            <p><span lang="ru"><code>init_uts_ns</code>, RO fixmap для <code>cmdline</code>/<code>bootconfig</code>, фильтр <code>priority_uid_filter</code> с <code>O_NOATIME</code> и спуфинг AVC-логов SELinux.</span><span lang="en"><code>init_uts_ns</code> uname, RO fixmap for <code>cmdline</code>/<code>bootconfig</code>, <code>priority_uid_filter</code> with <code>O_NOATIME</code>, and SELinux AVC log spoofing.</span></p>
+            <h3><span lang="ru">Тишина в логах</span><span lang="en">Cleaner Kernel Logs</span></h3>
+            <p><span lang="ru">Скрывает лишние предупреждения SELinux и фильтрует системные вызовы от проверок (<code>avc_spoof</code>, <code>priority_uid_filter</code>).</span><span lang="en">Mutes noisy SELinux warnings and filters UID checks cleanly (<code>avc_spoof</code>, <code>priority_uid_filter</code>).</span></p>
           </div>
         </article>
       </div>
     </section>
 
-    <!-- Installation, KMI Matrix & /proc Section -->
+    <!-- Installation & KMI Section -->
     <section id="install" class="section shell">
       <div class="section-head">
-        <h2><span lang="ru">Установка и цели KMI</span><span lang="en">Install &amp; Supported KMIs</span></h2>
-        <p><span lang="ru">Выберите способ загрузки. ZIP-модуль автоматически подбирает <code>.ko</code>, включает раннюю загрузку до Zygote и даёт одноэкранный MD3 WebUI.</span><span lang="en">Pick your deployment path. The KernelSU ZIP selects the right <code>.ko</code> automatically, enables early boot loading, and includes a single-screen MD3 WebUI.</span></p>
+        <h2><span lang="ru">Как установить</span><span lang="en">How to Install</span></h2>
+        <p><span lang="ru">Прошейте универсальный ZIP в менеджере рута или скачайте отдельный <code>.ko</code> файл под ваше ядро.</span><span lang="en">Flash the universal ZIP in your root manager or grab a standalone <code>.ko</code> for your kernel KMI.</span></p>
       </div>
 
       <div class="card panel-card">
         <div class="seg-tabs" role="tablist" aria-label="Install methods">
           <button type="button" class="seg-tab st" role="tab" id="t1" aria-controls="p1" aria-selected="true">ZIP KernelSU / APatch</button>
-          <button type="button" class="seg-tab st" role="tab" id="t2" aria-controls="p2" aria-selected="false"><span lang="ru">Внешний менеджер</span><span lang="en">LKM Manager</span></button>
+          <button type="button" class="seg-tab st" role="tab" id="t2" aria-controls="p2" aria-selected="false"><span lang="ru">Отдельный .ko</span><span lang="en">Standalone .ko</span></button>
           <button type="button" class="seg-tab st" role="tab" id="t3" aria-controls="p3" aria-selected="false"><span lang="ru">Вручную / CLI</span><span lang="en">Manual / CLI</span></button>
         </div>
 
         <div class="tab-panel" id="p1" role="tabpanel" aria-labelledby="t1">
-          <p><span lang="ru">1. Скачайте <code>SusFS-LKM-by-uran-&lt;версия&gt;.zip</code> со страницы релизов.<br>2. Прошейте в KernelSU / BakaSU / SukiSU-Nova / APatch и перезагрузите устройство.</span><span lang="en">1. Download <code>SusFS-LKM-by-uran-&lt;version&gt;.zip</code> from Releases.<br>2. Flash it in KernelSU / BakaSU / SukiSU-Nova / APatch and reboot.</span></p>
+          <p><span lang="ru">1. Нажмите «Скачать ZIP» вверху страницы.<br>2. Установите архив в KernelSU, BakaSU, SukiSU-Nova или APatch и перезагрузите телефон.</span><span lang="en">1. Click “Download ZIP” at the top of the page.<br>2. Install it inside KernelSU, BakaSU, SukiSU-Nova, or APatch and reboot.</span></p>
           <div class="codebox">
-            <pre><span lang="ru"># Отключить раннюю загрузку (после ребута)</span><span lang="en"># Disable early load (after reboot)</span>
+            <pre><span lang="ru"># Отключить раннюю загрузку (если нужно)</span><span lang="en"># Disable early boot load (optional)</span>
 touch /data/adb/modules/susfs_guard_lkm/no_early_load</pre>
             <button type="button" class="copy-btn st"><span lang="ru">Копировать</span><span lang="en">Copy</span></button>
           </div>
-          <p class="muted-note"><span lang="ru">Если в ядре уже есть встроенный SUSFS (<code>/proc/susfs_path</code>), LKM автоматически пропускается. Для ручного выбора KMI используйте переключатель в WebUI (файл <code>kmi_override</code>).</span><span lang="en">Built-in SUSFS kernels (<code>/proc/susfs_path</code> present) are automatically skipped without stacking. To pin a KMI manually, use WebUI or write to <code>kmi_override</code>.</span></p>
         </div>
 
         <div class="tab-panel" id="p2" role="tabpanel" aria-labelledby="t2" hidden>
-          <p><span lang="ru">Для менеджеров LKM (например, FinaSU) скачайте отдельный файл <code>SusFS-LKM-by-uran-&lt;версия&gt;-&lt;kmi&gt;.ko</code> из релиза и загрузите его напрямую. Версия ядра определяется через <code>cat /proc/sys/kernel/osrelease</code>.</span><span lang="en">For LKM managers (such as FinaSU), download the standalone <code>SusFS-LKM-by-uran-&lt;version&gt;-&lt;kmi&gt;.ko</code> file matching your kernel from Releases and load it directly.</span></p>
+          <p><span lang="ru">Для FinaSU или ручной загрузки раскройте список «Выбрать .ko под ядро вручную» вверху и скачайте файл под ваш KMI. Узнать свою версию: <code>cat /proc/sys/kernel/osrelease</code>.</span><span lang="en">For FinaSU or manual LKM loaders, expand “Pick standalone .ko by KMI” above and download the file matching <code>cat /proc/sys/kernel/osrelease</code>.</span></p>
         </div>
 
         <div class="tab-panel" id="p3" role="tabpanel" aria-labelledby="t3" hidden>
           <div class="codebox">
-            <pre><span lang="ru"># С KernelSU:</span><span lang="en"># With KernelSU:</span>
+            <pre><span lang="ru"># Через KernelSU:</span><span lang="en"># With KernelSU:</span>
 ksud insmod /data/adb/modules/susfs_guard_lkm/lib/susfs_guard_lkm-android14-6.1.ko
-<span lang="ru"># Или универсальным загрузчиком без ksud:</span><span lang="en"># Or universal loader without ksud:</span>
+<span lang="ru"># Или через универсальный загрузчик:</span><span lang="en"># Or using the bundled loader:</span>
 susfs_insmod /path/to/susfs_guard_lkm.ko expose_proc=1</pre>
             <button type="button" class="copy-btn st"><span lang="ru">Копировать</span><span lang="en">Copy</span></button>
           </div>
@@ -415,65 +474,65 @@ susfs_insmod /path/to/susfs_guard_lkm.ko expose_proc=1</pre>
       </div>
     </section>
 
-    <!-- FAQ Segmented Accordion (rynet M3 Expressive style) -->
+    <!-- General User FAQ Section -->
     <section id="faq" class="section shell">
       <div class="section-head">
-        <h2><span lang="ru">Вопросы и ответы</span><span lang="en">Questions &amp; Answers</span></h2>
+        <h2><span lang="ru">Частые вопросы</span><span lang="en">FAQ</span></h2>
       </div>
 
       <div class="accordion">
         <details>
           <summary>
-            <span><span lang="ru">Зачем этот форк, если есть встроенный SUSFS?</span><span lang="en">Why use LKM if built-in SUSFS exists?</span></span>
+            <span><span lang="ru">Зачем нужен этот модуль и чем он отличается от обычного SUSFS?</span><span lang="en">What does SusFS LKM do vs built-in SUSFS?</span></span>
             <span class="disclosure" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
           </summary>
-          <div class="faq-body"><p><span lang="ru">LKM загружается прямо на стоковое GKI-ядро без патчинга и пересборки boot/kernel-образа. Выгрузка (<code>rmmod susfs_guard_lkm</code>) или отключение модуля полностью возвращает исходное состояние после ребута.</span><span lang="en">The LKM loads directly onto stock GKI kernels without recompiling or flashing a custom kernel image. Disabling the module cleanly restores stock state on reboot.</span></p></div>
+          <div class="faq-body"><p><span lang="ru">Обычный SUSFS требует прошивки кастомного или пропатченного ядра. SusFS LKM даёт те же функции на обычном стоковом ядре в виде обычного модуля — при его отключении телефон легко возвращается в сток.</span><span lang="en">Regular SUSFS requires flashing a custom patched kernel. SusFS LKM brings the same hiding features as a module onto stock kernels, and cleanly reverts if disabled.</span></p></div>
         </details>
 
         <details>
           <summary>
-            <span><span lang="ru">Как понять, какой KMI мне нужен?</span><span lang="en">How do I find my kernel KMI?</span></span>
+            <span><span lang="ru">Подойдёт ли он к моему телефону?</span><span lang="en">Will it work on my phone?</span></span>
             <span class="disclosure" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
           </summary>
-          <div class="faq-body"><p><span lang="ru">Выполните <code>cat /proc/sys/kernel/osrelease</code> (например, <code>6.1.157-android14-11...</code> → <code>android14-6.1</code>). Универсальный ZIP выбирает нужный <code>.ko</code> сам.</span><span lang="en">Check <code>cat /proc/sys/kernel/osrelease</code> (for example <code>6.1.157-android14-11...</code> corresponds to <code>android14-6.1</code>). The universal ZIP detects this automatically.</span></p></div>
+          <div class="faq-body"><p><span lang="ru">Поддерживаются устройства arm64 с ядрами GKI от 5.10 до 6.18 (Android 12–17). Универсальный ZIP при установке сам подберёт нужную версию.</span><span lang="en">Any arm64 Android 12–17 device running a GKI kernel between 5.10 and 6.18 is supported. The universal ZIP selects the matching build automatically.</span></p></div>
         </details>
 
         <details>
           <summary>
-            <span><span lang="ru">Где настраиваются правила скрытия?</span><span lang="en">Where are hiding rules configured?</span></span>
+            <span><span lang="ru">Как понять, какой именно .ko-файл мне нужен?</span><span lang="en">How do I check which .ko file matches my kernel?</span></span>
             <span class="disclosure" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
           </summary>
-          <div class="faq-body"><p><span lang="ru">Модуль является только загрузчиком и не содержит пресетов. Правила применяет ваш менеджер рута (KernelSU / BakaSU / SukiSU-Nova), утилита <code>ksu_susfs</code> или запись в root-узлы <code>/proc/susfs_*</code>.</span><span lang="en">The module is strictly a loader and ships no preset rules. Your root manager (KernelSU / BakaSU / SukiSU-Nova), <code>ksu_susfs</code> CLI, or root writes to <code>/proc/susfs_*</code> manage the active rules.</span></p></div>
+          <div class="faq-body"><p><span lang="ru">Выполните <code>cat /proc/sys/kernel/osrelease</code>. Например, строка <code>6.1.157-android14...</code> значит, что вам нужен файл для <code>android14-6.1</code>. Если ставите ZIP-архивом — выбирать ничего не нужно.</span><span lang="en">Run <code>cat /proc/sys/kernel/osrelease</code>. For instance, <code>6.1.157-android14...</code> maps to <code>android14-6.1</code>. With the universal ZIP, selection is automatic.</span></p></div>
         </details>
 
         <details>
           <summary>
-            <span><span lang="ru">Что изменилось с selinux_hide (PR #260)?</span><span lang="en">What changed with selinux_hide (PR #260)?</span></span>
+            <span><span lang="ru">Где настраиваются правила скрытия?</span><span lang="en">Where do I configure hiding rules?</span></span>
             <span class="disclosure" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
           </summary>
-          <div class="faq-body"><p><span lang="ru">Устаревшие LKM write-хуки <code>selinux_hide</code> удалены по апстриму PR #260, чтобы не ломать проверки разрешений SELinux и не конфликтовать с нативным <code>selinux_hide</code> в современных менеджерах KernelSU. Спуфинг AVC-логов (<code>0x60010</code>) полностью сохранён.</span><span lang="en">Legacy LKM write-hook overrides were retired per upstream PR #260 so native manager <code>selinux_hide</code> works without permission-check bypasses or conflicts, while kernel AVC log spoofing (<code>0x60010</code>) stays active.</span></p></div>
+          <div class="faq-body"><p><span lang="ru">Модуль является только загрузчиком драйвера и не хранит чужих правил. Настраивайте скрытие прямо в своём менеджере (KernelSU, BakaSU, SukiSU-Nova, APatch) или через <code>ksu_susfs</code>.</span><span lang="en">The module is strictly a kernel loader with no preset rules. Manage your hiding rules in your root manager (KernelSU, BakaSU, SukiSU-Nova, APatch) or with <code>ksu_susfs</code>.</span></p></div>
         </details>
 
         <details>
           <summary>
-            <span><span lang="ru">Почему сборка на 6.1+ использует -fno-lto?</span><span lang="en">Why are 6.1+ builds compiled with -fno-lto?</span></span>
+            <span><span lang="ru">Что делать, если модуль не загрузился или возникла проблема?</span><span lang="en">What should I do if something fails to boot or load?</span></span>
             <span class="disclosure" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
           </summary>
-          <div class="faq-body"><p><span lang="ru">Ядра 6.1+ используют kCFI (не требующий ThinLTO), поэтому <code>KCFLAGS=-fno-lto</code> сохраняет точные фреймы функций при диагностике, тогда как 5.10/5.15 сохраняют LTO для совместимости с LLVM CFI.</span><span lang="en">Android 14 6.1+ kernels use kCFI independently of ThinLTO, preserving exact call frames for diagnostics, while 5.10 and 5.15 keep LTO enabled for LLVM CFI compliance.</span></p></div>
+          <div class="faq-body"><p><span lang="ru">Откройте WebUI модуля в менеджере: там есть лог загрузки <code>load.log</code>, отключение раннего старта и выбор KMI вручную. Для полной отмены просто отключите модуль или удалите папку <code>/data/adb/modules/susfs_guard_lkm</code>.</span><span lang="en">Open the module WebUI in your manager to inspect <code>load.log</code>, disable early load, or override KMI. To revert everything cleanly, disable the module or delete <code>/data/adb/modules/susfs_guard_lkm</code>.</span></p></div>
         </details>
       </div>
     </section>
 
-    <!-- What's Next Cards -->
+    <!-- Links -->
     <section class="section shell">
       <div class="section-head">
-        <h2><span lang="ru">Ссылки и ресурсы</span><span lang="en">What’s Next</span></h2>
+        <h2><span lang="ru">Ссылки и исходники</span><span lang="en">Links &amp; Resources</span></h2>
       </div>
       <div class="grid grid-3">
-        <a class="card link-card st" href="https://github.com/UIRAN23/SusFS-LKM-by-uran/releases/latest" data-gh="/releases/latest" target="_blank" rel="noopener">
+        <a class="card link-card st" href="https://github.com/UIRAN23/SusFS-LKM-by-uran/releases" data-gh="/releases" target="_blank" rel="noopener">
           <div>
-            <h3><span lang="ru">Скачать релиз</span><span lang="en">Latest Release</span></h3>
-            <p><span lang="ru">Универсальный ZIP и отдельные <code>.ko</code></span><span lang="en">Universal ZIP and per-KMI <code>.ko</code> files</span></p>
+            <h3><span lang="ru">Все релизы</span><span lang="en">All Releases</span></h3>
+            <p><span lang="ru">История версий и архив сборок</span><span lang="en">Version archive and release notes</span></p>
           </div>
           <span class="arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17L17 7M17 7H9M17 7v8" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
         </a>
@@ -481,7 +540,7 @@ susfs_insmod /path/to/susfs_guard_lkm.ko expose_proc=1</pre>
         <a class="card link-card st" href="https://github.com/inforcqb/susfs4ksu-lkm/blob/main/PROC_INTERFACES.md" target="_blank" rel="noopener">
           <div>
             <h3><span lang="ru">Справка /proc</span><span lang="en">/proc Interfaces</span></h3>
-            <p><span lang="ru">Команды и форматы правил апстрима</span><span lang="en">Upstream command syntax and node docs</span></p>
+            <p><span lang="ru">Документация команд для разработчиков</span><span lang="en">Command syntax for advanced users</span></p>
           </div>
           <span class="arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17L17 7M17 7H9M17 7v8" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
         </a>
@@ -489,7 +548,7 @@ susfs_insmod /path/to/susfs_guard_lkm.ko expose_proc=1</pre>
         <a class="card link-card st" href="https://gitlab.com/simonpunk/susfs4ksu" target="_blank" rel="noopener">
           <div>
             <h3>simonpunk/susfs4ksu</h3>
-            <p><span lang="ru">Оригинальный репозиторий SUSFS</span><span lang="en">Upstream SUSFS kernel project</span></p>
+            <p><span lang="ru">Оригинальный проект SUSFS</span><span lang="en">Upstream SUSFS project</span></p>
           </div>
           <span class="arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17L17 7M17 7H9M17 7v8" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
         </a>
@@ -499,14 +558,14 @@ susfs_insmod /path/to/susfs_guard_lkm.ko expose_proc=1</pre>
     <!-- Expressive Wavy Divider -->
     <div class="wave-wrap" aria-hidden="true">
       <svg class="wave-svg" viewBox="0 0 3240 24" preserveAspectRatio="none">
-        <path class="wave-track" d="M0 12 q10 -9 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/>
+        <path class="wave-track" d="M0 12 q10 -9 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/>
       </svg>
     </div>
 
     <footer class="shell footer">
       <div class="footer-brand">
         <strong>SusFS LKM by uran</strong>
-        <p><span lang="ru">Лицензия GPL-2.0. Только для исследований и обучения; использование модулей ядра — на ваш риск.</span><span lang="en">GPL-2.0 License. For research and educational purposes only; load kernel modules at your own risk.</span></p>
+        <p><span lang="ru">Лицензия GPL-2.0. Использование модулей ядра на свой риск.</span><span lang="en">GPL-2.0 License. Load kernel modules at your own risk.</span></p>
       </div>
       <div>
         <h4><span lang="ru">Проект</span><span lang="en">Project</span></h4>
@@ -520,7 +579,7 @@ susfs_insmod /path/to/susfs_guard_lkm.ko expose_proc=1</pre>
         <a href="https://gitlab.com/simonpunk/susfs4ksu" target="_blank" rel="noopener">simonpunk/susfs4ksu</a>
       </div>
       <div>
-        <h4><span lang="ru">Ядро и движки</span><span lang="en">Engines</span></h4>
+        <h4><span lang="ru">Движки</span><span lang="en">Engines</span></h4>
         <a href="https://github.com/SukiSU-Ultra/SukiSU-Ultra" target="_blank" rel="noopener">SukiSU-Ultra</a>
         <a href="https://github.com/Dere3046/KallRecon" target="_blank" rel="noopener">KallRecon</a>
         <a href="https://github.com/Dere3046/HooKern" target="_blank" rel="noopener">HooKern</a>

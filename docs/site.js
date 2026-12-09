@@ -175,7 +175,7 @@
     document.querySelectorAll(".bento-card").forEach(function (c) { io.observe(c); });
   }
 
-  /* ---- 8. WAAPI Icon micro-animations & Damped spring bead on .art-chain ---- */
+  /* ---- 8. WAAPI nav icon micro-animations & Interactive WebUI preview + Direct GitHub Releases ---- */
   document.querySelectorAll(".nav-item").forEach(function (item) {
     item.addEventListener("mouseenter", function () {
       if (reducedMotion) return;
@@ -189,40 +189,66 @@
     });
   });
 
-  var chainCard = document.querySelector(".art-chain");
-  var route = document.getElementById("chain-route");
-  var bead = document.querySelector(".chain-bead");
-  if (chainCard && route && bead && route.getTotalLength && !reducedMotion) {
-    var total = route.getTotalLength();
-    var pos = 0, vel = 0, target = 0, raf = 0;
-    function stepChain() {
-      var acc = 70 * (target - pos) - 14.5 * vel;
-      vel += acc * 0.016;
-      pos += vel * 0.016;
-      var pt = route.getPointAtLength(Math.max(0, Math.min(1, pos)) * total);
-      bead.setAttribute("cx", pt.x.toFixed(1));
-      bead.setAttribute("cy", pt.y.toFixed(1));
-      if (Math.abs(target - pos) > 0.002 || Math.abs(vel) > 0.002) {
-        raf = requestAnimationFrame(stepChain);
-      } else {
-        raf = 0;
-      }
-    }
-    var driveBead = function (t) { target = t; if (!raf) raf = requestAnimationFrame(stepChain); };
-    chainCard.addEventListener("mouseenter", function () { driveBead(1); });
-    chainCard.addEventListener("mouseleave", function () { driveBead(0); });
-  }
-
-  /* ---- 9. Interactive Hero Probe Demo + Install Tabs + Copy ---- */
-  var demo = document.getElementById("demo");
-  if (demo) {
-    demo.querySelectorAll("[data-v]").forEach(function (b) {
-      b.addEventListener("click", function () {
-        demo.dataset.view = b.dataset.v;
-        demo.querySelectorAll("[data-v]").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
-      });
+  /* Live interactive Hero WebUI mockup controls */
+  var pwBox = document.getElementById("webui-preview");
+  var pwThemeBtn = document.getElementById("pw-theme-btn");
+  var pwRefreshBtn = document.getElementById("pw-refresh-btn");
+  var pwEarlySwitch = document.getElementById("pw-early-switch");
+  var pwStateTxt = document.getElementById("pw-state-txt");
+  if (pwThemeBtn && pwBox) {
+    pwThemeBtn.addEventListener("click", function () {
+      var cur = pwBox.getAttribute("data-pw-theme") || (isDarkActive() ? "dark" : "light");
+      pwBox.setAttribute("data-pw-theme", cur === "dark" ? "light" : "dark");
     });
   }
+  if (pwRefreshBtn) {
+    pwRefreshBtn.addEventListener("click", function () {
+      var svg = pwRefreshBtn.querySelector("svg");
+      if (!reducedMotion && svg && svg.animate) {
+        svg.animate([{ transform: "rotate(0deg)" }, { transform: "rotate(380deg)" }, { transform: "rotate(360deg)" }], { duration: 480, easing: "cubic-bezier(.38, 1.21, .22, 1)" });
+      }
+    });
+  }
+  if (pwEarlySwitch && pwStateTxt) {
+    pwEarlySwitch.addEventListener("click", function () {
+      var on = pwEarlySwitch.getAttribute("aria-pressed") === "true";
+      pwEarlySwitch.setAttribute("aria-pressed", String(!on));
+      pwStateTxt.innerHTML = !on
+        ? '<span lang="ru">Ранняя загрузка</span><span lang="en">Early Loaded</span>'
+        : '<span lang="ru">Активен (service)</span><span lang="en">Active (service)</span>';
+    });
+  }
+
+  /* Hydrate direct ZIP & .ko asset URLs + sizes from latest GitHub Release */
+  function fmtMB(bytes) {
+    return bytes ? (bytes / (1024 * 1024)).toFixed(1) + " MB" : "";
+  }
+  if (repo && typeof fetch === "function") {
+    fetch("https://api.github.com/repos/" + repo + "/releases/latest", { headers: { Accept: "application/vnd.github+json" } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (rel) {
+        if (!rel || !Array.isArray(rel.assets)) return;
+        var tagEl = document.getElementById("rel-tag");
+        if (tagEl && rel.tag_name) tagEl.textContent = rel.tag_name;
+        var zip = rel.assets.find(function (a) { return /\.zip$/i.test(a.name || ""); });
+        var zipBtn = document.getElementById("dl-zip-btn");
+        var zipMeta = document.getElementById("dl-zip-meta");
+        if (zip && zipBtn) zipBtn.href = zip.browser_download_url;
+        if (zip && zipMeta) zipMeta.textContent = fmtMB(zip.size);
+        document.querySelectorAll("#ko-list [data-kmi]").forEach(function (link) {
+          var kmi = link.getAttribute("data-kmi");
+          var hit = rel.assets.find(function (a) { return (a.name || "").indexOf(kmi + ".ko") !== -1; });
+          if (hit) {
+            link.href = hit.browser_download_url;
+            var sz = link.querySelector(".ko-sz");
+            if (sz) sz.textContent = fmtMB(hit.size);
+          }
+        });
+      })
+      .catch(function () {});
+  }
+
+  /* ---- 9. Install Tabs + Copy ---- */
 
   var tabs = Array.prototype.slice.call(document.querySelectorAll(".seg-tab"));
   tabs.forEach(function (t) {
