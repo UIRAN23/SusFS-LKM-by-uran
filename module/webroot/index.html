@@ -22,10 +22,10 @@
                 <div class="page-header-row">
                     <div class="header-title">SusFS LKM</div>
                     <div class="header-actions">
-                        <button type="button" class="icon-action-btn" id="btn-refresh" aria-label="Refresh">
+                        <button type="button" class="icon-action-btn st" id="btn-refresh" aria-label="Refresh">
                             <md-icon>refresh</md-icon>
                         </button>
-                        <button type="button" class="icon-action-btn" id="btn-options-open" aria-label="Options">
+                        <button type="button" class="icon-action-btn st" id="btn-options-open" aria-label="Options">
                             <md-icon>settings</md-icon>
                         </button>
                     </div>
@@ -40,8 +40,13 @@
                     <span id="reboot-banner-text"></span>
                 </div>
 
-                <div class="home-status-card" id="home-status-card">
-                    <md-icon id="status-icon" class="status-icon">shield</md-icon>
+                <div class="home-status-card st" id="home-status-card">
+                    <div class="status-emblem">
+                        <svg class="cookie-emblem" viewBox="0 0 100 100" aria-hidden="true">
+                            <path fill="currentColor" d="M97.8,50.0L96.8,52.9L94.1,55.6L90.8,57.8L87.9,59.7L86.3,61.8L86.4,64.4L87.6,67.7L89.0,71.4L89.6,75.1L88.7,78.1L86.1,79.9L82.4,80.5L78.4,80.3L74.9,80.1L72.5,80.9L71.0,83.0L70.0,86.4L68.9,90.2L67.3,93.6L64.8,95.5L61.7,95.4L58.3,93.7L55.2,91.2L52.5,89.0L50.0,88.2L47.5,89.0L44.8,91.2L41.7,93.7L38.3,95.4L35.2,95.5L32.7,93.6L31.1,90.2L30.0,86.4L29.0,83.0L27.5,80.9L25.1,80.1L21.6,80.3L17.6,80.5L13.9,79.9L11.3,78.1L10.4,75.1L11.0,71.4L12.4,67.7L13.6,64.4L13.7,61.8L12.1,59.7L9.2,57.8L5.9,55.6L3.2,52.9L2.2,50.0L3.2,47.1L5.9,44.4L9.2,42.2L12.1,40.3L13.7,38.2L13.6,35.6L12.4,32.3L11.0,28.6L10.4,24.9L11.3,21.9L13.9,20.1L17.6,19.5L21.6,19.7L25.1,19.9L27.5,19.1L29.0,17.0L30.0,13.6L31.1,9.8L32.7,6.4L35.2,4.5L38.3,4.6L41.7,6.3L44.8,8.8L47.5,11.0L50.0,11.8L52.5,11.0L55.2,8.8L58.3,6.3L61.7,4.6L64.8,4.5L67.3,6.4L68.9,9.8L70.0,13.6L71.0,17.0L72.5,19.1L74.9,19.9L78.4,19.7L82.4,19.5L86.1,20.1L88.7,21.9L89.6,24.9L89.0,28.6L87.6,32.3L86.4,35.6L86.3,38.2L87.9,40.3L90.8,42.2L94.1,44.4L96.8,47.1Z"/>
+                        </svg>
+                        <md-icon id="status-icon" class="status-icon">shield</md-icon>
+                    </div>
                     <div class="status-text-col">
                         <div class="status-title-row">
                             <h2 id="status-title">Checking...</h2>
@@ -94,7 +99,7 @@
                             <p data-i18n="kmi_override_desc">Keep Auto unless custom kernel needs manual KMI</p>
                         </div>
                         <div class="custom-select-wrapper" id="kmi-select-wrapper">
-                            <div class="custom-select-trigger" id="kmi-select-trigger">
+                            <div class="custom-select-trigger st" id="kmi-select-trigger">
                                 <span id="kmi-select-value" class="mono">Auto</span>
                                 <md-icon class="dropdown-arrow">arrow_drop_down</md-icon>
                             </div>
@@ -104,15 +109,23 @@
                 </div>
 
                 <div class="btn-grid">
-                    <button type="button" class="custom-tonal-btn" id="btn-probe-map" data-i18n="btn_probe">Rebuild Probe Map (-P)</button>
-                    <button type="button" class="custom-tonal-btn" id="btn-copy-diag" data-i18n="btn_copy_diag">Copy Diagnostics</button>
+                    <button type="button" class="custom-tonal-btn primary st" id="btn-probe-map" data-i18n="btn_probe">Rebuild Probe Map (-P)</button>
+                    <button type="button" class="custom-tonal-btn st" id="btn-copy-diag" data-i18n="btn_copy_diag">Copy Diagnostics</button>
                 </div>
 
-                <div class="page-header-row" style="margin-top: 2px;">
-                    <div class="segment-section-label" style="margin:0 0 0 8px;" data-i18n="loadlog_section">Boot Log (load.log)</div>
-                    <button type="button" class="btn-text" id="btn-view-loadlog" style="padding:4px 10px;" data-i18n="btn_expand">Expand</button>
+                <div class="m3e-wave" aria-hidden="true">
+                    <svg viewBox="0 0 720 12" preserveAspectRatio="xMinYMid slice">
+                        <path d="M0,6 Q10,1 20,6 T40,6 T60,6 T80,6 T100,6 T120,6 T140,6 T160,6 T180,6 T200,6 T220,6 T240,6 T260,6 T280,6 T300,6 T320,6 T340,6 T360,6 T380,6 T400,6 T420,6 T440,6 T460,6 T480,6 T500,6 T520,6 T540,6 T560,6 T580,6 T600,6 T620,6 T640,6 T660,6 T680,6 T700,6 T720,6 T740,6 T760,6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                    </svg>
                 </div>
-                <pre class="log-pre" id="loadlog-preview" style="max-height: 170px;">—</pre>
+
+                <div class="log-card">
+                    <div class="page-header-row">
+                        <div class="segment-section-label" style="margin:0 0 0 4px;" data-i18n="loadlog_section">Boot Log (load.log)</div>
+                        <button type="button" class="btn-text st" id="btn-view-loadlog" style="padding:5px 12px;" data-i18n="btn_expand">Expand</button>
+                    </div>
+                    <pre class="log-pre" id="loadlog-preview" style="max-height: 170px;">—</pre>
+                </div>
             </div>
         </main>
     </div>
@@ -121,7 +134,7 @@
         <div class="md-dialog">
             <div class="page-header-row">
                 <h3 class="md-dialog-title" data-i18n="nav_options">Options</h3>
-                <button type="button" class="btn-text" id="btn-options-close" data-i18n="done">Done</button>
+                <button type="button" class="btn-text st" id="btn-options-close" data-i18n="done">Done</button>
             </div>
             <div class="options-dialog-body">
                 <div class="segment-section-label" style="margin-top: 0;" data-i18n="appearance">Appearance</div>
@@ -132,7 +145,7 @@
                             <p data-i18n="language_desc">Auto or manual UI language</p>
                         </div>
                         <div class="custom-select-wrapper" id="lang-select-wrapper">
-                            <div class="custom-select-trigger" id="lang-select-trigger">
+                            <div class="custom-select-trigger st" id="lang-select-trigger">
                                 <span id="lang-select-value">Auto</span>
                                 <md-icon class="dropdown-arrow">arrow_drop_down</md-icon>
                             </div>
@@ -146,7 +159,7 @@
                             <p data-i18n="theme_desc">System, Light, Dark, or AMOLED</p>
                         </div>
                         <div class="custom-select-wrapper" id="theme-select-wrapper">
-                            <div class="custom-select-trigger" id="theme-select-trigger">
+                            <div class="custom-select-trigger st" id="theme-select-trigger">
                                 <span id="theme-select-value">System</span>
                                 <md-icon class="dropdown-arrow">arrow_drop_down</md-icon>
                             </div>
@@ -165,7 +178,7 @@
                         </label>
                     </div>
 
-                    <div class="segment-card setting-item" id="custom-color-card" style="display: none; cursor: pointer;">
+                    <div class="segment-card setting-item st" id="custom-color-card" style="display: none; cursor: pointer;">
                         <div class="setting-text">
                             <h3 data-i18n="custom_color">Custom Color</h3>
                             <p data-i18n="custom_color_desc">Pick interface accent color</p>
@@ -176,7 +189,7 @@
 
                 <div id="legacy-clean-section" style="display: none; flex-direction: column; gap: 8px; margin-top: 6px;">
                     <div class="segment-section-label" data-i18n="cleanup_section">Legacy Rules Cleanup</div>
-                    <button type="button" class="custom-tonal-btn error" id="btn-clear-legacy" data-i18n="btn_clear_legacy">Clear Old WebUI Rules</button>
+                    <button type="button" class="custom-tonal-btn error st" id="btn-clear-legacy" data-i18n="btn_clear_legacy">Clear Old WebUI Rules</button>
                 </div>
             </div>
         </div>
@@ -187,8 +200,8 @@
             <h3 class="md-dialog-title" data-i18n="custom_color">Custom Color</h3>
             <div class="color-presets-grid" id="color-presets-grid"></div>
             <div class="md-dialog-actions">
-                <button type="button" class="btn-text" id="btn-adv-color-open" data-i18n="btn_custom_hsv">Advanced</button>
-                <button type="button" class="btn-text" id="btn-color-presets-close" data-i18n="done">Done</button>
+                <button type="button" class="btn-text st" id="btn-adv-color-open" data-i18n="btn_custom_hsv">Advanced</button>
+                <button type="button" class="btn-text st" id="btn-color-presets-close" data-i18n="done">Done</button>
             </div>
         </div>
     </div>
@@ -214,8 +227,8 @@
                 <input type="range" id="adv-slider-l" min="15" max="85" class="md-slider light-slider">
             </div>
             <div class="md-dialog-actions">
-                <button type="button" class="btn-text" id="btn-adv-color-cancel" data-i18n="cancel">Cancel</button>
-                <button type="button" class="btn-text" id="btn-adv-color-accept" data-i18n="done">Done</button>
+                <button type="button" class="btn-text st" id="btn-adv-color-cancel" data-i18n="cancel">Cancel</button>
+                <button type="button" class="btn-text st" id="btn-adv-color-accept" data-i18n="done">Done</button>
             </div>
         </div>
     </div>
@@ -225,8 +238,8 @@
             <h3 class="md-dialog-title" id="dialog-info-title">Info</h3>
             <pre class="log-pre" id="dialog-info-body">...</pre>
             <div class="md-dialog-actions">
-                <button type="button" class="btn-text" id="btn-info-copy" data-i18n="copy">Copy</button>
-                <button type="button" class="btn-text" id="btn-info-close" data-i18n="done">Done</button>
+                <button type="button" class="btn-text st" id="btn-info-copy" data-i18n="copy">Copy</button>
+                <button type="button" class="btn-text st" id="btn-info-close" data-i18n="done">Done</button>
             </div>
         </div>
     </div>
