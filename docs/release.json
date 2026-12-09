@@ -1,10 +1,10 @@
 {
   "tag": "v2.4.0-r20",
-  "versionCode": 20445,
+  "versionCode": 20448,
   "date": "2026-12-09",
   "zipName": "SusFS-LKM-by-uran-v2.4.0-r20.zip",
   "zipUrl": "https://github.com/UIRAN23/SusFS-LKM-by-uran/releases/download/v2.4.0-r20/SusFS-LKM-by-uran-v2.4.0-r20.zip",
-  "zipSize": 19537037,
+  "zipSize": 19542347,
   "assets": [
     {
       "kmi": "android12-5.10",
@@ -57,24 +57,28 @@
   ],
   "notes": {
     "en": [
-      "Upgraded WebUI and GitHub Pages site to Material 3 Expressive with live WebUI showcase and direct ZIP/.ko downloads.",
-      "Simplified user descriptions and added multilingual release notes support."
+      "Material 3 Expressive single-screen WebUI with tap-for-log status card",
+      "Added in-WebUI update banner, direct ZIP updater, reboot banner and RU/EN changelog viewer",
+      "Updated GitHub Pages with live WebUI showcase, direct ZIP/.ko downloads and dynamic bilingual changelog"
     ],
     "ru": [
-      "Переведён WebUI и сайт проекта на Material 3 Expressive с живым макетом экрана WebUI и прямым скачиванием ZIP и .ko.",
-      "Упрощены описания и добавлена поддержка двуязычного ченджлога."
+      "Одноэкранный WebUI в стиле Material 3 Expressive (лог открывается тапом по верхней карточке)",
+      "Добавлены уведомление об обновлении, установка ZIP из WebUI, баннер перезагрузки и ченджлог (RU/EN)",
+      "Обновлён сайт с живым макетом WebUI, прямым скачиванием ZIP/.ko и динамическим ченджлогом"
     ]
   },
   "history": [
     {
       "tag": "v2.4.0-r20",
       "en": [
-        "Upgraded WebUI and GitHub Pages site to Material 3 Expressive with live WebUI showcase and direct ZIP/.ko downloads.",
-        "Simplified user descriptions and added multilingual release notes support."
+        "Material 3 Expressive single-screen WebUI with tap-for-log status card",
+        "Added in-WebUI update banner, direct ZIP updater, reboot banner and RU/EN changelog viewer",
+        "Updated GitHub Pages with live WebUI showcase, direct ZIP/.ko downloads and dynamic bilingual changelog"
       ],
       "ru": [
-        "Переведён WebUI и сайт проекта на Material 3 Expressive с живым макетом экрана WebUI и прямым скачиванием ZIP и .ko.",
-        "Упрощены описания и добавлена поддержка двуязычного ченджлога."
+        "Одноэкранный WebUI в стиле Material 3 Expressive (лог открывается тапом по верхней карточке)",
+        "Добавлены уведомление об обновлении, установка ZIP из WebUI, баннер перезагрузки и ченджлог (RU/EN)",
+        "Обновлён сайт с живым макетом WebUI, прямым скачиванием ZIP/.ko и динамическим ченджлогом"
       ]
     },
     {

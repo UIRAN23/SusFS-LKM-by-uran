@@ -4,13 +4,15 @@
 
 ### English
 
-- Upgraded WebUI and GitHub Pages site to Material 3 Expressive with live WebUI showcase and direct ZIP/.ko downloads.
-- Simplified user descriptions and added multilingual release notes support.
+- Material 3 Expressive single-screen WebUI with tap-for-log status card
+- Added in-WebUI update banner, direct ZIP updater, reboot banner and RU/EN changelog viewer
+- Updated GitHub Pages with live WebUI showcase, direct ZIP/.ko downloads and dynamic bilingual changelog
 
 ### Русский
 
-- Переведён WebUI и сайт проекта на Material 3 Expressive с живым макетом экрана WebUI и прямым скачиванием ZIP и .ko.
-- Упрощены описания и добавлена поддержка двуязычного ченджлога.
+- Одноэкранный WebUI в стиле Material 3 Expressive (лог открывается тапом по верхней карточке)
+- Добавлены уведомление об обновлении, установка ZIP из WebUI, баннер перезагрузки и ченджлог (RU/EN)
+- Обновлён сайт с живым макетом WebUI, прямым скачиванием ZIP/.ko и динамическим ченджлогом
 
 ## v2.4.0-r19
 
