@@ -17,14 +17,18 @@
             </div>
         </div>
 
-        <div class="page-container" id="page-container">
-            <!-- HOME -->
-            <div id="view-home" class="view-content active">
+        <main class="page-container" id="page-container">
+            <div class="single-view">
                 <div class="page-header-row">
                     <div class="header-title">SusFS LKM</div>
-                    <button type="button" class="icon-action-btn" id="btn-refresh" aria-label="Refresh">
-                        <md-icon>refresh</md-icon>
-                    </button>
+                    <div class="header-actions">
+                        <button type="button" class="icon-action-btn" id="btn-refresh" aria-label="Refresh">
+                            <md-icon>refresh</md-icon>
+                        </button>
+                        <button type="button" class="icon-action-btn" id="btn-options-open" aria-label="Options">
+                            <md-icon>settings</md-icon>
+                        </button>
+                    </div>
                 </div>
 
                 <div class="md-banner error" id="no-root-banner">
@@ -70,11 +74,6 @@
                         </div>
                     </div>
                 </div>
-            </div>
-
-            <!-- LOADER -->
-            <div id="view-loader" class="view-content">
-                <div class="header-title" data-i18n="nav_loader">Loader</div>
 
                 <div class="segment-section-label" data-i18n="loader_controls">Loader &amp; KMI</div>
                 <div class="segment-group">
@@ -109,23 +108,28 @@
                     <button type="button" class="custom-tonal-btn" id="btn-copy-diag" data-i18n="btn_copy_diag">Copy Diagnostics</button>
                 </div>
 
-                <div class="page-header-row" style="margin-top: 4px;">
+                <div class="page-header-row" style="margin-top: 2px;">
                     <div class="segment-section-label" style="margin:0 0 0 8px;" data-i18n="loadlog_section">Boot Log (load.log)</div>
                     <button type="button" class="btn-text" id="btn-view-loadlog" style="padding:4px 10px;" data-i18n="btn_expand">Expand</button>
                 </div>
-                <pre class="log-pre" id="loadlog-preview" style="max-height: 240px;">—</pre>
+                <pre class="log-pre" id="loadlog-preview" style="max-height: 170px;">—</pre>
             </div>
+        </main>
+    </div>
 
-            <!-- OPTIONS -->
-            <div id="view-options" class="view-content">
-                <div class="header-title" data-i18n="nav_options">Options</div>
-
-                <div class="segment-section-label" data-i18n="appearance">Appearance</div>
+    <div class="md-dialog-overlay" id="dialog-options">
+        <div class="md-dialog">
+            <div class="page-header-row">
+                <h3 class="md-dialog-title" data-i18n="nav_options">Options</h3>
+                <button type="button" class="btn-text" id="btn-options-close" data-i18n="done">Done</button>
+            </div>
+            <div class="options-dialog-body">
+                <div class="segment-section-label" style="margin-top: 0;" data-i18n="appearance">Appearance</div>
                 <div class="segment-group">
                     <div class="segment-card setting-item" style="z-index: 1003;">
                         <div class="setting-text">
                             <h3 data-i18n="language">Language</h3>
-                            <p data-i18n="language_desc">Select interface language</p>
+                            <p data-i18n="language_desc">Auto or manual UI language</p>
                         </div>
                         <div class="custom-select-wrapper" id="lang-select-wrapper">
                             <div class="custom-select-trigger" id="lang-select-trigger">
@@ -170,30 +174,15 @@
                     </div>
                 </div>
 
-                <div id="legacy-clean-section" style="display: none; flex-direction: column; gap: 8px;">
+                <div id="legacy-clean-section" style="display: none; flex-direction: column; gap: 8px; margin-top: 6px;">
                     <div class="segment-section-label" data-i18n="cleanup_section">Legacy Rules Cleanup</div>
                     <button type="button" class="custom-tonal-btn error" id="btn-clear-legacy" data-i18n="btn_clear_legacy">Clear Old WebUI Rules</button>
                 </div>
             </div>
         </div>
-
-        <div class="bottom-nav">
-            <div class="nav-item active" data-target="view-home">
-                <div class="nav-icon"><md-icon>home</md-icon></div>
-                <span data-i18n="nav_home">Home</span>
-            </div>
-            <div class="nav-item" data-target="view-loader">
-                <div class="nav-icon"><md-icon>memory</md-icon></div>
-                <span data-i18n="nav_loader">Loader</span>
-            </div>
-            <div class="nav-item" data-target="view-options">
-                <div class="nav-icon"><md-icon>settings</md-icon></div>
-                <span data-i18n="nav_options">Options</span>
-            </div>
-        </div>
     </div>
 
-    <div class="md-dialog-overlay" id="dialog-color-presets">
+    <div class="md-dialog-overlay higher" id="dialog-color-presets">
         <div class="md-dialog">
             <h3 class="md-dialog-title" data-i18n="custom_color">Custom Color</h3>
             <div class="color-presets-grid" id="color-presets-grid"></div>
@@ -204,7 +193,7 @@
         </div>
     </div>
 
-    <div class="md-dialog-overlay" id="dialog-adv-color">
+    <div class="md-dialog-overlay higher" id="dialog-adv-color">
         <div class="md-dialog">
             <h3 class="md-dialog-title" data-i18n="btn_custom_hsv">Advanced Color</h3>
             <div id="adv-color-preview" style="height:50px;border-radius:14px;border:2px solid var(--md-sys-color-outline);"></div>

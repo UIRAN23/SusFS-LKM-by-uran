@@ -25,16 +25,15 @@
     --nm-font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     --nm-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     --nm-page-padding-inline: 16px;
-    --nm-page-padding-top: 48px;
+    --nm-page-padding-top: 18px;
     --nm-gap-relaxed: 8px;
     --nm-segment-gap: 2px;
     --nm-segment-inner-corner: 4px;
     --nm-segment-outer-corner: 16px;
-    --nm-page-bottom-gap: 12px;
+    --nm-page-bottom-gap: 18px;
     --nm-nav-background: rgba(243, 237, 247, 0.78);
     --nm-scrim-mix: rgba(0, 0, 0, 0.44);
     --nm-elevation-2: 0 8px 24px rgba(0, 0, 0, 0.18);
-    --nav-height: 70px;
     --insets-top: var(--window-inset-top, env(safe-area-inset-top, 0px));
     --insets-bottom: var(--window-inset-bottom, env(safe-area-inset-bottom, 0px));
 }
@@ -65,23 +64,25 @@ body.loading { opacity: 0; visibility: hidden; }
 
 .page-container {
     flex: 1; overflow-y: auto; position: relative; width: 100%;
-    padding-bottom: calc(var(--nav-height) + var(--insets-bottom) + var(--nm-page-bottom-gap));
+    padding-bottom: calc(var(--insets-bottom) + var(--nm-page-bottom-gap));
     overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none;
 }
 .page-container::-webkit-scrollbar,
-.view-content,
 .custom-select-menu::-webkit-scrollbar,
 .custom-switch .switch-input { display: none; }
 
-.view-content {
-    flex-direction: column;
+.single-view {
+    display: flex; flex-direction: column; gap: var(--nm-gap-relaxed);
     padding: calc(var(--insets-top) + var(--nm-page-padding-top)) var(--nm-page-padding-inline) 12px;
     animation: fadeIn 220ms cubic-bezier(0.2, 0, 0, 1);
 }
-.view-content.active { display: flex; gap: var(--nm-gap-relaxed); }
 
 @media (min-width: 640px) {
-    .view-content { max-width: 720px; margin: 0 auto; width: 100%; }
+    .single-view { max-width: 720px; margin: 0 auto; width: 100%; }
+}
+
+.header-actions {
+    display: flex; align-items: center; gap: 8px; flex-shrink: 0;
 }
 
 .top-app-bar {
@@ -171,7 +172,7 @@ md-icon svg { width: 1em; height: 1em; fill: currentColor; display: block; }
 .md-banner.error { background: var(--md-sys-color-error-container); color: var(--md-sys-color-on-error-container); }
 .md-banner md-icon { font-size: 18px; }
 
-/* Segmented Groups (NoMount/UranMount identical rhythm) */
+/* Segmented Groups (MD3 rhythm) */
 .segment-section-label {
     margin: 6px 0 0 12px; color: var(--md-sys-color-primary);
     font-size: 13px; font-weight: 600;
@@ -411,41 +412,28 @@ html[data-scheme="dark"] .md-chip.ok, html[data-scheme="amoled"] .md-chip.ok { c
 
 .scan-sub-details summary { font-size: 12px; font-weight: 600; color: var(--md-sys-color-primary); cursor: pointer; user-select: none; margin-top: 2px; }
 
-/* Bottom Navigation */
-.bottom-nav {
-    position: fixed; inset: auto 0 0; width: 100%;
-    display: flex; align-items: center; justify-content: space-evenly;
-    height: calc(var(--nav-height) + var(--insets-bottom));
-    padding-bottom: var(--insets-bottom);
-    background-color: var(--nm-nav-background);
-    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-    z-index: 2000;
-}
-.nav-item {
-    display: grid; grid-template-rows: 32px 0fr; align-content: center; justify-items: center;
-    width: 68px; height: 60px; color: var(--md-sys-color-on-surface-variant);
-    opacity: 0.78; cursor: pointer; user-select: none; transition: opacity 0.15s, transform 0.15s;
-}
-.nav-item:active { transform: scale(0.95); }
-.nav-item.active { grid-template-rows: 32px 1fr; padding-block: 4px; opacity: 1; }
-.nav-icon { width: 60px; height: 32px; border-radius: 999px; display: flex; align-items: center; justify-content: center; }
-.nav-item.active .nav-icon { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
-.nav-item span { font-size: 11px; font-weight: 650; padding-top: 3px; overflow: hidden; opacity: 0; transition: opacity 0.18s; white-space: nowrap; }
-.nav-item.active span { opacity: 1; }
-
-/* Modals & Color Picker */
+/* Modals & Options Sheet */
 .color-indicator { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--md-sys-color-outline); background-color: var(--nm-custom-color, #6750a4); }
 .md-dialog-overlay {
     position: fixed; inset: 0; background: var(--nm-scrim-mix); z-index: 2200;
     display: none; align-items: center; justify-content: center;
     backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
 }
+.md-dialog-overlay.higher { z-index: 2350; }
 .md-dialog-overlay.show { display: flex; animation: fadeIn 0.18s forwards; }
 .md-dialog {
     background: var(--md-sys-color-surface-container-high);
-    width: min(92vw, 420px); max-height: 82vh;
+    width: min(92vw, 420px); max-height: 84vh;
     border-radius: 24px; padding: 20px; gap: 12px;
     display: flex; flex-direction: column; box-shadow: var(--nm-elevation-2);
+}
+.options-dialog-body {
+    display: flex; flex-direction: column; gap: 8px;
+    overflow: visible;
+}
+@media (max-height: 520px) {
+    .options-dialog-body { overflow-y: auto; scrollbar-width: none; padding-bottom: 4px; }
+    .options-dialog-body::-webkit-scrollbar { display: none; }
 }
 .md-dialog-title { margin: 0; font-size: 19px; font-weight: 550; color: var(--md-sys-color-on-surface); }
 .md-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 2px; }
@@ -471,7 +459,7 @@ html[data-scheme="dark"] .md-chip.ok, html[data-scheme="amoled"] .md-chip.ok { c
 
 .toast {
     position: fixed; left: 50%;
-    bottom: calc(var(--nav-height) + var(--insets-bottom) + 12px);
+    bottom: calc(var(--insets-bottom) + 18px);
     transform: translateX(-50%) translateY(16px); opacity: 0; pointer-events: none;
     background: var(--md-sys-color-on-surface); color: var(--md-sys-color-surface);
     padding: 8px 16px; border-radius: 999px; font-size: 12.5px; font-weight: 550;

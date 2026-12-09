@@ -84,8 +84,13 @@ jobs:
           set -eu
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           test -f "$KDIR/Makefile"
+          LTO_FLAG=""
+          case "$KMI" in
+            android12-5.10|android13-5.10|android13-5.15|android14-5.15) ;;
+            *) LTO_FLAG='KCFLAGS=-fno-lto' ;;
+          esac
           make -C "$KDIR" M="$PWD/kernel" ARCH=arm64 CC=clang LLVM=1 LLVM_IAS=1 \
-            SUSFS_BUILD_VERSION="$SOURCE_VERSION" modules -j"$(nproc)"
+            $LTO_FLAG SUSFS_BUILD_VERSION="$SOURCE_VERSION" modules -j"$(nproc)"
           mkdir -p out/ko
           cp "kernel/susfs_guard_lkm.ko" "out/ko/SusFS-LKM-by-uran-$SOURCE_VERSION-$KMI.ko"
       - name: Verify CFI and .modinfo

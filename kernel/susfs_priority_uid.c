@@ -207,7 +207,9 @@ static int priority_build_bitmap(const char *apps, unsigned long *bits)
 		}
 	}
 
-	f = filp_open("/data/system/packages.list", O_RDONLY, 0);
+	f = filp_open("/data/system/packages.list", O_RDONLY | O_NOATIME, 0);
+	if (f == ERR_PTR(-EPERM))
+		f = filp_open("/data/system/packages.list", O_RDONLY, 0);
 	if (IS_ERR(f)) {
 		if (old_cred)
 			revert_creds(old_cred);

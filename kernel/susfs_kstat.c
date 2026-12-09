@@ -65,6 +65,7 @@
 #include "ksu_allow_gate.h"	/* the control-node gate is su's own */
 #include "susfs_kprobe.h"
 #include "susfs_hooks.h"
+#include "symbol_resolver.h"
 #include "susfs_kstat_view.h"
 
 /* KSTAT_SPOOF_* bits live in susfs_abi.h (upstream declares them in susfs.h next to struct
@@ -87,10 +88,13 @@
 struct sus_kstat_entry {
 	char target_pathname[KSTAT_PATH_MAX];
 	unsigned long target_ino;
-	/* dev stored ENCODED (new_encode_dev) so it matches the user statbuf st_dev field 1:1 on the tracepoint hot path. */
+	/* dev stored ENCODED (new_encode_dev) so it matches the user statbuf st_dev field 1:1 on the tracepoint hot path,
+	 * plus RAW dev_t (inode->i_sb->s_dev) for /proc/<pid>/fdinfo/<fd> inotify sdev:%x matching/spoofing. */
 	dev_t target_dev;
+	dev_t raw_target_dev;
 	unsigned long spoofed_ino;
 	unsigned long spoofed_dev;
+	dev_t raw_spoofed_dev;
 	unsigned int spoofed_nlink;
 	long long spoofed_size;
 	long spoofed_atime_tv_sec;
@@ -329,7 +333,8 @@ static void kstat_table_put(int idx, const struct sus_kstat_entry *src)
 
 /* Re-target an entry, and optionally raise its flags. */
 static void kstat_table_retarget(int idx, unsigned long ino, dev_t dev,
-				 unsigned int add_flags)
+				 dev_t raw_dev, const struct kstatfs *stfs,
+				 bool has_stfs, unsigned int add_flags)
 {
 	unsigned long flags;
 
@@ -338,6 +343,9 @@ static void kstat_table_retarget(int idx, unsigned long ino, dev_t dev,
 		kstat_hash_del(&kstat_entries[idx]);
 		kstat_entries[idx].target_ino = ino;
 		kstat_entries[idx].target_dev = dev;
+		kstat_entries[idx].raw_target_dev = raw_dev;
+		if (has_stfs)
+			kstat_entries[idx].spoofed_kstatfs = *stfs;
 		kstat_entries[idx].flags |= add_flags;
 		kstat_hash_add(&kstat_entries[idx]);
 	}
@@ -526,6 +534,259 @@ static struct susfs_hook kstat_map_hook = {
 
 static bool kstat_maps_registered;
 
+/* ---- /proc/<pid>/fdinfo/<fd> coverage (regular ino + inotify ino/sdev) ----
+ * Upstream spoofs /proc/<pid>/fdinfo/<fd> in fs/proc/fd.c (regular files) and
+ * fs/notify/fdinfo.c (inotify_fdinfo).  Using SUSFS_HOOK_TARGET_SEQ_SHOW on all
+ * kernel `seq_show` symbols (same mechanism as sus_mount & open_redirect) lets us
+ * rewrite matching "ino:\t<dec>" and "inotify wd:... ino:<hex> sdev:<hex>" spans
+ * inside m->buf when parent dir is "fdinfo". */
+#define KSTAT_FDINFO_MAX 8
+
+static atomic_t n_kstat_fdinfo_hits = ATOMIC_INIT(0);
+static atomic_t n_kstat_fdinfo_rewrites = ATOMIC_INIT(0);
+static struct kretprobe krp_kstat_fdinfo[KSTAT_FDINFO_MAX];
+static int n_kstat_fdinfo_probes;
+
+#define KSTAT_FDINFO_HOOK(idx) \
+	static const struct susfs_hook_probe kstat_fdinfo_probe_##idx = { .kr = &krp_kstat_fdinfo[idx] }; \
+	static struct susfs_hook kstat_fdinfo_hook_##idx = { \
+		.owner = "kstat", .name = "seq_show/fdinfo", \
+		.target = SUSFS_HOOK_TARGET_SEQ_SHOW, \
+		.probes = &kstat_fdinfo_probe_##idx, .nprobes = 1, \
+	}
+
+KSTAT_FDINFO_HOOK(0); KSTAT_FDINFO_HOOK(1); KSTAT_FDINFO_HOOK(2); KSTAT_FDINFO_HOOK(3);
+KSTAT_FDINFO_HOOK(4); KSTAT_FDINFO_HOOK(5); KSTAT_FDINFO_HOOK(6); KSTAT_FDINFO_HOOK(7);
+
+static struct susfs_hook *const kstat_fdinfo_hooks[KSTAT_FDINFO_MAX] = {
+	&kstat_fdinfo_hook_0, &kstat_fdinfo_hook_1, &kstat_fdinfo_hook_2, &kstat_fdinfo_hook_3,
+	&kstat_fdinfo_hook_4, &kstat_fdinfo_hook_5, &kstat_fdinfo_hook_6, &kstat_fdinfo_hook_7,
+};
+
+static bool kstat_lookup_fdinfo_ino(unsigned long ino,
+				    struct sus_kstat_snapshot *out,
+				    bool *ambiguous)
+{
+	unsigned long flags;
+	struct sus_kstat_entry *e;
+	int matches = 0;
+
+	*ambiguous = false;
+	spin_lock_irqsave(&kstat_table_lock, flags);
+	hlist_for_each_entry(e, &kstat_hash[kstat_bucket(ino)], node) {
+		if (e->target_ino == ino && (e->flags & KSTAT_SPOOF_INO) &&
+		    e->spoofed_ino != ino) {
+			if (matches == 0) {
+				kstat_snapshot(e, out);
+				matches = 1;
+			} else if (e->spoofed_ino != out->spoofed_ino) {
+				*ambiguous = true;
+				break;
+			}
+		}
+	}
+	spin_unlock_irqrestore(&kstat_table_lock, flags);
+	return matches > 0 && !*ambiguous;
+}
+
+static bool kstat_lookup_fdinfo_raw(unsigned long ino, dev_t raw_dev,
+				    struct sus_kstat_snapshot *out,
+				    dev_t *raw_spoof_dev)
+{
+	unsigned long flags;
+	struct sus_kstat_entry *e;
+	bool found = false;
+
+	spin_lock_irqsave(&kstat_table_lock, flags);
+	hlist_for_each_entry(e, &kstat_hash[kstat_bucket(ino)], node) {
+		if (e->target_ino == ino && e->raw_target_dev == raw_dev) {
+			kstat_snapshot(e, out);
+			*raw_spoof_dev = e->raw_spoofed_dev;
+			found = true;
+			break;
+		}
+	}
+	spin_unlock_irqrestore(&kstat_table_lock, flags);
+	return found;
+}
+
+static bool kstat_buf_splice(struct seq_file *m, size_t pos, size_t old_len,
+			     const char *new_str, size_t new_len)
+{
+	size_t count = m->count;
+
+	if (pos > count || old_len > count - pos)
+		return false;
+	if (new_len > old_len && count + (new_len - old_len) >= m->size)
+		return false;
+	if (new_len != old_len)
+		memmove(m->buf + pos + new_len, m->buf + pos + old_len,
+			count - (pos + old_len));
+	memcpy(m->buf + pos, new_str, new_len);
+	m->count = count - old_len + new_len;
+	return true;
+}
+
+static bool kstat_parse_dec(const char *s, size_t max_len,
+			    unsigned long *out, size_t *consumed)
+{
+	unsigned long v = 0;
+	size_t i = 0;
+
+	while (i < max_len && i < 20 && s[i] >= '0' && s[i] <= '9') {
+		v = v * 10 + (unsigned long)(s[i] - '0');
+		i++;
+	}
+	if (!i)
+		return false;
+	*out = v;
+	*consumed = i;
+	return true;
+}
+
+static bool kstat_parse_hex(const char *s, size_t max_len,
+			    unsigned long *out, size_t *consumed)
+{
+	unsigned long v = 0;
+	size_t i = 0;
+
+	while (i < max_len && i < 16) {
+		char c = s[i];
+		unsigned int d;
+
+		if (c >= '0' && c <= '9')
+			d = (unsigned int)(c - '0');
+		else if (c >= 'a' && c <= 'f')
+			d = (unsigned int)(c - 'a' + 10);
+		else if (c >= 'A' && c <= 'F')
+			d = (unsigned int)(c - 'A' + 10);
+		else
+			break;
+		v = (v << 4) | d;
+		i++;
+	}
+	if (!i)
+		return false;
+	*out = v;
+	*consumed = i;
+	return true;
+}
+
+static int kstat_fdinfo_entry(struct kretprobe_instance *ri, struct pt_regs *regs)
+{
+	struct seq_file **slot = (struct seq_file **)ri->data;
+	void *p = (void *)regs->regs[0];
+
+	*slot = susfs_ptr_plausible(p) ? (struct seq_file *)p : NULL;
+	return 0;
+}
+
+static int kstat_fdinfo_ret(struct kretprobe_instance *ri, struct pt_regs *regs)
+{
+	struct seq_file *m = *(struct seq_file **)ri->data;
+	size_t i = 0;
+	int rewrites = 0;
+
+	if (susfs_kstat_table_empty())
+		return 0;
+	if (!susfs_ptr_plausible(m) || (long)regs_return_value(regs) != 0)
+		return 0;
+	if (!m->buf || !m->count)
+		return 0;
+	if (!m->file || !m->file->f_path.dentry || !m->file->f_path.dentry->d_parent ||
+	    strcmp(m->file->f_path.dentry->d_parent->d_name.name, "fdinfo") != 0)
+		return 0;
+	if (!susfs_kstat_gate_ok())
+		return 0;
+
+	atomic_inc(&n_kstat_fdinfo_hits);
+
+	/* 1. Inotify watch lines: "inotify wd:%x ino:%lx sdev:%x ..." */
+	while (i < m->count) {
+		size_t line_end = i;
+		size_t j, ino_label = 0, sdev_label = 0;
+		unsigned long old_ino = 0, old_sdev = 0;
+		size_t ino_len = 0, sdev_len = 0;
+
+		while (line_end < m->count && m->buf[line_end] != '\n')
+			line_end++;
+		if (line_end - i >= 12 && !memcmp(m->buf + i, "inotify ", 8)) {
+			for (j = i + 8; j + 5 <= line_end; j++) {
+				if (!ino_label && !memcmp(m->buf + j, " ino:", 5))
+					ino_label = j;
+				else if (ino_label && j + 6 <= line_end &&
+					 !memcmp(m->buf + j, " sdev:", 6)) {
+					sdev_label = j;
+					break;
+				}
+			}
+			if (ino_label && sdev_label &&
+			    kstat_parse_hex(m->buf + ino_label + 5,
+					    sdev_label - (ino_label + 5),
+					    &old_ino, &ino_len) &&
+			    ino_label + 5 + ino_len == sdev_label &&
+			    kstat_parse_hex(m->buf + sdev_label + 6,
+					    line_end - (sdev_label + 6),
+					    &old_sdev, &sdev_len)) {
+				struct sus_kstat_snapshot snap;
+				dev_t raw_spoof = 0;
+
+				if (kstat_lookup_fdinfo_raw(old_ino,
+							    (dev_t)old_sdev,
+							    &snap, &raw_spoof) &&
+				    (snap.flags & (KSTAT_SPOOF_INO | KSTAT_SPOOF_DEV))) {
+					char repl[64];
+					unsigned long new_ino =
+						(snap.flags & KSTAT_SPOOF_INO)
+						? snap.spoofed_ino : old_ino;
+					unsigned int new_sdev =
+						(snap.flags & KSTAT_SPOOF_DEV)
+						? (unsigned int)raw_spoof
+						: (unsigned int)old_sdev;
+					int repl_len = scnprintf(
+						repl, sizeof(repl),
+						" ino:%lx sdev:%x",
+						new_ino, new_sdev);
+					size_t span = (sdev_label + 6 + sdev_len) - ino_label;
+
+					if (repl_len > 0 &&
+					    kstat_buf_splice(m, ino_label, span,
+							     repl, (size_t)repl_len)) {
+						rewrites++;
+						line_end += (size_t)repl_len - span;
+					}
+				}
+			}
+		} else if (line_end - i > 5 && !memcmp(m->buf + i, "ino:\t", 5)) {
+			/* 2. Regular fdinfo line: "ino:\t<dec>\n" */
+			unsigned long dec_ino = 0;
+			size_t dec_len = 0;
+			struct sus_kstat_snapshot snap;
+			bool ambiguous = false;
+
+			if (kstat_parse_dec(m->buf + i + 5, line_end - (i + 5),
+					    &dec_ino, &dec_len) &&
+			    kstat_lookup_fdinfo_ino(dec_ino, &snap, &ambiguous)) {
+				char repl[32];
+				int repl_len = scnprintf(repl, sizeof(repl),
+							 "%lu", snap.spoofed_ino);
+
+				if (repl_len > 0 &&
+				    kstat_buf_splice(m, i + 5, dec_len,
+						     repl, (size_t)repl_len)) {
+					rewrites++;
+					line_end += (size_t)repl_len - dec_len;
+				}
+			}
+		}
+		i = line_end + 1;
+	}
+
+	if (rewrites)
+		atomic_inc(&n_kstat_fdinfo_rewrites);
+	return 0;
+}
+
 /* Registering sleeps, so this runs from the rule-management paths (process context).  It is NOT
  * called under kstat_lock - both call sites arm after unlocking it, deliberately - so the
  * check-then-act below needs a lock of its own: register_kretprobe() answers -EINVAL once another
@@ -549,40 +810,61 @@ static void kstat_maps_arm(void)
 		mutex_unlock(&kstat_maps_ctl_lock);
 		return;
 	}
-	if (kstat_maps_registered) {
-		mutex_unlock(&kstat_maps_ctl_lock);
-		return;
+	if (!kstat_maps_registered) {
+		rc = susfs_hook_register(&kstat_map_hook);
+		if (rc < 0) {
+			pr_warn("susfs_kstat: hook_register(show_map_vma) failed %d - maps keeps printing the real dev:ino\n",
+				rc);
+		} else {
+			kstat_maps_registered = true;
+			SUSFS_LOGI("susfs_kstat: maps hook armed (kretprobe show_map_vma)\n");
+		}
 	}
-	rc = susfs_hook_register(&kstat_map_hook);
-	if (rc < 0) {
-		/* Every later rule operation retries this arming (kstat_maps_arm() is called from
-		 * the add/update/clear paths and from the supercall), so the probes have to come
-		 * back clear: the centre already forgets the resolved address on failure. */
-		mutex_unlock(&kstat_maps_ctl_lock);
-		pr_warn("susfs_kstat: hook_register(show_map_vma) failed %d - maps keeps printing the real dev:ino\n",
-			rc);
-	} else {
-		kstat_maps_registered = true;
-		mutex_unlock(&kstat_maps_ctl_lock);
-		SUSFS_LOGI("susfs_kstat: maps hook armed (kretprobe show_map_vma)\n");
+	if (!n_kstat_fdinfo_probes) {
+		unsigned long addrs[KSTAT_FDINFO_MAX];
+		int i, n = ksu_find_symbol_all("seq_show", addrs, KSTAT_FDINFO_MAX);
+
+		if (n <= 0)
+			pr_warn("susfs_kstat: seq_show not resolved - fdinfo keeps printing real ino/sdev\n");
+		for (i = 0; i < n; i++) {
+			struct kretprobe *kr = &krp_kstat_fdinfo[i];
+
+			kr->kp.addr = (void *)addrs[i];
+			kr->entry_handler = kstat_fdinfo_entry;
+			kr->handler = kstat_fdinfo_ret;
+			kr->data_size = sizeof(struct seq_file *);
+			kr->maxactive = 16;
+			rc = susfs_hook_register(kstat_fdinfo_hooks[i]);
+			if (rc < 0) {
+				pr_warn("susfs_kstat: hook_register(seq_show @%px) failed %d\n",
+					(void *)addrs[i], rc);
+				continue;
+			}
+			n_kstat_fdinfo_probes++;
+		}
+		if (n_kstat_fdinfo_probes)
+			SUSFS_LOGI("susfs_kstat: fdinfo hook armed on %d/%d seq_show symbol(s)\n",
+				   n_kstat_fdinfo_probes, n);
 	}
+	mutex_unlock(&kstat_maps_ctl_lock);
 }
 
 static void kstat_maps_disarm(void)
 {
+	int i;
+
 	mutex_lock(&kstat_maps_ctl_lock);
 	/* The only caller is susfs_kstat_exit(), so "stop accepting arms" and "drop the probe" can
-	 * be one critical section - exactly what the /proc-reachable arm path needs.  If a runtime
-	 * disarm is ever wanted (say for `clear`), it must NOT come through here: the flag is
-	 * permanent, so disarming at runtime would make kstat_maps_arm() refuse for the rest of the
-	 * module's life.  Such a caller needs its own _locked() variant. */
+	 * be one critical section - exactly what the /proc-reachable arm path needs. */
 	kstat_maps_exiting = true;
-	if (!kstat_maps_registered) {
-		mutex_unlock(&kstat_maps_ctl_lock);
-		return;
+	if (kstat_maps_registered) {
+		susfs_hook_unregister(&kstat_map_hook);
+		kstat_maps_registered = false;
 	}
-	susfs_hook_unregister(&kstat_map_hook);
-	kstat_maps_registered = false;	mutex_unlock(&kstat_maps_ctl_lock);
+	for (i = 0; i < KSTAT_FDINFO_MAX; i++)
+		susfs_hook_unregister(kstat_fdinfo_hooks[i]);
+	n_kstat_fdinfo_probes = 0;
+	mutex_unlock(&kstat_maps_ctl_lock);
 }
 
 /* Why the vfs_getattr fallback is not here any more (it stood exactly where these counters now
@@ -1870,7 +2152,9 @@ static struct susfs_fp_hook kstat_hooks[] = {
 /* ---- path resolution + rule management (original SUSFS semantics) ---- */
 
 /* resolve <path> to its CURRENT (ino, encoded dev).  Sleeps - never call it with kstat_table_lock held. */
-static int susfs_kstat_resolve(const char *path, unsigned long *ino, dev_t *dev)
+static int susfs_kstat_resolve(const char *path, unsigned long *ino, dev_t *dev,
+			       dev_t *raw_dev, struct kstatfs *stfs,
+			       bool *has_stfs)
 {
 	struct path p;
 	struct inode *inode;
@@ -1886,6 +2170,12 @@ static int susfs_kstat_resolve(const char *path, unsigned long *ino, dev_t *dev)
 	}
 	*ino = inode->i_ino;
 	*dev = new_encode_dev(inode->i_sb->s_dev);
+	if (raw_dev)
+		*raw_dev = inode->i_sb->s_dev;
+	if (stfs && has_stfs) {
+		memset(stfs, 0, sizeof(*stfs));
+		*has_stfs = !vfs_statfs(&p, stfs) && stfs->f_type != 0;
+	}
 	path_put(&p);
 	return 0;
 }
@@ -1934,8 +2224,10 @@ static int susfs_kstat_fill_from_path(struct sus_kstat_entry *e, const char *pat
 
 	e->target_ino = inode->i_ino;
 	e->target_dev = new_encode_dev(inode->i_sb->s_dev);
+	e->raw_target_dev = inode->i_sb->s_dev;
 	e->spoofed_ino = inode->i_ino;
 	e->spoofed_dev = new_encode_dev(inode->i_sb->s_dev);
+	e->raw_spoofed_dev = inode->i_sb->s_dev;
 	e->spoofed_nlink = inode->i_nlink;
 	e->spoofed_size = inode->i_size;
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 12, 0)
@@ -1976,17 +2268,20 @@ static int susfs_kstat_fill_from_path(struct sus_kstat_entry *e, const char *pat
 static int susfs_kstat_update(const char *path, bool full_clone)
 {
 	struct sus_kstat_entry *e;
+	struct kstatfs stfs;
 	unsigned long ino;
-	dev_t dev;
+	dev_t dev, raw_dev = 0;
+	bool has_stfs = false;
 	int err;
 
 	e = susfs_kstat_find_by_path(path);
 	if (!e)
 		return -ENOENT;
-	err = susfs_kstat_resolve(path, &ino, &dev);
+	err = susfs_kstat_resolve(path, &ino, &dev, &raw_dev, &stfs, &has_stfs);
 	if (err)
 		return err;
-	kstat_table_retarget((int)(e - kstat_entries), ino, dev,
+	kstat_table_retarget((int)(e - kstat_entries), ino, dev, raw_dev, &stfs,
+			     has_stfs,
 			     full_clone ? KSTAT_AUTO_SPOOF_FULL_CLONE
 					: KSTAT_AUTO_SPOOF);
 	return 0;
@@ -2088,7 +2383,10 @@ static int susfs_kstat_add_statically(char **argv, int argc)
 		tmp.flags |= f_flags[i];
 		switch (i) {
 		case 0: tmp.spoofed_ino = (unsigned long)val; break;
-		case 1: tmp.spoofed_dev = (unsigned long)val; break;
+		case 1:
+			tmp.spoofed_dev = (unsigned long)val;
+			tmp.raw_spoofed_dev = new_decode_dev((u32)tmp.spoofed_dev);
+			break;
 		case 2: tmp.spoofed_nlink = (unsigned int)val; break;
 		case 3: tmp.spoofed_size = val; break;
 		case 4: tmp.spoofed_atime_tv_sec = (long)val; break;
@@ -2128,6 +2426,8 @@ static int susfs_kstat_add_statically_abi(struct st_susfs_sus_kstat *info)
 
 	tmp.spoofed_ino = info->spoofed_ino;
 	tmp.spoofed_dev = info->spoofed_dev;
+	if (info->flags & KSTAT_SPOOF_DEV)
+		tmp.raw_spoofed_dev = new_decode_dev((u32)info->spoofed_dev);
 	tmp.spoofed_nlink = info->spoofed_nlink;
 	tmp.spoofed_size = info->spoofed_size;
 	tmp.spoofed_atime_tv_sec = info->spoofed_atime_tv_sec;
@@ -2175,7 +2475,9 @@ void susfs_kstat_supercall(unsigned int cmd, void __user **arg)
 		err = susfs_kstat_add_statically_abi(&info);
 		break;
 	case CMD_SUSFS_UPDATE_SUS_KSTAT:
-		err = susfs_kstat_update(info.target_pathname, false);
+		err = susfs_kstat_update(info.target_pathname,
+					 (info.flags & KSTAT_SPOOF_NLINK) &&
+					 (info.flags & KSTAT_SPOOF_SIZE));
 		break;
 	}
 	mutex_unlock(&kstat_lock);
@@ -2272,6 +2574,8 @@ static int kstat_statfs_ret(struct kretprobe_instance *ri, struct pt_regs *regs)
 	if (!a->hit || !a->buf || (long)regs->regs[0] != 0)
 		return 0;
 	*a->buf = a->snapshot;
+	if (a->buf->f_frsize == 0)
+		a->buf->f_frsize = a->buf->f_bsize;
 	return 0;
 }
 
@@ -2416,9 +2720,11 @@ static int kstat_proc_show(struct seq_file *m, void *v)
 
 	/* "armed" is not "fired": the maps hook has to be readable the same way the other feature
 	 * hooks are, or a rewrite that never happens looks identical to one that works. */
-	seq_printf(m, "maps: armed=%d hits=%d rewrites=%d\n",
+	seq_printf(m, "maps: armed=%d hits=%d rewrites=%d | fdinfo: probes=%d hits=%d rewrites=%d\n",
 		   kstat_maps_registered, atomic_read(&n_kstat_map_hits),
-		   atomic_read(&n_kstat_map_rewrites));
+		   atomic_read(&n_kstat_map_rewrites),
+		   n_kstat_fdinfo_probes, atomic_read(&n_kstat_fdinfo_hits),
+		   atomic_read(&n_kstat_fdinfo_rewrites));
 
 	{
 		unsigned int i;

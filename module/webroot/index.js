@@ -8,7 +8,6 @@ const EARLY_HOOK = '/data/adb/post-fs-data.d/00-susfs-guard-lkm.sh';
 /* ---- SVG Icons (Material Symbols Rounded) ---- */
 customElements.define('md-icon', class extends HTMLElement {});
 const ICON_PATHS = {
-    home: 'M240-200h120v-200q0-17 11.5-28.5T400-440h160q17 0 28.5 11.5T600-400v200h120v-360L480-740 240-560v360Zm-80 0v-360q0-19 8.5-36t23.5-28l240-180q21-16 48-16t48 16l240 180q15 11 23.5 28t8.5 36v360q0 33-23.5 56.5T720-120H560q-17 0-28.5-11.5T520-160v-200h-80v200q0 17-11.5 28.5T400-120H240q-33 0-56.5-23.5T160-200Zm320-270Z',
     memory: 'M360-400v-160q0-17 11.5-28.5T400-600h160q17 0 28.5 11.5T600-560v160q0 17-11.5 28.5T560-360H400q-17 0-28.5-11.5T360-400Zm80-40h80v-80h-80v80Zm-80 280v-40h-80q-33 0-56.5-23.5T200-280v-80h-40q-17 0-28.5-11.5T120-400q0-17 11.5-28.5T160-440h40v-80h-40q-17 0-28.5-11.5T120-560q0-17 11.5-28.5T160-600h40v-80q0-33 23.5-56.5T280-760h80v-40q0-17 11.5-28.5T400-840q17 0 28.5 11.5T440-800v40h80v-40q0-17 11.5-28.5T560-840q17 0 28.5 11.5T600-800v40h80q33 0 56.5 23.5T760-680v80h40q17 0 28.5 11.5T840-560q0 17-11.5 28.5T800-520h-40v80h40q17 0 28.5 11.5T840-400q0 17-11.5 28.5T800-360h-40v80q0 33-23.5 56.5T680-200h-80v40q0 17-11.5 28.5T560-120q-17 0-28.5-11.5T520-160v-40h-80v40q0 17-11.5 28.5T400-120q-17 0-28.5-11.5T360-160Zm320-120v-400H280v400h400ZM480-480Z',
     settings: 'M433-80q-27 0-46.5-18T363-142l-9-66q-13-5-24.5-12T307-235l-62 26q-25 11-50 2t-39-32l-47-82q-14-23-8-49t27-43l53-40q-1-7-1-13.5v-27q0-6.5 1-13.5l-53-40q-21-17-27-43t8-49l47-82q14-23 39-32t50 2l62 26q11-8 23-15t24-12l9-66q4-26 23.5-44t46.5-18h94q27 0 46.5 18t23.5 44l9 66q13 5 24.5 12t22.5 15l62-26q25-11 50-2t39 32l47 82q14 23 8 49t-27 43l-53 40q1 7 1 13.5v27q0 6.5-2 13.5l53 40q21 17 27 43t-8 49l-48 82q-14 23-39 32t-50-2l-60-26q-11 8-23 15t-24 12l-9 66q-4 26-23.5 44T527-80h-94Zm49-260q58 0 99-41t41-99q0-58-41-99t-99-41q-59 0-99.5 41T342-480q0 58 40.5 99t99.5 41Zm-2-140Z',
     settings_suggest: 'm697-696-56-26q-12-5-12-18t12-18l56-26 26-56q5-12 18-12t18 12l26 56 56 26q12 5 12 18t-12 18l-56 26-26 56q-5 12-18 12t-18-12l-26-56Zm92 308-49-23q-6-3-6-9t6-9l49-23 23-49q3-6 9-6t9 6l23 49 49 23q6 3 6 9t-6 9l-49 23-23 49q-3 6-9 6t-9-6l-23-49ZM336-80q-15 0-26-10t-13-25l-8-59q-7-3-15-8t-13-10l-55 24q-14 6-28.5 1.5T155-185L91-297q-8-14-4.5-28.5T102-349l47-35v-32l-47-35q-12-9-15.5-23.5T91-503l64-112q8-14 22.5-18.5T206-632l55 24q5-5 13-10t15-8l8-59q2-15 13-25t26-10h130q15 0 26 10t13 25l8 59q7 3 15 8t13 10l55-24q14-6 28.5-1.5T647-615l64 112q8 14 4.5 28.5T700-451l-47 35v32l47 35q12 9 15.5 23.5T711-297l-64 112q-8 14-22.5 18.5T596-168l-55-24q-5 5-13 10t-15 8l-8 59q-2 15-13 25t-26 10H336Zm150-235q35-35 35-85t-35-85q-35-35-85-35t-85 35q-35 35-35 85t35 85q35 35 85 35t85-35Z',
@@ -21,17 +20,11 @@ const ICON_PATHS = {
     arrow_drop_down: 'M480-360 280-560h400L480-360Z'
 };
 
-const FILLED_ICON_PATHS = {
-    home: 'M160-200v-360q0-19 8.5-36t23.5-28l240-180q21-16 48-16t48 16l240 180q15 11 23.5 28t8.5 36v360q0 33-23.5 56.5T720-120H600q-17 0-28.5-11.5T560-160v-200q0-17-11.5-28.5T520-400h-80q-17 0-28.5 11.5T400-360v200q0 17-11.5 28.5T360-120H240q-33 0-56.5-23.5T160-200Z',
-    settings: ICON_PATHS.settings
-};
-
-function setIcon(icon, name, variant = 'outline') {
+function setIcon(icon, name) {
     if (!icon) return;
-    const d = (variant === 'filled' ? FILLED_ICON_PATHS[name] : null) || ICON_PATHS[name];
+    const d = ICON_PATHS[name];
     if (!d) return;
     icon.dataset.icon = name;
-    icon.dataset.iconVariant = variant;
     icon.setAttribute('aria-hidden', 'true');
     icon.innerHTML = `<svg viewBox="0 -960 960 960" aria-hidden="true"><path d="${d}"/></svg>`;
 }
@@ -299,7 +292,6 @@ function detectBrowserLang() {
 const state = {
     langSetting: detectBrowserLang(),
     lang: (navigator.language || '').toLowerCase().startsWith('ru') ? 'ru' : 'en',
-    activeView: 'view-home',
     dirtyBoot: false,
     snap: null,
     parsed: null
@@ -551,20 +543,6 @@ function initUI() {
         bar.classList.toggle('show-title', y > 26);
     }, { passive: true });
 
-    document.querySelectorAll('.bottom-nav .nav-item').forEach(item => {
-        item.addEventListener('click', () => {
-            const target = item.dataset.target;
-            state.activeView = target;
-            document.querySelectorAll('.view-content').forEach(v => v.classList.toggle('active', v.id === target));
-            document.querySelectorAll('.bottom-nav .nav-item').forEach(n => {
-                const active = n === item; n.classList.toggle('active', active);
-                const ic = n.querySelector('md-icon');
-                if (ic) setIcon(ic, ic.dataset.icon, active ? 'filled' : 'outline');
-            });
-            pc.scrollTop = 0;
-        });
-    });
-
     document.addEventListener('click', () => {
         document.querySelectorAll('.custom-select-wrapper.open').forEach(w => w.classList.remove('open'));
     });
@@ -574,6 +552,12 @@ function initUI() {
     wireSelect('theme-select-wrapper', 'theme-select-trigger');
 
     $('btn-refresh').addEventListener('click', refresh);
+    $('btn-options-open').addEventListener('click', () => $('dialog-options').classList.add('show'));
+    $('btn-options-close').addEventListener('click', () => $('dialog-options').classList.remove('show'));
+    $('dialog-options').addEventListener('click', (e) => {
+        document.querySelectorAll('.custom-select-wrapper.open').forEach(w => w.classList.remove('open'));
+        if (e.target === $('dialog-options')) $('dialog-options').classList.remove('show');
+    });
     $('home-status-card').addEventListener('click', () => openInfoDialog('load.log', state.parsed?.loadLog));
     $('btn-view-loadlog').addEventListener('click', () => openInfoDialog('load.log', state.parsed?.loadLog));
     $('btn-info-close').addEventListener('click', () => $('dialog-info').classList.remove('show'));
