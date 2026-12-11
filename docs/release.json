@@ -1,73 +1,90 @@
 {
-  "tag": "v2.4.0-r20",
-  "versionCode": 20448,
-  "date": "2026-12-09",
-  "zipName": "SusFS-LKM-by-uran-v2.4.0-r20.zip",
-  "zipUrl": "https://github.com/UIRAN23/SusFS-LKM-by-uran/releases/download/v2.4.0-r20/SusFS-LKM-by-uran-v2.4.0-r20.zip",
-  "zipSize": 19542347,
+  "tag": "v2.4.0-r21",
+  "versionCode": 20450,
+  "date": "2026-12-11",
+  "zipName": "SusFS-LKM-by-uran-v2.4.0-r21.zip",
+  "zipUrl": "https://github.com/UIRAN23/SusFS-LKM-by-uran/releases/download/v2.4.0-r21/SusFS-LKM-by-uran-v2.4.0-r21.zip",
+  "zipSize": 19613789,
   "assets": [
     {
       "kmi": "android12-5.10",
-      "name": "SusFS-LKM-by-uran-v2.4.0-r20-android12-5.10.ko",
-      "size": 10398280,
-      "url": "https://github.com/UIRAN23/SusFS-LKM-by-uran/releases/download/v2.4.0-r20/SusFS-LKM-by-uran-v2.4.0-r20-android12-5.10.ko"
+      "name": "SusFS-LKM-by-uran-v2.4.0-r21-android12-5.10.ko",
+      "size": 10435424,
+      "url": "https://github.com/UIRAN23/SusFS-LKM-by-uran/releases/download/v2.4.0-r21/SusFS-LKM-by-uran-v2.4.0-r21-android12-5.10.ko"
     },
     {
       "kmi": "android13-5.10",
-      "name": "SusFS-LKM-by-uran-v2.4.0-r20-android13-5.10.ko",
-      "size": 10329624,
-      "url": "https://github.com/UIRAN23/SusFS-LKM-by-uran/releases/download/v2.4.0-r20/SusFS-LKM-by-uran-v2.4.0-r20-android13-5.10.ko"
+      "name": "SusFS-LKM-by-uran-v2.4.0-r21-android13-5.10.ko",
+      "size": 10374216,
+      "url": "https://github.com/UIRAN23/SusFS-LKM-by-uran/releases/download/v2.4.0-r21/SusFS-LKM-by-uran-v2.4.0-r21-android13-5.10.ko"
     },
     {
       "kmi": "android13-5.15",
-      "name": "SusFS-LKM-by-uran-v2.4.0-r20-android13-5.15.ko",
-      "size": 10495016,
-      "url": "https://github.com/UIRAN23/SusFS-LKM-by-uran/releases/download/v2.4.0-r20/SusFS-LKM-by-uran-v2.4.0-r20-android13-5.15.ko"
+      "name": "SusFS-LKM-by-uran-v2.4.0-r21-android13-5.15.ko",
+      "size": 10539664,
+      "url": "https://github.com/UIRAN23/SusFS-LKM-by-uran/releases/download/v2.4.0-r21/SusFS-LKM-by-uran-v2.4.0-r21-android13-5.15.ko"
     },
     {
       "kmi": "android14-5.15",
-      "name": "SusFS-LKM-by-uran-v2.4.0-r20-android14-5.15.ko",
-      "size": 11531256,
-      "url": "https://github.com/UIRAN23/SusFS-LKM-by-uran/releases/download/v2.4.0-r20/SusFS-LKM-by-uran-v2.4.0-r20-android14-5.15.ko"
+      "name": "SusFS-LKM-by-uran-v2.4.0-r21-android14-5.15.ko",
+      "size": 11570416,
+      "url": "https://github.com/UIRAN23/SusFS-LKM-by-uran/releases/download/v2.4.0-r21/SusFS-LKM-by-uran-v2.4.0-r21-android14-5.15.ko"
     },
     {
       "kmi": "android14-6.1",
-      "name": "SusFS-LKM-by-uran-v2.4.0-r20-android14-6.1.ko",
-      "size": 8564616,
-      "url": "https://github.com/UIRAN23/SusFS-LKM-by-uran/releases/download/v2.4.0-r20/SusFS-LKM-by-uran-v2.4.0-r20-android14-6.1.ko"
+      "name": "SusFS-LKM-by-uran-v2.4.0-r21-android14-6.1.ko",
+      "size": 8597832,
+      "url": "https://github.com/UIRAN23/SusFS-LKM-by-uran/releases/download/v2.4.0-r21/SusFS-LKM-by-uran-v2.4.0-r21-android14-6.1.ko"
     },
     {
       "kmi": "android15-6.6",
-      "name": "SusFS-LKM-by-uran-v2.4.0-r20-android15-6.6.ko",
-      "size": 4991856,
-      "url": "https://github.com/UIRAN23/SusFS-LKM-by-uran/releases/download/v2.4.0-r20/SusFS-LKM-by-uran-v2.4.0-r20-android15-6.6.ko"
+      "name": "SusFS-LKM-by-uran-v2.4.0-r21-android15-6.6.ko",
+      "size": 5009136,
+      "url": "https://github.com/UIRAN23/SusFS-LKM-by-uran/releases/download/v2.4.0-r21/SusFS-LKM-by-uran-v2.4.0-r21-android15-6.6.ko"
     },
     {
       "kmi": "android16-6.12",
-      "name": "SusFS-LKM-by-uran-v2.4.0-r20-android16-6.12.ko",
-      "size": 6033488,
-      "url": "https://github.com/UIRAN23/SusFS-LKM-by-uran/releases/download/v2.4.0-r20/SusFS-LKM-by-uran-v2.4.0-r20-android16-6.12.ko"
+      "name": "SusFS-LKM-by-uran-v2.4.0-r21-android16-6.12.ko",
+      "size": 6040048,
+      "url": "https://github.com/UIRAN23/SusFS-LKM-by-uran/releases/download/v2.4.0-r21/SusFS-LKM-by-uran-v2.4.0-r21-android16-6.12.ko"
     },
     {
       "kmi": "android17-6.18",
-      "name": "SusFS-LKM-by-uran-v2.4.0-r20-android17-6.18.ko",
-      "size": 6313392,
-      "url": "https://github.com/UIRAN23/SusFS-LKM-by-uran/releases/download/v2.4.0-r20/SusFS-LKM-by-uran-v2.4.0-r20-android17-6.18.ko"
+      "name": "SusFS-LKM-by-uran-v2.4.0-r21-android17-6.18.ko",
+      "size": 6325600,
+      "url": "https://github.com/UIRAN23/SusFS-LKM-by-uran/releases/download/v2.4.0-r21/SusFS-LKM-by-uran-v2.4.0-r21-android17-6.18.ko"
     }
   ],
   "notes": {
     "en": [
-      "Material 3 Expressive single-screen WebUI with tap-for-log status card",
-      "Added in-WebUI update banner, direct ZIP updater, reboot banner and RU/EN changelog viewer",
-      "Updated GitHub Pages with live WebUI showcase, direct ZIP/.ko downloads and dynamic bilingual changelog"
+      "Ported upstream no-BTF LSM layout decoder (susfs_layout_code) for 5.10/non-BTF kernels",
+      "Fixed 6.12+ LSM/BTF probe limits (static-call table size >4KB and removed hlist_node list lookup)",
+      "Synced upstream symbol_hide list cleanup (removed ambiguous g_watch and get_user_arg_ptr)",
+      "Fixed Done button label after installing updates in WebUI"
     ],
     "ru": [
-      "Одноэкранный WebUI в стиле Material 3 Expressive (лог открывается тапом по верхней карточке)",
-      "Добавлены уведомление об обновлении, установка ZIP из WebUI, баннер перезагрузки и ченджлог (RU/EN)",
-      "Обновлён сайт с живым макетом WebUI, прямым скачиванием ZIP/.ko и динамическим ченджлогом"
+      "Портирован апстримный декодер LSM-смещений из кода ядра (susfs_layout_code) для ядер без BTF (5.10)",
+      "Исправлен поиск структур LSM/BTF на 6.12+ (размер static_calls_table >4KB и отсутствие hlist_node.list)",
+      "Синхронизирована очистка списка symbol_hide (убраны двусмысленные g_watch и get_user_arg_ptr)",
+      "Исправлена подпись кнопки «Готово» после установки обновления в WebUI"
     ]
   },
   "history": [
+    {
+      "tag": "v2.4.0-r21",
+      "en": [
+        "Ported upstream no-BTF LSM layout decoder (susfs_layout_code) for 5.10/non-BTF kernels",
+        "Fixed 6.12+ LSM/BTF probe limits (static-call table size >4KB and removed hlist_node list lookup)",
+        "Synced upstream symbol_hide list cleanup (removed ambiguous g_watch and get_user_arg_ptr)",
+        "Fixed Done button label after installing updates in WebUI"
+      ],
+      "ru": [
+        "Портирован апстримный декодер LSM-смещений из кода ядра (susfs_layout_code) для ядер без BTF (5.10)",
+        "Исправлен поиск структур LSM/BTF на 6.12+ (размер static_calls_table >4KB и отсутствие hlist_node.list)",
+        "Синхронизирована очистка списка symbol_hide (убраны двусмысленные g_watch и get_user_arg_ptr)",
+        "Исправлена подпись кнопки «Готово» после установки обновления в WebUI"
+      ]
+    },
     {
       "tag": "v2.4.0-r20",
       "en": [
