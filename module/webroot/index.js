@@ -785,6 +785,7 @@ function render() {
 
     $('reboot-banner-text').textContent = t('pending_reboot');
     $('reboot-banner').classList.toggle('show', !!(state.dirtyBoot || p.updPending || state.updInstalled));
+    if ($('btn-update-close')) $('btn-update-close').textContent = t(state.updInstalled ? 'done' : 'cancel');
     renderUpdateBanner();
 
     $('sw-early').querySelector('input').checked = p.earlyCfg;
@@ -962,7 +963,6 @@ function initUI() {
             state.dirtyBoot = true;
             $('btn-install-start').style.display = 'none';
             $('btn-upd-reboot').style.display = 'inline-flex';
-            $('btn-update-close').textContent = t('done');
             render();
         } catch (_) {
             fill.classList.remove('indeterminate');
