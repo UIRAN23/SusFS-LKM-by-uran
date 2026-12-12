@@ -1,5 +1,21 @@
 # Changelog
 
+## v2.4.0-r22
+
+### English
+
+- Fixed 6.12+ mount_ns lock ordering, statx 64-bit timestamps, kstat update kstatfs preservation, hide_modules sysfs locking, and mount_mnt unload drain
+- Optimized getdents64 prefilter gating, open_redirect UID scheme bitmask, AT_EMPTY_PATH fast skip, and O(log N) sus_map VMA lookup
+- Fixed O_PATH ancestor hiding via sus_path_path_hidden
+- Added built-in SUSFS SYS_reboot probe (susfs_insmod -S) and LSM/SELinux domain fallbacks for BakaSU, SukiSU-Nova, FinaSU, classic KernelSU, and APatch
+
+### Русский
+
+- Исправлены блокировки mount_ns на 6.12+, 64-битные таймштампы statx, сохранение kstatfs при обновлении kstat, блокировка hide_modules и дренирование mount_mnt
+- Ускорены getdents64 (пропуск без правил и для root), open_redirect (фильтр UID-схем до lookup), AT_EMPTY_PATH и O(log N) поиск VMA в sus_map
+- Исправлено скрытие дочерних файлов в O_PATH
+- Добавлены SYS_reboot-проверка встроенного SUSFS (-S), совместимость inode_setxattr при selinux_hide и фолбэк SELinux-домена для BakaSU, SukiSU-Nova, FinaSU, KernelSU и APatch
+
 ## v2.4.0-r21
 
 ### English
