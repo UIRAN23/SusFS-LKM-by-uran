@@ -76,6 +76,53 @@ static int avc_proc_open(struct inode *inode, struct file *file)
 	return single_open(file, avc_proc_show, NULL);
 }
 
+static void avc_resolve_sids(u32 *su_sid_out, u32 *priv_sid_out)
+{
+	int err;
+	u32 su_sid = 0, priv_app_sid = 0;
+
+	err = security_secctx_to_secid(avc_su_ctx, strlen(avc_su_ctx), &su_sid);
+	if (err && !strcmp(avc_su_ctx, "u:r:ksu:s0")) {
+		static const char *const alt_ctxs[] = { "u:r:su:s0", "u:r:magisk:s0" };
+		size_t ci;
+
+		for (ci = 0; ci < ARRAY_SIZE(alt_ctxs); ci++) {
+			err = security_secctx_to_secid(alt_ctxs[ci],
+						       strlen(alt_ctxs[ci]), &su_sid);
+			if (!err && su_sid) {
+				strscpy(avc_su_ctx, alt_ctxs[ci], sizeof(avc_su_ctx));
+				break;
+			}
+		}
+	}
+	if (err) {
+		pr_warn("avc_spoof: secctx_to_secid(%s) failed %d\n",
+			avc_su_ctx, err);
+		su_sid = 0;
+	}
+	err = security_secctx_to_secid(avc_priv_app_ctx, strlen(avc_priv_app_ctx),
+				       &priv_app_sid);
+	if (err) {
+		pr_warn("avc_spoof: secctx_to_secid(%s) failed %d\n",
+			avc_priv_app_ctx, err);
+		priv_app_sid = 0;
+	}
+	*su_sid_out = su_sid;
+	*priv_sid_out = priv_app_sid;
+}
+
+static void avc_ensure_sids_resolved(void)
+{
+	struct susfs_avc_status st;
+	u32 su_sid = 0, priv_app_sid = 0;
+
+	susfs_avc_status_read(&st);
+	if (st.su_sid && st.priv_app_sid)
+		return;
+	avc_resolve_sids(&su_sid, &priv_app_sid);
+	susfs_avc_update_sids(su_sid, priv_app_sid);
+}
+
 static ssize_t avc_proc_write(struct file *file, const char __user *buf,
 			      size_t len, loff_t *off)
 {
@@ -92,6 +139,8 @@ static ssize_t avc_proc_write(struct file *file, const char __user *buf,
 		/* Only '0' and '1' are the protocol. */
 		return -EINVAL;
 	}
+	if (c == '1')
+		avc_ensure_sids_resolved();
 	rc = susfs_avc_set_enabled(&susfs_avc_hook, c == '1');
 
 	if (rc) {
@@ -116,22 +165,9 @@ static struct proc_dir_entry *avc_proc_entry;
 
 int susfs_avc_spoof_init(void)
 {
-	int err;
 	u32 su_sid = 0, priv_app_sid = 0;
 
-	err = security_secctx_to_secid(avc_su_ctx, strlen(avc_su_ctx), &su_sid);
-	if (err) {
-		pr_warn("avc_spoof: secctx_to_secid(%s) failed %d\n",
-			avc_su_ctx, err);
-		su_sid = 0;
-	}
-	err = security_secctx_to_secid(avc_priv_app_ctx, strlen(avc_priv_app_ctx),
-				       &priv_app_sid);
-	if (err) {
-		pr_warn("avc_spoof: secctx_to_secid(%s) failed %d\n",
-			avc_priv_app_ctx, err);
-		priv_app_sid = 0;
-	}
+	avc_resolve_sids(&su_sid, &priv_app_sid);
 	SUSFS_LOGI("avc_spoof: su_sid=%u (%s), priv_app_sid=%u (%s)\n",
 		su_sid, avc_su_ctx, priv_app_sid, avc_priv_app_ctx);
 	susfs_avc_policy_init(su_sid, priv_app_sid);
@@ -174,6 +210,8 @@ void susfs_avc_spoof_supercall(void __user **arg)
 		goto out;
 	}
 
+	if (info.enabled)
+		avc_ensure_sids_resolved();
 	info.err = susfs_avc_set_enabled(&susfs_avc_hook, info.enabled);
 	if (info.err)
 		goto out;

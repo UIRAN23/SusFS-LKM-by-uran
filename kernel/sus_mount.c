@@ -2154,6 +2154,18 @@ int susfs_sus_mount_init(void)
 #endif
 
     err = security_secctx_to_secid(param_su_ctx, strlen(param_su_ctx), &su_sid);
+    if (err && !strcmp(param_su_ctx, "u:r:ksu:s0")) {
+        static const char *const alt_ctxs[] = { "u:r:su:s0", "u:r:magisk:s0" };
+        size_t ci;
+
+        for (ci = 0; ci < ARRAY_SIZE(alt_ctxs); ci++) {
+            err = security_secctx_to_secid(alt_ctxs[ci], strlen(alt_ctxs[ci]), &su_sid);
+            if (!err && su_sid) {
+                strscpy(param_su_ctx, alt_ctxs[ci], sizeof(param_su_ctx));
+                break;
+            }
+        }
+    }
     if (err) {
         pr_warn("sus_mount: secctx_to_secid(%s) failed %d\n", param_su_ctx, err);
         su_sid = 0;

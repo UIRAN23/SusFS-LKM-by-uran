@@ -126,6 +126,7 @@ typedef __INTPTR_TYPE__ sysarg;
 #define SYS_getpid	172
 #define SYS_process_vm_readv	270
 #define SYS_statx	291
+#define SYS_reboot	142
 #define CLONE_NEWNS	0x00020000
 
 #define AT_FDCWD	(-100)
@@ -1998,6 +1999,8 @@ static void usage(void)
 	o_put(P "usage: susfs_insmod [-v] <module.ko> [module-params ...]\n");
 	o_put(P "       susfs_insmod -p [rounds] [-t [threads]] <module.ko> [module-params ...]\n");
 	o_put(P "       susfs_insmod -P [map-file]\n");
+	o_put(P "       susfs_insmod -S\n");
+	o_put(P "       -S probes SYS_reboot for an already-active SUSFS (0 = present, 1 = absent)\n");
 	o_put(P "       -p probes every slot before the load (rounds default 100); a valid\n");
 	o_put(P "          cache for this kernel release is reused, -t forces a fresh probe\n");
 	o_put(P "       -t splits the probe triggers over threads (default 4, max 12; needs -p)\n");
@@ -2037,6 +2040,26 @@ void insmod_main(long argc, char **argv)
 
 	/* ---- argv ---- */
 	u = 1;
+	/* -S: probe KernelSU/SUSFS supercall cleanly without loading any module,
+	 * so built-in CONFIG_KSU_SUSFS=y kernels without /proc/susfs_path are detected. */
+	if (u < (u64)argc && argv[u][0] == '-' && argv[u][1] == 'S' && argv[u][2] == 0) {
+		struct {
+			char susfs_version[16];
+			int err;
+		} ver;
+		u64 j;
+
+		if ((u64)argc != 2)
+			usage();
+		for (j = 0; j < sizeof(ver.susfs_version); j++)
+			ver.susfs_version[j] = 0;
+		ver.err = 126;
+		(void)sys6(SYS_reboot, (sysarg)0xDEADBEEFUL, (sysarg)0xFAFAFAFAUL,
+			   (sysarg)0x555e1UL, (sysarg)&ver, 0, 0);
+		if (ver.err == 0 && ver.susfs_version[0] != 0)
+			finish(0);
+		finish(1);
+	}
 	/* -P [file]: map only, no module.  A path writes that map without a digest
 	 * (ZIP side, sealed at install); no path refreshes the cached map. */
 	if (u < (u64)argc && argv[u][0] == '-' && argv[u][1] == 'P' && argv[u][2] == 0) {

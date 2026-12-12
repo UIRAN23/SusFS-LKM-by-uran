@@ -18,6 +18,16 @@ void susfs_avc_policy_init(u32 su_sid, u32 priv_app_sid)
 	susfs_avc_data_init(su_sid, priv_app_sid);
 }
 
+void susfs_avc_update_sids(u32 su_sid, u32 priv_app_sid)
+{
+	mutex_lock(&susfs_avc_ctl_lock);
+	if (!susfs_avc_su_sid && su_sid)
+		susfs_avc_su_sid = su_sid;
+	if (!susfs_avc_priv_app_sid && priv_app_sid)
+		susfs_avc_priv_app_sid = priv_app_sid;
+	mutex_unlock(&susfs_avc_ctl_lock);
+}
+
 void susfs_avc_status_read(struct susfs_avc_status *status)
 {
 	mutex_lock(&susfs_avc_ctl_lock);

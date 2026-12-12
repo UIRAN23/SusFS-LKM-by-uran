@@ -384,7 +384,7 @@ function showToast(msg) {
 const SNAPSHOT_CMD = [
     ['LOCALE', 'v=$(getprop persist.sys.locale 2>/dev/null); [ -n "$v" ] || v=$(getprop persist.sys.language 2>/dev/null); [ -n "$v" ] || v=$(getprop ro.product.locale 2>/dev/null); printf "%s\\n" "$v"'],
     ['SYS_LOADED', '[ -d /sys/module/susfs_guard_lkm ] && echo 1 || echo 0'],
-    ['PROC_BUILTIN', '[ -e /proc/susfs_path ] && echo 1 || echo 0'],
+    ['PROC_BUILTIN', `{ [ -e /proc/susfs_path ] || { [ -x ${MODDIR}/bin/susfs_insmod ] && ${MODDIR}/bin/susfs_insmod -S >/dev/null 2>&1; }; } && echo 1 || echo 0`],
     ['KO_VER', 'cat /sys/module/susfs_guard_lkm/version 2>/dev/null'],
     ['MOD_PROP', `cat ${MODDIR}/module.prop 2>/dev/null`],
     ['UPD_PENDING', `[ -d ${UPDDIR} ] && echo 1 || echo 0`],

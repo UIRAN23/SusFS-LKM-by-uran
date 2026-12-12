@@ -201,8 +201,21 @@ static int priority_build_bitmap(const char *apps, unsigned long *bits)
 	} else {
 		new_cred = prepare_kernel_cred(NULL);
 		if (new_cred) {
-			if (set_security_override_from_ctx(new_cred, "u:r:ksu:s0"))
-				pr_warn("priority_uid: SELinux domain override failed\n");
+			static const char *const su_ctxs[] = {
+				"u:r:ksu:s0",
+				"u:r:su:s0",
+				"u:r:magisk:s0",
+			};
+			size_t ci;
+			int rc = -ENOENT;
+
+			for (ci = 0; ci < ARRAY_SIZE(su_ctxs); ci++) {
+				rc = set_security_override_from_ctx(new_cred, su_ctxs[ci]);
+				if (!rc)
+					break;
+			}
+			if (rc)
+				pr_warn("priority_uid: SELinux domain override failed %d\n", rc);
 			old_cred = override_creds(new_cred);
 		}
 	}
@@ -392,8 +405,13 @@ static void uid_filter_supercall(struct uid_filter_store *store, void __user **a
 	int err = 0;
 
 	info = kvmalloc(sizeof(*info), GFP_KERNEL | __GFP_ZERO);
-	if (!info)
+	if (!info) {
+		int oom = -ENOMEM;
+
+		(void)copy_to_user(&((struct st_susfs_priority_uid_filter __user *)*arg)->err,
+				   &oom, sizeof(oom));
 		return;
+	}
 	if (copy_from_user(info, (struct st_susfs_priority_uid_filter __user *)*arg,
 			   sizeof(*info))) {
 		err = -EFAULT;

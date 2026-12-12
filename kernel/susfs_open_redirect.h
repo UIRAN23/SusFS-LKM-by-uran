@@ -33,6 +33,7 @@ bool susfs_open_redirect_in_su_domain(void);
  * tests this before it resolves anything - a table with no live rule costs one load instead of a path
  * lookup, and deleting the last rule takes that cost away again.  Written under the rule lock. */
 extern unsigned int susfs_open_redirect_rules;
+extern unsigned int susfs_open_redirect_scheme_mask;
 
 static inline bool susfs_open_redirect_active(void)
 {

@@ -12,6 +12,7 @@
 
 /* sus_path's feature interface; called, not re-declared as a layer head. */
 extern bool sus_path_dirent_hidden(u64 ino, const char *name);
+extern bool sus_path_dirent_caller_active(void);
 
 /* fs/readdir.c's verify_dirent_name(), which is static there - both halves of
  * it: the length bound is the one this used to drop, and the kernel applies
@@ -44,5 +45,6 @@ bool susfs_dirent_should_hide(const char *name, int namlen, u64 ino)
 bool susfs_dirent_prefilter_enabled(void)
 {
 	return READ_ONCE(susfs_dirent_prefilter_on) && READ_ONCE(susfs_dirent_armed) &&
-	       READ_ONCE(susfs_dirent_iterate_dir) && READ_ONCE(susfs_dirent_fget);
+	       READ_ONCE(susfs_dirent_iterate_dir) && READ_ONCE(susfs_dirent_fget) &&
+	       sus_path_dirent_caller_active();
 }

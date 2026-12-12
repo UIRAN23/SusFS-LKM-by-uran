@@ -37,7 +37,7 @@ if [ -d /sys/module/susfs_guard_lkm ]; then
   fi
   exit 0
 fi
-if [ -e /proc/susfs_path ]; then
+if [ -e /proc/susfs_path ] || { [ -x "$MODDIR/bin/susfs_insmod" ] && "$MODDIR/bin/susfs_insmod" -S >/dev/null 2>&1; }; then
   echo "susfs already present from another source; nothing to do."
   set_description "✅ present (built-in) | kernel $REL"
   exit 0

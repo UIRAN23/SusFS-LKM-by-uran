@@ -344,7 +344,9 @@ static void kstat_table_retarget(int idx, unsigned long ino, dev_t dev,
 		kstat_entries[idx].target_ino = ino;
 		kstat_entries[idx].target_dev = dev;
 		kstat_entries[idx].raw_target_dev = raw_dev;
-		if (has_stfs)
+		/* Preserve the original pre-mount kstatfs snapshot captured on add; update runs
+		 * after mounting the replacement file, so only fill when none was saved yet. */
+		if (has_stfs && kstat_entries[idx].spoofed_kstatfs.f_type == 0)
 			kstat_entries[idx].spoofed_kstatfs = *stfs;
 		kstat_entries[idx].flags |= add_flags;
 		kstat_hash_add(&kstat_entries[idx]);
@@ -1600,6 +1602,7 @@ static_assert(offsetof(struct statx, stx_mnt_id) == 0x90, "statx.stx_mnt_id");
 static_assert(sizeof(struct statx) == 256, "statx size");
 static_assert(sizeof(((struct statx *)0)->stx_ino) == 8, "statx stx_ino is u64");
 static_assert(sizeof(((struct statx *)0)->stx_size) == 8, "statx stx_size is u64");
+static_assert(sizeof(((struct statx *)0)->stx_atime.tv_sec) == 8, "statx tv_sec is s64");
 
 /* Read a field of the buffer, write the spoofed value back only when the mask carries the field. */
 #define STATX_FIELD_U64(off, val, mbit)						\
@@ -1616,14 +1619,13 @@ static_assert(sizeof(((struct statx *)0)->stx_size) == 8, "statx stx_size is u64
 		}								\
 	} while (0)
 
-#define STATX_FIELD_S32(off, val, mbit)						\
+#define STATX_FIELD_S64(off, val, mbit)						\
 	do {									\
 		if (eff & (mbit)) {						\
-			s32 __v = (s32)(val);					\
-			u32 __u = (u32)__v;					\
+			s64 __v = (s64)(val);					\
 										\
-			if (copy_to_user((void __user *)(sbuf + (off)), &__u,	\
-					 sizeof(__u))) {			\
+			if (copy_to_user((void __user *)(sbuf + (off)), &__v,	\
+					 sizeof(__v))) {			\
 				atomic_inc(&st->cnt->uaccess);			\
 				return false;					\
 			}							\
@@ -1717,15 +1719,15 @@ static bool susfs_kstat_spoof_statx(struct kstat_call_state *st, unsigned long s
 		rewrote = true;
 	}
 	if (e->flags & KSTAT_SPOOF_ATIME_TV_SEC)
-		STATX_FIELD_S32(o->atime_sec, e->spoofed_atime_tv_sec, STATX_ATIME);
+		STATX_FIELD_S64(o->atime_sec, e->spoofed_atime_tv_sec, STATX_ATIME);
 	if (e->flags & KSTAT_SPOOF_ATIME_TV_NSEC)
 		STATX_FIELD_U32(o->atime_nsec, e->spoofed_atime_tv_nsec, STATX_ATIME);
 	if (e->flags & KSTAT_SPOOF_MTIME_TV_SEC)
-		STATX_FIELD_S32(o->mtime_sec, e->spoofed_mtime_tv_sec, STATX_MTIME);
+		STATX_FIELD_S64(o->mtime_sec, e->spoofed_mtime_tv_sec, STATX_MTIME);
 	if (e->flags & KSTAT_SPOOF_MTIME_TV_NSEC)
 		STATX_FIELD_U32(o->mtime_nsec, e->spoofed_mtime_tv_nsec, STATX_MTIME);
 	if (e->flags & KSTAT_SPOOF_CTIME_TV_SEC)
-		STATX_FIELD_S32(o->ctime_sec, e->spoofed_ctime_tv_sec, STATX_CTIME);
+		STATX_FIELD_S64(o->ctime_sec, e->spoofed_ctime_tv_sec, STATX_CTIME);
 	if (e->flags & KSTAT_SPOOF_CTIME_TV_NSEC)
 		STATX_FIELD_U32(o->ctime_nsec, e->spoofed_ctime_tv_nsec, STATX_CTIME);
 

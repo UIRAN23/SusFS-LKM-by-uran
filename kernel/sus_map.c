@@ -508,7 +508,7 @@ static struct vm_area_struct *sus_map_find_vma(struct mm_struct *mm, unsigned lo
 {
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 1, 0)
 	struct vm_area_struct *vma;
-	VMA_ITERATOR(vmi, mm, 0);
+	VMA_ITERATOR(vmi, mm, start);
 
 	for_each_vma(vmi, vma) {
 		if (start < vma->vm_end)

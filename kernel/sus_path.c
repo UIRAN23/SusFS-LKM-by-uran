@@ -742,6 +742,17 @@ bool sus_path_dirent_hidden(u64 ino, const char *name)
     return sus_path_is_hidden(ino, name);
 }
 
+bool sus_path_dirent_caller_active(void)
+{
+    if (READ_ONCE(hide_name[0]) != '\0')
+        return true;
+    if (!READ_ONCE(sus_path_count))
+        return false;
+    if (READ_ONCE(hide_from_apps) && current_uid().val == 0)
+        return false;
+    return true;
+}
+
 /* ---- deferred resolution: upstream's CMD_SUSFS_ADD_SUS_PATH_LOOP ----
  * Upstream does not resolve at add time: susfs_add_sus_path_loop() (susfs.c:99-132) checks for an
  * empty string only and stores the path on LH_SUS_PATH_LOOP; susfs_run_sus_path_loop()
@@ -1809,7 +1820,7 @@ static bool sus_path_dentry_hidden(const struct dentry *dentry)
  * side).  This is what lets an inline face hide a child of a hidden directory:
  * fs/namei.c does the same per-component check inside the walk, and a decision
  * on the final dentry alone would miss the ancestors. */
-static bool sus_path_path_hidden(const struct path *path)
+bool sus_path_path_hidden(const struct path *path)
 {
     struct dentry *d;
 

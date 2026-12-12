@@ -661,6 +661,26 @@ static int ksu_lsm_hook_head_at(unsigned long heads_addr, struct ksu_lsm_hook *h
         }
     }
 
+    /* Fallback when another manager hook (e.g. selinux_hide on inode_setxattr)
+     * replaced selinux_<member> AND vmlinux BTF is absent: read head_off directly
+     * from security_<member>'s instructions and verify the head list integrity. */
+    {
+        struct susfs_code_hook_layout code;
+
+        if (hook->head_name &&
+            !susfs_code_hook_layout(hook->head_name, &code)) {
+            head = (struct hlist_head *)(heads_addr + code.head_off);
+            if (!ksu_lsm_read_ptr(&head->first, &first_ptr) && first_ptr &&
+                ksu_lsm_kptr_plausible(first_ptr) &&
+                ksu_lsm_entry_belongs(head, first_ptr)) {
+                pr_warn("lsm_hook: %s: resolved insert head via dispatcher code at offset %#lx\n",
+                        hook->head_name, (unsigned long)code.head_off);
+                *out = head;
+                return 0;
+            }
+        }
+    }
+
     // using compile time offset causes crash
     pr_err("lsm_hook: %s: identity scan and vmlinux BTF lookup both failed: refusing offsetof() fallback\n",
             hook->head_name ?: "unknown");
@@ -1089,6 +1109,45 @@ static int ksu_lsm_hook_insert_scall(struct ksu_lsm_hook *hook)
             }
             SUSFS_LOGI("lsm_hook: %s: slot found by identity at element %lu (%d address(es) named %s, %lu elements scanned)\n",
                     hook->head_name, idx, n_addrs, want, scanned);
+        }
+    }
+
+    if (!chosen && ksu_lsm_layout.elem_size && ksu_lsm_layout.slots_per_hook &&
+        !(hook->head_offset % ksu_lsm_layout.elem_size)) {
+        unsigned long row = hook->head_offset / ksu_lsm_layout.elem_size;
+
+        /* If another manager hook (e.g. selinux_hide) replaced selinux_<member> before
+         * module load, the BTF-derived row still holds this hook's slots; locate the one
+         * entry whose lsm_id->name is "selinux". */
+        if (row + ksu_lsm_layout.slots_per_hook <= ksu_lsm_layout.count) {
+            struct lsm_static_call *row_chosen = NULL;
+            struct security_hook_list *row_hl = NULL;
+            void *row_orig = NULL;
+            int matches = 0;
+            size_t s_idx;
+
+            for (s_idx = 0; s_idx < ksu_lsm_layout.slots_per_hook; s_idx++) {
+                unsigned long slot_addr = ksu_lsm_scalls_addr +
+                    hook->head_offset + s_idx * ksu_lsm_layout.elem_size;
+                struct security_hook_list *hl;
+                void *cur;
+
+                ksu_lsm_slot_selinux((struct lsm_static_call *)slot_addr,
+                                     hook, &hl, &cur);
+                if (!hl)
+                    continue;
+                matches++;
+                row_chosen = (struct lsm_static_call *)slot_addr;
+                row_hl = hl;
+                row_orig = cur;
+            }
+            if (matches == 1) {
+                chosen = row_chosen;
+                chosen_hl = row_hl;
+                chosen_orig = row_orig;
+                pr_warn("lsm_hook: %s: slot found via BTF row %lu + selinux lsm_id (displaced handler %px)\n",
+                        hook->head_name, row, chosen_orig);
+            }
         }
     }
 

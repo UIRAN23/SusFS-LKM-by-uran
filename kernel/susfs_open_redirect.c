@@ -173,7 +173,25 @@ static unsigned int or_free_n;
  * for every open() on the system, so a table that once had a rule must not keep costing a path lookup after that rule
  * was deleted.  Written under or_lock, read locklessly (susfs_open_redirect.h states the contract). */
 unsigned int susfs_open_redirect_rules;
+unsigned int susfs_open_redirect_scheme_mask;
 static DEFINE_MUTEX(or_lock);
+
+static void or_refresh_scheme_mask(void)
+{
+	unsigned int mask = 0;
+	int i;
+
+	for (i = 0; i < nor; i++) {
+		int sc;
+
+		if (READ_ONCE(or_entries[i].dead))
+			continue;
+		sc = or_entries[i].uid_scheme;
+		if (sc >= 0 && sc <= 4)
+			mask |= (1u << (unsigned int)sc);
+	}
+	WRITE_ONCE(susfs_open_redirect_scheme_mask, mask);
+}
 
 /* Reverse-disguise bookkeeping.  The counters are the only way to tell a hook that never fires from one that fires and
  * matches nothing: a kprobe registers against a symbol's out-of-line copy, which GKI's full LTO may leave with no live
@@ -194,6 +212,19 @@ static void or_resolve_su_sid(void)
 	if (!or_su_ctx[0])
 		return;
 	err = security_secctx_to_secid(or_su_ctx, strlen(or_su_ctx), &or_su_sid);
+	if (err && !strcmp(or_su_ctx, "u:r:ksu:s0")) {
+		static const char *const alt_ctxs[] = { "u:r:su:s0", "u:r:magisk:s0" };
+		size_t ci;
+
+		for (ci = 0; ci < ARRAY_SIZE(alt_ctxs); ci++) {
+			err = security_secctx_to_secid(alt_ctxs[ci], strlen(alt_ctxs[ci]),
+						       &or_su_sid);
+			if (!err && or_su_sid) {
+				strscpy(or_su_ctx, alt_ctxs[ci], sizeof(or_su_ctx));
+				break;
+			}
+		}
+	}
 	if (err) {
 		pr_warn("open_redirect: secctx_to_secid(%s) failed %d\n",
 			or_su_ctx, err);
@@ -1249,6 +1280,7 @@ void susfs_open_redirect_exit(void)
 	nor = 0;
 	or_free_n = 0;		/* nothing is left to hand out: every slot is dead again */
 	WRITE_ONCE(susfs_open_redirect_rules, 0);	/* the count the name layer reads; hook is already gone */
+	WRITE_ONCE(susfs_open_redirect_scheme_mask, 0);
 }
 
 static int or_proc_show(struct seq_file *m, void *v)
@@ -1431,6 +1463,9 @@ static int or_add(const char *target, const char *redirected, int scheme)
 	} else {
 		/* A new rule: make it visible to the name-layer hook before the slot itself is filled.  That is the safe
 		 * direction - the hook then resolves one name it would not have had to resolve, instead of missing a rule. */
+		if (scheme >= 0 && scheme <= 4)
+			WRITE_ONCE(susfs_open_redirect_scheme_mask,
+				   READ_ONCE(susfs_open_redirect_scheme_mask) | (1u << (unsigned int)scheme));
 		WRITE_ONCE(susfs_open_redirect_rules, READ_ONCE(susfs_open_redirect_rules) + 1);
 	}
 
@@ -1464,6 +1499,7 @@ static int or_add(const char *target, const char *redirected, int scheme)
 
 	WRITE_ONCE(e->dead, false);	/* fields are complete before the index publishes it */
 	or_link(e);
+	or_refresh_scheme_mask();
 
 	/* Both parsed paths are dropped right here: the entry keeps the numbers and the snapshot, and
 	 * the names as strings, so the rule holds nothing that a filesystem teardown would wait for. */
@@ -1547,6 +1583,7 @@ static void or_clear_all(void)
 	 * name to find nothing.  The buckets are emptied here too; a reader that already took a head keeps
 	 * walking the stable entries until the grace period below. */
 	WRITE_ONCE(susfs_open_redirect_rules, 0);
+	WRITE_ONCE(susfs_open_redirect_scheme_mask, 0);
 	for (i = 0; i < OR_HASH_BUCKETS; i++) {
 		WRITE_ONCE(or_active_index->buckets[i], -1);
 		WRITE_ONCE(or_active_index->rev_buckets[i], -1);
@@ -1580,6 +1617,7 @@ static void or_del(const char *target)
 
 	if (READ_ONCE(susfs_open_redirect_rules))
 		WRITE_ONCE(susfs_open_redirect_rules, READ_ONCE(susfs_open_redirect_rules) - 1);
+	or_refresh_scheme_mask();
 }
 
 /* Slots are never compacted (that array move was itself part of the race).  The kprobes stay registered for the whole

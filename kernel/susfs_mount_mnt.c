@@ -35,6 +35,7 @@
 #include <linux/slab.h>	/* kmalloc()/kfree() */
 #include <linux/namei.h>
 #include <linux/path.h>
+#include <linux/uaccess.h>
 
 #include <asm/unistd.h>
 
@@ -127,10 +128,12 @@ static __nocfi noinline long mm_check_or_orig(const struct pt_regs *regs,
 
 	if (!orig)
 		return -ENOSYS;
+	char first_c = '\0';
+
 	if (!sus_mount_hide_active() || (current_uid().val % 100000) < 10000)
 		return orig(regs);
 	upath = (const char __user *)regs->regs[1];
-	if (!upath)
+	if (!upath || get_user(first_c, upath) || !first_c)
 		return orig(regs);
 	buf = kmalloc(PATH_MAX, GFP_KERNEL);
 	if (!buf)
@@ -254,6 +257,7 @@ int susfs_mount_mnt_init(void)
 
 void susfs_mount_mnt_exit(void)
 {
+	bool drain_fp = false;
 	int i;
 
 	if (mount_mnt_lookup_file.backend != SUSFS_HOOK_BACKEND_NONE)
@@ -262,7 +266,13 @@ void susfs_mount_mnt_exit(void)
 		susfs_hook_unregister(&mount_mnt_lookup_vfs);
 	if (mount_mnt_openat.backend != SUSFS_HOOK_BACKEND_NONE)
 		susfs_hook_unregister(&mount_mnt_openat);
-	for (i = 0; i < (int)ARRAY_SIZE(mm_hooks); i++)
-		if (mm_reg[i].backend != SUSFS_HOOK_BACKEND_NONE)
+	for (i = 0; i < (int)ARRAY_SIZE(mm_hooks); i++) {
+		if (mm_reg[i].backend != SUSFS_HOOK_BACKEND_NONE) {
+			if (mm_reg[i].backend == SUSFS_HOOK_BACKEND_FP)
+				drain_fp = true;
 			susfs_hook_unregister(&mm_reg[i]);
+		}
+	}
+	if (drain_fp)
+		susfs_fp_drain();
 }

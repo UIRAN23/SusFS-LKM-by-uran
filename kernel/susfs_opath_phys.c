@@ -263,7 +263,7 @@ __nocfi long susfs_opath_post_fd(long ret)
 	}
 	atomic_inc(&n_opath_opath);
 
-	hidden = sus_path_inode_hidden_public(d_inode(f->f_path.dentry));
+	hidden = sus_path_path_hidden(&f->f_path);
 
 	if (!hidden) {
 		fput(f);

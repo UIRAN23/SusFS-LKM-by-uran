@@ -33,7 +33,10 @@ bool sus_path_lsm_active(void);
  * sus_path_inode_hidden() with a name other translation units can call, so O_PATH and the ordinary open path cannot drift
  * apart.  NULL inode means "not hidden" (a negative dentry). */
 struct inode;
+struct path;
 bool sus_path_inode_hidden_public(struct inode *inode);
+bool sus_path_path_hidden(const struct path *path);
+bool sus_path_dirent_caller_active(void);
 
 /* Whether any sus_path rule is live right now: the create-family entries test this before
  * they resolve a path, so an empty table costs one load and nothing else. */

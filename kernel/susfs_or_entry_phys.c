@@ -32,6 +32,7 @@ struct susfs_open_how {
 #include <linux/atomic.h>
 #include <linux/limits.h>
 #include <linux/uaccess.h>
+#include <linux/cred.h>
 #include "susfs_opath.h"
 #include "susfs_open_redirect.h"
 #include "susfs_open_data.h"
@@ -187,6 +188,30 @@ __nocfi noinline long susfs_or_entry_redirect(const struct pt_regs *regs, int ki
 	 * again (susfs_open_redirect_rules counts live rules, not rules ever added). */
 	if (!susfs_open_redirect_active())
 		return SUSFS_OR_ENTRY_PASS;
+
+	/* Skip filename_lookup entirely when no active rule's uid_scheme can match this caller. */
+	{
+		unsigned int mask = READ_ONCE(susfs_open_redirect_scheme_mask);
+		uid_t uid = current_uid().val;
+		bool may_match = false;
+
+		if ((mask & (1u << 0)) && (uid % 100000) < 10000)
+			may_match = true;
+		if (!may_match && (mask & (1u << 1)) && uid == 0 &&
+		    !susfs_open_redirect_in_su_domain())
+			may_match = true;
+		if (!may_match && (mask & (1u << 2)) &&
+		    !susfs_open_redirect_in_su_domain())
+			may_match = true;
+		if (!may_match && (mask & (1u << 3)) &&
+		    susfs_is_current_proc_umounted_app())
+			may_match = true;
+		if (!may_match && (mask & (1u << 4)) &&
+		    susfs_is_current_proc_umounted())
+			may_match = true;
+		if (!may_match)
+			return SUSFS_OR_ENTRY_PASS;
+	}
 
 	/* arm64 keeps a syscall's arguments in regs[0..5] for native and compat alike, so the
 	 * argument number IS the register index (arch/arm64/include/asm/syscall_wrapper.h). */

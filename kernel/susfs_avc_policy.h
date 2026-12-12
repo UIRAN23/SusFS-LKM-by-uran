@@ -20,6 +20,7 @@ struct susfs_avc_status {
 
 /* Called at boot before exposing the control endpoints. */
 void susfs_avc_policy_init(u32 su_sid, u32 priv_app_sid);
+void susfs_avc_update_sids(u32 su_sid, u32 priv_app_sid);
 void susfs_avc_status_read(struct susfs_avc_status *status);
 
 /* consumer for the slow_avc_audit hook: rewrites ssid/tsid in place. */

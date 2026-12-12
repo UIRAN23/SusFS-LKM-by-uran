@@ -18,22 +18,37 @@
 #include "susfs_hide_policy.h"
 #include "susfs_hide_phys.h"
 
+static DEFINE_MUTEX(hide_sysfs_sync_lock);
+
 void hide_modules_sync_sysfs(void)
 {
+	char prev_applied[HIDE_MODULES_MAX][MODULE_NAME_LEN];
+	char wanted[HIDE_MODULES_MAX][MODULE_NAME_LEN];
+	char next_applied[HIDE_MODULES_MAX][MODULE_NAME_LEN];
 	char path[64];
-	int i;
+	unsigned long flags;
+	int n_prev, n_wanted, n_next = 0, i;
+
+	mutex_lock(&hide_sysfs_sync_lock);
+	spin_lock_irqsave(&hide_modules_lock, flags);
+	n_prev = n_hide_modules_applied < HIDE_MODULES_MAX ? n_hide_modules_applied : HIDE_MODULES_MAX;
+	if (n_prev > 0)
+		memcpy(prev_applied, hide_modules_applied, (size_t)n_prev * MODULE_NAME_LEN);
+	n_wanted = n_hide_modules < HIDE_MODULES_MAX ? n_hide_modules : HIDE_MODULES_MAX;
+	if (n_wanted > 0)
+		memcpy(wanted, hide_modules, (size_t)n_wanted * MODULE_NAME_LEN);
+	spin_unlock_irqrestore(&hide_modules_lock, flags);
 
 	/* sus_path_del_path() is a no-op for a name that was never registered. */
-	for (i = 0; i < n_hide_modules_applied; i++) {
-		snprintf(path, sizeof(path), "/sys/module/%s", hide_modules_applied[i]);
+	for (i = 0; i < n_prev; i++) {
+		snprintf(path, sizeof(path), "/sys/module/%s", prev_applied[i]);
 		sus_path_del_path(path);
 	}
-	n_hide_modules_applied = 0;
 
-	for (i = 0; i < n_hide_modules; i++) {
+	for (i = 0; i < n_wanted; i++) {
 		int rc;
 
-		snprintf(path, sizeof(path), "/sys/module/%s", hide_modules[i]);
+		snprintf(path, sizeof(path), "/sys/module/%s", wanted[i]);
 		rc = sus_path_add_self_hidden(path);
 		if (rc) {
 			/* Not fatal: the /proc/modules line is filtered with or without a sysfs directory (-ENOENT: not loaded yet). */
@@ -42,10 +57,16 @@ void hide_modules_sync_sysfs(void)
 				rc == -ENOENT ? " - not loaded, so its sysfs directory does not exist yet" : "");
 			continue;
 		}
-		strscpy(hide_modules_applied[n_hide_modules_applied++],
-			hide_modules[i], MODULE_NAME_LEN);
+		strscpy(next_applied[n_next++], wanted[i], MODULE_NAME_LEN);
 		atomic_inc(&n_sysfs_rules_added);
 	}
+
+	spin_lock_irqsave(&hide_modules_lock, flags);
+	n_hide_modules_applied = n_next;
+	if (n_next > 0)
+		memcpy(hide_modules_applied, next_applied, (size_t)n_next * MODULE_NAME_LEN);
+	spin_unlock_irqrestore(&hide_modules_lock, flags);
+	mutex_unlock(&hide_sysfs_sync_lock);
 }
 
 /* Local mirror of kernel/kallsyms.c struct kallsym_iter; only the name field matters here.

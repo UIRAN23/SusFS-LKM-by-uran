@@ -66,7 +66,7 @@ if [ -d /sys/module/susfs_guard_lkm ]; then
       DESC="✅ loaded | kernel ${REL}"
     fi
   fi
-elif [ -e /proc/susfs_path ]; then
+elif [ -e /proc/susfs_path ] || { [ -x "$MODPATH/bin/susfs_insmod" ] && "$MODPATH/bin/susfs_insmod" -S >/dev/null 2>&1; }; then
   DESC="✅ present (built-in) | kernel ${REL}"
 fi
 if [ -n "$DESC" ] && [ -f "$MODPATH/module.prop" ]; then
