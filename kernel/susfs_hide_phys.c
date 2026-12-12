@@ -22,9 +22,10 @@ static DEFINE_MUTEX(hide_sysfs_sync_lock);
 
 void hide_modules_sync_sysfs(void)
 {
-	char prev_applied[HIDE_MODULES_MAX][MODULE_NAME_LEN];
-	char wanted[HIDE_MODULES_MAX][MODULE_NAME_LEN];
-	char next_applied[HIDE_MODULES_MAX][MODULE_NAME_LEN];
+	/* Guarded by hide_sysfs_sync_lock so the staging tables do not blow the 2 KB kernel stack. */
+	static char prev_applied[HIDE_MODULES_MAX][MODULE_NAME_LEN];
+	static char wanted[HIDE_MODULES_MAX][MODULE_NAME_LEN];
+	static char next_applied[HIDE_MODULES_MAX][MODULE_NAME_LEN];
 	char path[64];
 	unsigned long flags;
 	int n_prev, n_wanted, n_next = 0, i;
