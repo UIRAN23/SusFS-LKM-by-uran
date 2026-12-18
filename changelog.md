@@ -1,5 +1,21 @@
 # Changelog
 
+## v2.4.0-r23
+
+### English
+
+- Fixed BTI faults with RET X17 inline trampolines and PSTATE.BTYPE clear on kprobe skips
+- Added /proc/<pid>/fd hiding (PROC_FD_LINK) and probe cache v2 invalidation
+- Fixed ksu_lsm_layout_verify stack buffer size, hook unregister reset, app_zygote isolated UIDs (90000+), secondary sus_path LSM hooks, OOM supercall safety, and spoof_cmdline rollback
+- Ported ENOTDIR/EISDIR/EROFS error-oracle fixes, safe symbol_hide additions, and android17-6.18-kgN KMI mapping in kmi.sh
+
+### Русский
+
+- Исправлены сбои BTI: переход на RET X17 в inline-трамплинах и сброс PSTATE.BTYPE при пропуске kprobe
+- Добавлено скрытие /proc/<pid>/fd (PROC_FD_LINK) и обновление кеша пробирования до v2
+- Исправлены буфер ksu_lsm_layout_verify, сброс при unregister, изолированные UID app_zygote (90000+), вторичные LSM-хуки sus_path, OOM-ответ supercall и откат spoof_cmdline
+- Портированы фиксы ENOTDIR/EISDIR/EROFS, безопасные символы symbol_hide и поддержка android17-6.18-kgN в kmi.sh
+
 ## v2.4.0-r22
 
 ### English

@@ -1,75 +1,90 @@
 {
-  "tag": "v2.4.0-r22",
-  "versionCode": 20454,
-  "date": "2026-12-12",
-  "zipName": "SusFS-LKM-by-uran-v2.4.0-r22.zip",
-  "zipUrl": "https://github.com/UIRAN23/SusFS-LKM-by-uran/releases/download/v2.4.0-r22/SusFS-LKM-by-uran-v2.4.0-r22.zip",
-  "zipSize": 19716046,
+  "tag": "v2.4.0-r23",
+  "versionCode": 20456,
+  "date": "2026-12-18",
+  "zipName": "SusFS-LKM-by-uran-v2.4.0-r23.zip",
+  "zipUrl": "https://github.com/UIRAN23/SusFS-LKM-by-uran/releases/download/v2.4.0-r23/SusFS-LKM-by-uran-v2.4.0-r23.zip",
+  "zipSize": 19998329,
   "assets": [
     {
       "kmi": "android12-5.10",
-      "name": "SusFS-LKM-by-uran-v2.4.0-r22-android12-5.10.ko",
-      "size": 10494448,
-      "url": "https://github.com/UIRAN23/SusFS-LKM-by-uran/releases/download/v2.4.0-r22/SusFS-LKM-by-uran-v2.4.0-r22-android12-5.10.ko"
+      "name": "SusFS-LKM-by-uran-v2.4.0-r23-android12-5.10.ko",
+      "size": 10747376,
+      "url": "https://github.com/UIRAN23/SusFS-LKM-by-uran/releases/download/v2.4.0-r23/SusFS-LKM-by-uran-v2.4.0-r23-android12-5.10.ko"
     },
     {
       "kmi": "android13-5.10",
-      "name": "SusFS-LKM-by-uran-v2.4.0-r22-android13-5.10.ko",
-      "size": 10430392,
-      "url": "https://github.com/UIRAN23/SusFS-LKM-by-uran/releases/download/v2.4.0-r22/SusFS-LKM-by-uran-v2.4.0-r22-android13-5.10.ko"
+      "name": "SusFS-LKM-by-uran-v2.4.0-r23-android13-5.10.ko",
+      "size": 10645128,
+      "url": "https://github.com/UIRAN23/SusFS-LKM-by-uran/releases/download/v2.4.0-r23/SusFS-LKM-by-uran-v2.4.0-r23-android13-5.10.ko"
     },
     {
       "kmi": "android13-5.15",
-      "name": "SusFS-LKM-by-uran-v2.4.0-r22-android13-5.15.ko",
-      "size": 10595944,
-      "url": "https://github.com/UIRAN23/SusFS-LKM-by-uran/releases/download/v2.4.0-r22/SusFS-LKM-by-uran-v2.4.0-r22-android13-5.15.ko"
+      "name": "SusFS-LKM-by-uran-v2.4.0-r23-android13-5.15.ko",
+      "size": 10812768,
+      "url": "https://github.com/UIRAN23/SusFS-LKM-by-uran/releases/download/v2.4.0-r23/SusFS-LKM-by-uran-v2.4.0-r23-android13-5.15.ko"
     },
     {
       "kmi": "android14-5.15",
-      "name": "SusFS-LKM-by-uran-v2.4.0-r22-android14-5.15.ko",
-      "size": 11645080,
-      "url": "https://github.com/UIRAN23/SusFS-LKM-by-uran/releases/download/v2.4.0-r22/SusFS-LKM-by-uran-v2.4.0-r22-android14-5.15.ko"
+      "name": "SusFS-LKM-by-uran-v2.4.0-r23-android14-5.15.ko",
+      "size": 11858776,
+      "url": "https://github.com/UIRAN23/SusFS-LKM-by-uran/releases/download/v2.4.0-r23/SusFS-LKM-by-uran-v2.4.0-r23-android14-5.15.ko"
     },
     {
       "kmi": "android14-6.1",
-      "name": "SusFS-LKM-by-uran-v2.4.0-r22-android14-6.1.ko",
-      "size": 8642288,
-      "url": "https://github.com/UIRAN23/SusFS-LKM-by-uran/releases/download/v2.4.0-r22/SusFS-LKM-by-uran-v2.4.0-r22-android14-6.1.ko"
+      "name": "SusFS-LKM-by-uran-v2.4.0-r23-android14-6.1.ko",
+      "size": 8767784,
+      "url": "https://github.com/UIRAN23/SusFS-LKM-by-uran/releases/download/v2.4.0-r23/SusFS-LKM-by-uran-v2.4.0-r23-android14-6.1.ko"
     },
     {
       "kmi": "android15-6.6",
-      "name": "SusFS-LKM-by-uran-v2.4.0-r22-android15-6.6.ko",
-      "size": 5029632,
-      "url": "https://github.com/UIRAN23/SusFS-LKM-by-uran/releases/download/v2.4.0-r22/SusFS-LKM-by-uran-v2.4.0-r22-android15-6.6.ko"
+      "name": "SusFS-LKM-by-uran-v2.4.0-r23-android15-6.6.ko",
+      "size": 5099672,
+      "url": "https://github.com/UIRAN23/SusFS-LKM-by-uran/releases/download/v2.4.0-r23/SusFS-LKM-by-uran-v2.4.0-r23-android15-6.6.ko"
     },
     {
       "kmi": "android16-6.12",
-      "name": "SusFS-LKM-by-uran-v2.4.0-r22-android16-6.12.ko",
-      "size": 6062976,
-      "url": "https://github.com/UIRAN23/SusFS-LKM-by-uran/releases/download/v2.4.0-r22/SusFS-LKM-by-uran-v2.4.0-r22-android16-6.12.ko"
+      "name": "SusFS-LKM-by-uran-v2.4.0-r23-android16-6.12.ko",
+      "size": 6130712,
+      "url": "https://github.com/UIRAN23/SusFS-LKM-by-uran/releases/download/v2.4.0-r23/SusFS-LKM-by-uran-v2.4.0-r23-android16-6.12.ko"
     },
     {
       "kmi": "android17-6.18",
-      "name": "SusFS-LKM-by-uran-v2.4.0-r22-android17-6.18.ko",
-      "size": 6352360,
-      "url": "https://github.com/UIRAN23/SusFS-LKM-by-uran/releases/download/v2.4.0-r22/SusFS-LKM-by-uran-v2.4.0-r22-android17-6.18.ko"
+      "name": "SusFS-LKM-by-uran-v2.4.0-r23-android17-6.18.ko",
+      "size": 6426600,
+      "url": "https://github.com/UIRAN23/SusFS-LKM-by-uran/releases/download/v2.4.0-r23/SusFS-LKM-by-uran-v2.4.0-r23-android17-6.18.ko"
     }
   ],
   "notes": {
     "en": [
-      "Fixed 6.12+ mount_ns lock ordering, statx 64-bit timestamps, kstat update kstatfs preservation, hide_modules sysfs locking, and mount_mnt unload drain",
-      "Optimized getdents64 prefilter gating, open_redirect UID scheme bitmask, AT_EMPTY_PATH fast skip, and O(log N) sus_map VMA lookup",
-      "Fixed O_PATH ancestor hiding via sus_path_path_hidden",
-      "Added built-in SUSFS SYS_reboot probe (susfs_insmod -S) and LSM/SELinux domain fallbacks for BakaSU, SukiSU-Nova, FinaSU, classic KernelSU, and APatch"
+      "Fixed BTI faults with RET X17 inline trampolines and PSTATE.BTYPE clear on kprobe skips",
+      "Added /proc/<pid>/fd hiding (PROC_FD_LINK) and probe cache v2 invalidation",
+      "Fixed ksu_lsm_layout_verify stack buffer size, hook unregister reset, app_zygote isolated UIDs (90000+), secondary sus_path LSM hooks, OOM supercall safety, and spoof_cmdline rollback",
+      "Ported ENOTDIR/EISDIR/EROFS error-oracle fixes, safe symbol_hide additions, and android17-6.18-kgN KMI mapping in kmi.sh"
     ],
     "ru": [
-      "Исправлены блокировки mount_ns на 6.12+, 64-битные таймштампы statx, сохранение kstatfs при обновлении kstat, блокировка hide_modules и дренирование mount_mnt",
-      "Ускорены getdents64 (пропуск без правил и для root), open_redirect (фильтр UID-схем до lookup), AT_EMPTY_PATH и O(log N) поиск VMA в sus_map",
-      "Исправлено скрытие дочерних файлов в O_PATH",
-      "Добавлены SYS_reboot-проверка встроенного SUSFS (-S), совместимость inode_setxattr при selinux_hide и фолбэк SELinux-домена для BakaSU, SukiSU-Nova, FinaSU, KernelSU и APatch"
+      "Исправлены сбои BTI: переход на RET X17 в inline-трамплинах и сброс PSTATE.BTYPE при пропуске kprobe",
+      "Добавлено скрытие /proc/<pid>/fd (PROC_FD_LINK) и обновление кеша пробирования до v2",
+      "Исправлены буфер ksu_lsm_layout_verify, сброс при unregister, изолированные UID app_zygote (90000+), вторичные LSM-хуки sus_path, OOM-ответ supercall и откат spoof_cmdline",
+      "Портированы фиксы ENOTDIR/EISDIR/EROFS, безопасные символы symbol_hide и поддержка android17-6.18-kgN в kmi.sh"
     ]
   },
   "history": [
+    {
+      "tag": "v2.4.0-r23",
+      "en": [
+        "Fixed BTI faults with RET X17 inline trampolines and PSTATE.BTYPE clear on kprobe skips",
+        "Added /proc/<pid>/fd hiding (PROC_FD_LINK) and probe cache v2 invalidation",
+        "Fixed ksu_lsm_layout_verify stack buffer size, hook unregister reset, app_zygote isolated UIDs (90000+), secondary sus_path LSM hooks, OOM supercall safety, and spoof_cmdline rollback",
+        "Ported ENOTDIR/EISDIR/EROFS error-oracle fixes, safe symbol_hide additions, and android17-6.18-kgN KMI mapping in kmi.sh"
+      ],
+      "ru": [
+        "Исправлены сбои BTI: переход на RET X17 в inline-трамплинах и сброс PSTATE.BTYPE при пропуске kprobe",
+        "Добавлено скрытие /proc/<pid>/fd (PROC_FD_LINK) и обновление кеша пробирования до v2",
+        "Исправлены буфер ksu_lsm_layout_verify, сброс при unregister, изолированные UID app_zygote (90000+), вторичные LSM-хуки sus_path, OOM-ответ supercall и откат spoof_cmdline",
+        "Портированы фиксы ENOTDIR/EISDIR/EROFS, безопасные символы symbol_hide и поддержка android17-6.18-kgN в kmi.sh"
+      ]
+    },
     {
       "tag": "v2.4.0-r22",
       "en": [
