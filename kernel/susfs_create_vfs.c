@@ -129,16 +129,16 @@ static __nocfi noinline char *create_d_path(const struct path *path, char *buf,
 	return create_d_path_fn(path, buf, buflen);
 }
 
-static void create_parent_permission(struct inode *dir)
+static int create_parent_permission(struct inode *dir)
 {
 	if (!dir)
-		return;
+		return 0;
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 3, 0)
-	(void)inode_permission(&nop_mnt_idmap, dir, MAY_WRITE | MAY_EXEC);
+	return inode_permission(&nop_mnt_idmap, dir, MAY_WRITE | MAY_EXEC);
 #elif LINUX_VERSION_CODE >= KERNEL_VERSION(5, 12, 0)
-	(void)inode_permission(&init_user_ns, dir, MAY_WRITE | MAY_EXEC);
+	return inode_permission(&init_user_ns, dir, MAY_WRITE | MAY_EXEC);
 #else
-	(void)inode_permission(dir, MAY_WRITE | MAY_EXEC);
+	return inode_permission(dir, MAY_WRITE | MAY_EXEC);
 #endif
 }
 
@@ -153,10 +153,119 @@ enum susfs_create_op_state {
 struct susfs_create_op {
 	struct path target;
 	bool target_held;
+	struct path parent;
+	bool parent_held;
+	bool parent_ro;
 	char pending_path[SUSFS_CREATE_PATH_MAX];
 	enum susfs_create_op_state state;
 	int err;
 };
+
+static int create_kern_path_bypass(const char *path, unsigned int flags,
+				   struct path *out)
+{
+	int slot = susfs_lookup_bypass_enter();
+	int rc;
+
+	if (slot < 0)
+		return -EBUSY;
+	rc = kern_path(path, flags, out);
+	susfs_lookup_bypass_exit(slot);
+	return rc;
+}
+
+static bool create_path_is_ro(const struct path *p)
+{
+	struct inode *inode = p->dentry ? d_inode(p->dentry) : NULL;
+
+	return (p->mnt && __mnt_is_readonly(p->mnt)) ||
+	       (inode && sb_rdonly(inode->i_sb));
+}
+
+static int create_eval_parent_from_path(struct susfs_create_op *op,
+					const char *full)
+{
+	char pbuf[SUSFS_CREATE_PATH_MAX];
+	const char *slash, *last;
+	size_t plen;
+	int rc;
+
+	slash = strrchr(full, '/');
+	if (!slash)
+		return -ENOENT;
+	last = slash + 1;
+	if (!last[0] || !strcmp(last, ".") || !strcmp(last, ".."))
+		return -EINVAL;
+	if (slash == full) {
+		strscpy(pbuf, "/", sizeof(pbuf));
+	} else {
+		plen = (size_t)(slash - full);
+		if (plen >= sizeof(pbuf))
+			return -ENAMETOOLONG;
+		memcpy(pbuf, full, plen);
+		pbuf[plen] = '\0';
+		while (plen > 1 && pbuf[plen - 1] == '/')
+			pbuf[--plen] = '\0';
+	}
+	rc = create_kern_path_bypass(pbuf, LOOKUP_FOLLOW, &op->parent);
+	if (rc)
+		return rc;
+	if (!op->parent.mnt || !op->parent.dentry ||
+	    !d_is_positive(op->parent.dentry) || !d_inode(op->parent.dentry)) {
+		path_put(&op->parent);
+		return -ENOENT;
+	}
+	if (!S_ISDIR(d_inode(op->parent.dentry)->i_mode)) {
+		path_put(&op->parent);
+		return -ENOTDIR;
+	}
+	op->parent_held = true;
+	op->parent_ro = create_path_is_ro(&op->parent);
+	return 0;
+}
+
+static int create_eval_exists_parent(struct susfs_create_op *op)
+{
+	if (!op->target_held || !op->target.dentry || !op->target.mnt)
+		return -EINVAL;
+
+	if (op->target.dentry != op->target.mnt->mnt_root) {
+		struct dentry *parent = dget_parent(op->target.dentry);
+		struct inode *p_inode = parent ? d_inode(parent) : NULL;
+
+		op->parent_ro = __mnt_is_readonly(op->target.mnt) ||
+				(p_inode && sb_rdonly(p_inode->i_sb));
+		if (parent)
+			dput(parent);
+		return 0;
+	}
+
+	if (create_d_path_fn) {
+		char tmp[SUSFS_CREATE_PATH_MAX];
+		char *p = create_d_path(&op->target, tmp, sizeof(tmp));
+
+		if (!IS_ERR_OR_NULL(p) && p[0] == '/' && p[1] != '\0') {
+			if (create_eval_parent_from_path(op, p) == 0)
+				return 0;
+		}
+	}
+	op->parent_ro = create_path_is_ro(&op->target);
+	return 0;
+}
+
+static int create_eval_absent_parent(struct susfs_create_op *op)
+{
+	int rc;
+
+	if (!op->pending_path[0])
+		return -ENOENT;
+	rc = create_eval_parent_from_path(op, op->pending_path);
+	if (rc) {
+		op->err = rc;
+		op->state = CREATE_OP_ERROR;
+	}
+	return rc;
+}
 
 struct susfs_create_op *susfs_create_vfs_begin(int dfd, const char __user *path,
 					       int *err)
@@ -175,6 +284,13 @@ struct susfs_create_op *susfs_create_vfs_begin(int dfd, const char __user *path,
 	op->state = CREATE_OP_NEW;
 
 	slot = susfs_lookup_bypass_enter();
+	if (slot < 0) {
+		op->state = CREATE_OP_ERROR;
+		op->err = -EBUSY;
+		if (err)
+			*err = op->err;
+		return op;
+	}
 	rc = create_resolve_user_path(dfd, path, &op->target);
 	susfs_lookup_bypass_exit(slot);
 
@@ -234,6 +350,17 @@ int susfs_create_vfs_lock(struct susfs_create_op *op)
 	return op->err ? op->err : -EINVAL;
 }
 
+int susfs_create_vfs_lookup(struct susfs_create_op *op)
+{
+	if (!op)
+		return -EINVAL;
+	if (op->state == CREATE_OP_EXISTS)
+		return create_eval_exists_parent(op);
+	if (op->state == CREATE_OP_ABSENT)
+		return create_eval_absent_parent(op);
+	return op->err ? op->err : -EINVAL;
+}
+
 int susfs_create_vfs_status(struct susfs_create_op *op,
 			    struct susfs_create_view *view)
 {
@@ -249,6 +376,7 @@ int susfs_create_vfs_status(struct susfs_create_op *op,
 	if (op->state == CREATE_OP_ABSENT) {
 		memset(view, 0, sizeof(*view));
 		view->state = SUSFS_CREATE_ST_ABSENT;
+		view->parent_ro = op->parent_ro;
 		return 0;
 	}
 	if (op->state != CREATE_OP_EXISTS || !op->target_held ||
@@ -256,11 +384,16 @@ int susfs_create_vfs_status(struct susfs_create_op *op,
 		return op->err ? op->err : 0;
 
 	inode = d_inode(op->target.dentry);
-	if (!inode)
+	if (!inode) {
+		memset(view, 0, sizeof(*view));
+		view->state = SUSFS_CREATE_ST_ABSENT;
+		view->parent_ro = op->parent_ro;
 		return 0;
+	}
 
 	memset(view, 0, sizeof(*view));
 	view->state = SUSFS_CREATE_ST_EXISTS;
+	view->parent_ro = op->parent_ro;
 	view->ino = inode->i_ino;
 	view->s_dev = inode->i_sb->s_dev;
 	view->i_uid = inode->i_uid.val;
@@ -269,17 +402,23 @@ int susfs_create_vfs_status(struct susfs_create_op *op,
 	return 1;
 }
 
-void susfs_create_vfs_parent_permission_op(struct susfs_create_op *op)
+int susfs_create_vfs_parent_permission_op(struct susfs_create_op *op)
 {
 	struct dentry *parent;
+	int rc = 0;
 
-	if (!op || !op->target_held || !op->target.dentry)
-		return;
+	if (!op)
+		return 0;
+	if (op->parent_held && op->parent.dentry)
+		return create_parent_permission(d_inode(op->parent.dentry));
+	if (!op->target_held || !op->target.dentry)
+		return 0;
 	parent = dget_parent(op->target.dentry);
 	if (parent) {
-		create_parent_permission(d_inode(parent));
+		rc = create_parent_permission(d_inode(parent));
 		dput(parent);
 	}
+	return rc;
 }
 
 int susfs_create_vfs_path(struct susfs_create_op *op, char *buf, size_t len)
@@ -313,6 +452,8 @@ void susfs_create_vfs_end(struct susfs_create_op *op)
 {
 	if (!op)
 		return;
+	if (op->parent_held && op->parent.mnt && op->parent.dentry)
+		path_put(&op->parent);
 	if (op->target_held && op->target.mnt && op->target.dentry)
 		path_put(&op->target);
 	kfree(op);

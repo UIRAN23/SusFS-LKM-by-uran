@@ -2,7 +2,7 @@
 
 # SusFS LKM by uran
 
-Загружаемый модуль ядра (`susfs_guard_lkm`) с реализацией **SUSFS v2.4.0** для `arm64` Android GKI (`android12-5.10` – `android17-6.18`). Синхронизирован с апстримом [`inforcqb/susfs4ksu-lkm`](https://github.com/inforcqb/susfs4ksu-lkm) (`feat/2.4.0` @ `f9a3f97`, PR `#259`/`#260`/`#261`) и приведён к функциональному паритету с [`simonpunk/susfs4ksu`](https://gitlab.com/simonpunk/susfs4ksu).
+Загружаемый модуль ядра (`susfs_guard_lkm`) с реализацией **SUSFS v2.4.0** для `arm64` Android GKI (`android12-5.10` – `android17-6.18`). Синхронизирован с апстримом [`inforcqb/susfs4ksu-lkm`](https://github.com/inforcqb/susfs4ksu-lkm) (`feat/2.4.0` @ `a1c23f8`, PR `#259`/`#260`/`#261`) и приведён к функциональному паритету с [`simonpunk/susfs4ksu`](https://gitlab.com/simonpunk/susfs4ksu) (включая обновления скрытия символов из `96e50cb`).
 
 - **Только загрузчик (Loader-only):** модуль загружает `.ko`, поднимает стандартные supercall-команды `reboot(2)` (`0x55550`–`0x60030`) и узлы `/proc/susfs_*`, не навязывая своих правил скрытия (правилами управляет ваш root-менеджер / `ksu_susfs`).
 - **Одноэкранный MD3 WebUI:** карточка статуса, телеметрия драйвера/ядра/скрытности, переключатель ранней загрузки, ручной выбор KMI, пересборка карты хуков (`-P`), копирование диагностики и просмотр `load.log` на одном экране; настройки оформления (язык, тема, Material You / свой цвет, очистка старых правил) — по кнопке шестерёнки в правом верхнем углу.
@@ -30,7 +30,7 @@
 | `SUS_PATH` (+ `_LOOP`, `_UID_FILTER`) | `0x55550`, `0x55553`, `0x55554`, `/proc/susfs_path` | Lockless RCU dual-hash (`ptr` + `ino`), префильтр `getdents`, `create_gate`, пост-проверка `O_PATH` |
 | `SUS_MOUNT` | `0x55561`, `/proc/susfs_hide_mounts` | Источник bind-mount + скрытие в `mountinfo`/`mounts`/`mountstats`/`statx`/`fdinfo` и очистка при `generic_shutdown_super` |
 | `SUS_KSTAT` (+ `UPDATE`, `STATICALLY`) | `0x55570`, `0x55571`, `0x55572`, `/proc/susfs_kstat` | `stat`/`fstat`/`statx`/`compat`, `show_map_vma`, `vfs_statfs` (`f_frsize`/`f_flags`), `/proc/<pid>/fdinfo` и `inotify` fdinfo |
-| `SUS_MAP` | `0x60020`, `/proc/susfs_map` | Фильтрация `/proc/*/maps`, `smaps`, `map_files`, page-walk / GUP |
+| `SUS_MAP` | `0x60020`, `/proc/susfs_map` | Фильтрация `/proc/*/maps`, `smaps`, `map_files`, `fd`, page-walk / GUP |
 | `OPEN_REDIRECT` | `0x555c0`, `/proc/susfs_open_redirect` | 5 схем `UID_SCHEME`, подмена в `d_path`, `vfs_statfs`, `maps` и `fdinfo` |
 | `SPOOF_UNAME` | `0x55590` | Синхронизация `init_uts_ns` (`uts_sem`) + хуки `newuname` |
 | `SPOOF_CMDLINE_OR_BOOTCONFIG` | `0x555b0` | Fixmap-запись указателей `/proc/cmdline` и `/proc/bootconfig` |
@@ -52,16 +52,18 @@
 ### 1. ZIP-модуль для KernelSU / APatch (рекомендуется)
 
 1. Скачайте `SusFS-LKM-by-uran-<версия>.zip` из раздела [Releases](https://github.com/UIRAN23/SusFS-LKM-by-uran/releases).
-2. Прошейте архив в менеджере (KernelSU / APatch / BakaSU / SukiSU-Nova) и перезагрузите устройство.
+2. Прошейте архив в **KernelSU / BakaSU / FinaSU (FolkSU) / SukiSU-Nova / APatch** и перезагрузите устройство.
+   - **Горячая установка:** BakaSU, FinaSU и SukiSU-Nova поддерживают нативный `MODULE_HOT_INSTALL_REQUEST` (WebUI обновляется сразу; новый `.ko` загрузится после перезагрузки). В APatch и старых менеджерах `webroot/` синхронизируется напрямую.
+   - **Совместимость менеджеров:** поддерживается управление SUSFS v2.4.0 через `0x55550`–`0x60030` (`expose_proc=1`); BakaSU и SukiSU-Nova также поддерживают `0x55554` (`sus_path_uid_filter`). На ядрах `android17-6.18-kg5`/`-kg6` в FinaSU `kmi.sh` автоматически сопоставляет вывод `ksud` с пакетным `android17-6.18`.
 3. При необходимости настройте загрузчик в WebUI:
    - **Ранняя загрузка** (`early_load`, включена по умолчанию): загрузка `.ko` до старта Zygote через `/data/adb/post-fs-data.d/00-susfs-guard-lkm.sh`. Отключается в WebUI или файлом `/data/adb/modules/susfs_guard_lkm/no_early_load`.
    - **Выбор KMI вручную:** для обычных GKI-ядер оставьте `Авто` (`kmi_override`).
-   - Если в ядре уже есть встроенный SUSFS (`/proc/susfs_path`), LKM автоматически пропускает загрузку без конфликтов.
+   - Если в ядре уже есть встроенный SUSFS (`/proc/susfs_path` или `SYS_reboot`-проверка `susfs_insmod -S`), LKM автоматически пропускает загрузку без конфликтов.
 
-### 2. Внешний менеджер LKM или ручная загрузка
+### 2. Ручная загрузка отдельного `.ko`
 
-- **Менеджер LKM (например, FinaSU):** скачайте `SusFS-LKM-by-uran-<версия>-<kmi>.ko` под свой KMI и загрузите напрямую.
-- **Через консоль:** `ksud insmod <файл>.ko` или `bin/susfs_insmod` из архива. Выгрузка: `rmmod susfs_guard_lkm`.
+- **Отдельный `.ko`:** скачайте `SusFS-LKM-by-uran-<версия>-<kmi>.ko` под свой KMI при использовании собственного загрузчика `.ko` или CLI. (Менеджеры вроде FinaSU лишь настраивают SUSFS через supercall ABI/модуль и не загружают сторонние `.ko`-файлы сами по себе без ZIP-модуля.)
+- **Через консоль:** `ksud insmod <файл>.ko` или `bin/susfs_insmod -p <файл>.ko expose_proc=1` из архива. Выгрузка: `rmmod susfs_guard_lkm`.
 
 ---
 

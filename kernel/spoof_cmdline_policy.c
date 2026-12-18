@@ -14,6 +14,7 @@
 int spoof_cmdline_set(const char *fake)
 {
 	char *dup;
+	int rc;
 
 	if (!fake || !strcmp(fake, "default") || !strcmp(fake, "restore")) {
 		spoof_cmdline_restore();
@@ -22,6 +23,8 @@ int spoof_cmdline_set(const char *fake)
 	dup = kstrdup(fake, GFP_KERNEL);
 	if (!dup)
 		return -ENOMEM;
-	spoof_cmdline_publish(dup);
-	return 0;
+	rc = spoof_cmdline_publish(dup);
+	if (rc)
+		kfree(dup);
+	return rc;
 }

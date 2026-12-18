@@ -79,6 +79,40 @@ susfs_uname_stub:
 	ret
 	.size	susfs_uname_stub, . - susfs_uname_stub
 
+	/* map_files_get_link and proc_fd_link share the ei->op.proc_get_link ABI:
+	 * int fn(struct dentry *dentry, struct path *path [, struct task_struct *task]).
+	 * Both populate *path on return 0, so the return-hook decide inspects
+	 * saved[1] (x1 = path) and saved[20] (w0 = return value). */
+	.globl	susfs_map_files_get_link_stub
+	.type	susfs_map_files_get_link_stub, %function
+susfs_map_files_get_link_stub:
+	SUSFS_SAVE_ARGS
+	ldr	x16, =susfs_map_files_get_link_tramp
+	ldr	x16, [x16]
+	blr	x16
+	str	x0, [sp, #160]
+	mov	x0, sp
+	bl	susfs_map_files_get_link_decide
+	ldr	x30, [sp, #152]
+	add	sp, sp, #176
+	ret
+	.size	susfs_map_files_get_link_stub, . - susfs_map_files_get_link_stub
+
+	.globl	susfs_proc_fd_link_stub
+	.type	susfs_proc_fd_link_stub, %function
+susfs_proc_fd_link_stub:
+	SUSFS_SAVE_ARGS
+	ldr	x16, =susfs_proc_fd_link_tramp
+	ldr	x16, [x16]
+	blr	x16
+	str	x0, [sp, #160]
+	mov	x0, sp
+	bl	susfs_proc_fd_link_decide
+	ldr	x30, [sp, #152]
+	add	sp, sp, #176
+	ret
+	.size	susfs_proc_fd_link_stub, . - susfs_proc_fd_link_stub
+
 	.bss
 	.align	3
 	.globl	susfs_path_lookupat_tramp
@@ -92,4 +126,10 @@ susfs_path_openat_tramp:
 	.quad	0
 	.globl	susfs_uname_tramp
 susfs_uname_tramp:
+	.quad	0
+	.globl	susfs_map_files_get_link_tramp
+susfs_map_files_get_link_tramp:
+	.quad	0
+	.globl	susfs_proc_fd_link_tramp
+susfs_proc_fd_link_tramp:
 	.quad	0

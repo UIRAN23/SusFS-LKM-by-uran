@@ -165,6 +165,7 @@
 static atomic_t n_keep_rescans = ATOMIC_INIT(0);
 #include "sus_mount_ns_iter.h"
 #include "ksu_allow_gate.h"	/* the control-node gate is su's own */
+#include "ksu_umount_gate.h"
 #include "susfs_kprobe.h"
 #include "susfs_hooks.h"
 
@@ -469,11 +470,12 @@ static __nocfi bool sus_mount_uid_app(uid_t uid)
      * KernelSU predicate alone would flag uid 0 (not in the allowlist). */
     if (appid < 10000)
         return false;
-    /* Isolated processes (99000..99999) have no per-app KernelSU profile, so
-     * ksu_uid_should_umount() falls back to default_non_root_profile.umount_modules.
-     * KernelSU's kernel_umount.c (`|| is_isolated_process`) and ksu_umount_gate.h
-     * always treat isolated UIDs as umounted so main vs isolated views stay aligned. */
-    if (appid >= 99000 && appid <= 99999)
+    /* Isolated processes (90000..99999, app_zygote + standard isolated) have no
+     * per-app KernelSU profile, so ksu_uid_should_umount() falls back to
+     * default_non_root_profile.umount_modules. KernelSU's kernel_umount.c
+     * (`|| is_isolated_process`) and ksu_umount_gate.h always treat isolated
+     * UIDs as umounted so main vs isolated views stay aligned. */
+    if (susfs_uid_is_isolated(uid))
         return true;
     if (pfn_ksu_uid_should_umount)
         return pfn_ksu_uid_should_umount(uid);
@@ -1273,12 +1275,11 @@ static int sus_mount_show_pre(struct kprobe *kp, struct pt_regs *regs)
         return 0;
     sus_mount_note_id(r);
     atomic_inc(&n_ident_hits);
-    regs->pc = regs->regs[30];   /* skip this mount line */
     /* These show_* callbacks return int and x0 still holds seq_file*.
      * seq_read() treats a negative return as a hard error, so a stray high
      * bit here would break the whole read; upstream's equivalent site
      * explicitly returns 0. */
-    regs->regs[0] = 0;
+    susfs_kprobe_skip(regs, 0);  /* skip this mount line */
     return 1;
 }
 

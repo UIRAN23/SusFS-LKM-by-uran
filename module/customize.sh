@@ -108,7 +108,7 @@ fi
 rm -f "$INSTALLED/apply-config.sh" "$INSTALLED/service.sh" "$INSTALLED/bin/susfs_ctl" 2>/dev/null || true
 
 # Hot-apply WebUI & metadata without reboot (never touch/unload the live .ko;
-# SukiSU-Nova/FinaSU use native MODULE_HOT_INSTALL_REQUEST, BakaSU/APatch sync webroot).
+# SukiSU-Nova/FinaSU/BakaSU use native MODULE_HOT_INSTALL_REQUEST; older managers/APatch sync webroot).
 if [ "$KSU_HAS_HOT_INSTALL" = "true" ]; then
   MODULE_HOT_INSTALL_REQUEST=true
   ui_print "- hot install requested (WebUI active immediately; reboot to load updated .ko)"

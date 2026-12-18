@@ -39,6 +39,11 @@
 #include <linux/spinlock.h>
 #include <linux/namei.h>
 #include <linux/fs.h>
+#include <linux/mount.h>
+#include <linux/file.h>
+#include <linux/fcntl.h>
+#include <linux/preempt.h>
+#include <linux/hardirq.h>
 #include <linux/err.h>
 #include <linux/errno.h>
 #include <linux/compat.h>
@@ -51,6 +56,11 @@
 #include <linux/proc_fs.h>	/* proc_create() for /proc/susfs_path */
 #include <linux/seq_file.h>	/* single_open()/seq_write() for the same node */
 #include <linux/version.h>	/* LINUX_VERSION_CODE: the setxattr hook's first argument */
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 3, 0)
+#include <linux/mnt_idmapping.h>
+#elif LINUX_VERSION_CODE >= KERNEL_VERSION(5, 12, 0)
+#include <linux/user_namespace.h>
+#endif
 #include "susfs_abi.h"
 #include "susfs_log.h"
 #include "sus_path_match.h"
@@ -1839,6 +1849,334 @@ bool sus_path_path_hidden(const struct path *path)
     return false;
 }
 
+/* ---- -ENOTDIR and open()-error translation for hidden paths ----
+ *
+ * When a caller probes a hidden regular file with a trailing slash ("<file>/"),
+ * traverses through it ("<file>/child"), or passes LOOKUP_DIRECTORY / O_DIRECTORY
+ * (chdir/opendir), link_path_walk() returns -ENOTDIR before any positive dentry
+ * reaches the lookup return hook, distinguishing a hidden file from an absent
+ * path (-ENOENT).
+ *
+ * On that error path only, re-resolve the stripped path under PB's sleep-safe
+ * per-task lookup bypass so our internal kern_path() neither recurses nor triggers
+ * lookup hiding, then evaluate sus_path_path_hidden() outside the bypass window. */
+#define ENOTDIR_TRIM_MAX 8
+
+static struct file *(*sp_fget_raw_fn)(unsigned int fd);
+static char *(*sp_d_path_fn)(const struct path *path, char *buf, int buflen);
+
+static __nocfi noinline struct file *sp_fget_raw(unsigned int fd)
+{
+    return sp_fget_raw_fn ? sp_fget_raw_fn(fd) : NULL;
+}
+
+static __nocfi noinline char *sp_d_path(const struct path *path, char *buf,
+                                        int buflen)
+{
+    return sp_d_path_fn ? sp_d_path_fn(path, buf, buflen) : ERR_PTR(-EOPNOTSUPP);
+}
+
+static bool enotdir_caller_eligible(void)
+{
+    if (!sus_path_rules_present())
+        return false;
+    if (in_interrupt() || in_atomic())
+        return false;
+    if (sus_path_hide_from_apps() && susfs_control_visible() &&
+        !susfs_is_current_proc_umounted_app())
+        return false;
+    return !sus_path_is_resolver() && !susfs_lookup_is_bypassed();
+}
+
+static bool enotdir_prepend_dfd(int dfd, char *probe, size_t probe_sz)
+{
+    struct file *f;
+    char *dirbuf, *dp;
+    size_t dlen, plen;
+    bool need_slash;
+
+    if (dfd < 0 || !sp_fget_raw_fn || !sp_d_path_fn)
+        return false;
+    f = sp_fget_raw((unsigned int)dfd);
+    if (!f)
+        return false;
+    dirbuf = kmalloc(PATH_MAX, GFP_KERNEL);
+    if (!dirbuf) {
+        fput(f);
+        return false;
+    }
+    dp = sp_d_path(&f->f_path, dirbuf, PATH_MAX);
+    fput(f);
+    if (IS_ERR_OR_NULL(dp)) {
+        kfree(dirbuf);
+        return false;
+    }
+    dlen = strlen(dp);
+    plen = strlen(probe);
+    need_slash = (dlen > 0 && dp[dlen - 1] != '/');
+    if (dlen + (need_slash ? 1 : 0) + plen + 1 > probe_sz) {
+        kfree(dirbuf);
+        return false;
+    }
+    memmove(probe + dlen + (need_slash ? 1 : 0), probe, plen + 1);
+    memcpy(probe, dp, dlen);
+    if (need_slash)
+        probe[dlen] = '/';
+    kfree(dirbuf);
+    return true;
+}
+
+static int enotdir_kern_path(const char *path, unsigned int flags,
+                             struct path *out)
+{
+    int slot = susfs_lookup_bypass_enter();
+    int rc;
+
+    if (slot < 0)
+        return -EBUSY;
+    rc = kern_path(path, flags, out);
+    susfs_lookup_bypass_exit(slot);
+    return rc;
+}
+
+static char *enotdir_prepare_probe(int dfd, const char *name, size_t *len_out)
+{
+    char *probe;
+    ssize_t slen;
+    size_t len;
+
+    probe = kmalloc(PATH_MAX, GFP_KERNEL);
+    if (!probe)
+        return NULL;
+
+    slen = strscpy(probe, name, PATH_MAX);
+    if (slen <= 0) {
+        kfree(probe);
+        return NULL;
+    }
+    len = (size_t)slen;
+
+    if (probe[0] != '/' && dfd != AT_FDCWD) {
+        if (!enotdir_prepend_dfd(dfd, probe, PATH_MAX)) {
+            kfree(probe);
+            return NULL;
+        }
+        len = strlen(probe);
+    }
+    *len_out = len;
+    return probe;
+}
+
+static char *enotdir_copy_user_path(const char __user *uname)
+{
+    char *kbuf;
+    long n;
+
+    kbuf = kmalloc(PATH_MAX, GFP_KERNEL);
+    if (!kbuf)
+        return NULL;
+
+    n = strncpy_from_user(kbuf, uname, PATH_MAX);
+    if (n <= 0 || n >= PATH_MAX) {
+        kfree(kbuf);
+        return NULL;
+    }
+    kbuf[n] = '\0';
+    return kbuf;
+}
+
+bool sus_path_enotdir_hidden(int dfd, const char *name)
+{
+    char *probe;
+    size_t len;
+    int depth;
+    bool hidden = false;
+
+    if (!name || !name[0] || !enotdir_caller_eligible())
+        return false;
+
+    probe = enotdir_prepare_probe(dfd, name, &len);
+    if (!probe)
+        return false;
+
+    while (len > 1 && probe[len - 1] == '/')
+        probe[--len] = '\0';
+
+    for (depth = 0; depth < ENOTDIR_TRIM_MAX && len > 0; depth++) {
+        struct path tmp;
+        int rc = enotdir_kern_path(probe, 0, &tmp);
+
+        if (rc == 0) {
+            hidden = sus_path_path_hidden(&tmp);
+            if (!hidden && d_is_symlink(tmp.dentry)) {
+                struct path target;
+
+                if (enotdir_kern_path(probe, LOOKUP_FOLLOW, &target) == 0) {
+                    hidden = sus_path_path_hidden(&target);
+                    path_put(&target);
+                }
+            }
+            path_put(&tmp);
+            break;
+        }
+        if (rc != -ENOTDIR)
+            break;
+
+        {
+            char *slash = strrchr(probe, '/');
+
+            if (!slash || slash == probe)
+                break;
+            *slash = '\0';
+            len = (size_t)(slash - probe);
+            while (len > 1 && probe[len - 1] == '/')
+                probe[--len] = '\0';
+        }
+    }
+
+    kfree(probe);
+    return hidden;
+}
+
+bool sus_path_enotdir_hidden_user(int dfd, const char __user *uname)
+{
+    char *kbuf;
+    bool hidden;
+
+    if (!uname || !enotdir_caller_eligible())
+        return false;
+
+    kbuf = enotdir_copy_user_path(uname);
+    if (!kbuf)
+        return false;
+    hidden = sus_path_enotdir_hidden(dfd, kbuf);
+    kfree(kbuf);
+    return hidden;
+}
+
+static int sus_path_parent_write_perm(struct inode *dir)
+{
+    if (!dir)
+        return -EACCES;
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 3, 0)
+    return inode_permission(&nop_mnt_idmap, dir, MAY_WRITE | MAY_EXEC);
+#elif LINUX_VERSION_CODE >= KERNEL_VERSION(5, 12, 0)
+    return inode_permission(&init_user_ns, dir, MAY_WRITE | MAY_EXEC);
+#else
+    return inode_permission(dir, MAY_WRITE | MAY_EXEC);
+#endif
+}
+
+long sus_path_open_err(int dfd, const char *name, bool has_creat, long orig_err)
+{
+    char *probe;
+    const char *parent_str, *last;
+    struct path tmp, parent;
+    size_t len;
+    int rc, prc;
+    long res = 0;
+    bool trailing_slash;
+
+    if (!name || !name[0] || !enotdir_caller_eligible())
+        return 0;
+
+    if (orig_err == -ENOTDIR)
+        return sus_path_enotdir_hidden(dfd, name) ? -ENOENT : 0;
+
+    probe = enotdir_prepare_probe(dfd, name, &len);
+    if (!probe)
+        return 0;
+
+    trailing_slash = (len > 1 && probe[len - 1] == '/');
+    if (trailing_slash) {
+        if (orig_err != -EISDIR || has_creat)
+            goto out_free;
+        while (len > 1 && probe[len - 1] == '/')
+            probe[--len] = '\0';
+    }
+
+    last = strrchr(probe, '/');
+    last = last ? (last + 1) : probe;
+    if (!last[0] || !strcmp(last, ".") || !strcmp(last, ".."))
+        goto out_free;
+
+    rc = enotdir_kern_path(probe, 0, &tmp);
+    if (rc != 0)
+        goto out_free;
+
+    if (!sus_path_path_hidden(&tmp)) {
+        path_put(&tmp);
+        goto out_free;
+    }
+
+    if (!has_creat) {
+        path_put(&tmp);
+        res = -ENOENT;
+        goto out_free;
+    }
+
+    {
+        char *slash = strrchr(probe, '/');
+
+        if (!slash) {
+            parent_str = ".";
+        } else if (slash == probe) {
+            parent_str = "/";
+        } else {
+            *slash = '\0';
+            len = (size_t)(slash - probe);
+            while (len > 1 && probe[len - 1] == '/')
+                probe[--len] = '\0';
+            parent_str = probe;
+        }
+    }
+
+    prc = enotdir_kern_path(parent_str, LOOKUP_FOLLOW, &parent);
+    path_put(&tmp);
+
+    if (prc != 0) {
+        res = -ENOENT;
+        goto out_free;
+    }
+
+    if (sus_path_path_hidden(&parent)) {
+        res = -ENOENT;
+    } else {
+        struct inode *parent_inode = d_inode(parent.dentry);
+
+        if (__mnt_is_readonly(parent.mnt) ||
+            (parent_inode && sb_rdonly(parent_inode->i_sb))) {
+            res = -EROFS;
+        } else {
+            int perm = sus_path_parent_write_perm(parent_inode);
+
+            res = perm ? perm : -EACCES;
+        }
+    }
+    path_put(&parent);
+
+out_free:
+    kfree(probe);
+    return res;
+}
+
+long sus_path_open_err_user(int dfd, const char __user *uname, bool has_creat,
+                            long orig_err)
+{
+    char *kbuf;
+    long res;
+
+    if (!uname || !enotdir_caller_eligible())
+        return 0;
+
+    kbuf = enotdir_copy_user_path(uname);
+    if (!kbuf)
+        return 0;
+    res = sus_path_open_err(dfd, kbuf, has_creat, orig_err);
+    kfree(kbuf);
+    return res;
+}
+
 /* Answer readlinkat here, before vfs_readlink() and SELinux's EACCES. */
 static atomic_t n_enoent_readlink_lsm = ATOMIC_INIT(0);
 static int sus_path_lsm_readlink(struct dentry *dentry)
@@ -3395,6 +3733,8 @@ int sus_path_init(void)
 
     WRITE_ONCE(sus_path_stopping, false);
     WRITE_ONCE(sus_path_lifetime_watch, false);
+    sp_fget_raw_fn = (void *)find_kernel_symbol_exact("fget_raw");
+    sp_d_path_fn = (void *)find_kernel_symbol_exact("d_path");
     rc = susfs_sb_watch_init(sus_path_sb_release);
     if (rc == -EOPNOTSUPP || rc == -ENOSYS) {
         pr_warn("sus_path: fsnotify lifetime cleanup unavailable (%d); using legacy inode holds\n",
@@ -3494,44 +3834,48 @@ int sus_path_init(void)
         }
         SUSFS_LOGI("sus_path: perm hook inserted ahead of the chain (node %px)\n",
                 (void *)sus_path_perm_hook.entry);
-
-        /* Name-based and metadata operations: without these an app that can write the parent directory
-         * can delete or rename a hidden file, and a hidden file can still be probed or modified through
-         * statfs/xattr/inotify - or answered with EPERM/EACCES, which says it exists. */
-        {
-            struct susfs_hook *extra[] = {
-                &sus_path_reg_unlink_hook, &sus_path_reg_rmdir_hook,
-                &sus_path_reg_rename_hook, &sus_path_reg_link_hook,
-                &sus_path_reg_statfs_hook, &sus_path_reg_setattr_hook,
-                &sus_path_reg_getxattr_hook, &sus_path_reg_listxattr_hook,
-                &sus_path_reg_setxattr_hook, &sus_path_reg_removexattr_hook,
-                &sus_path_reg_notify_hook,
-                &sus_path_reg_readlink_hook,
-            };
-            int i;
-
-            for (i = 0; i < (int)ARRAY_SIZE(extra); i++) {
-                rc = susfs_hook_register(extra[i]);
-                if (rc < 0) {
-                    /* Not fatal - the core two hooks are up, so a hidden path is still hidden -
-                     * but one class of operation is NOT covered, so it is counted and named in
-                     * hide_list rather than only logged. */
-                    if (!n_lsm_ext_fail)
-                        first_lsm_ext_fail = extra[i]->name;
-                    n_lsm_ext_fail++;
-                    pr_warn("sus_path: %s hook failed %d - that operation will not be covered\n",
-                            extra[i]->name, rc);
-                } else {
-                    SUSFS_LOGI("sus_path: %s hook inserted ahead of the chain (node %px)\n",
-                            extra[i]->name, (void *)extra[i]->lsm->entry);
-                }
-            }
-            if (n_lsm_ext_fail)
-                pr_warn("sus_path: %d/%d secondary hooks failed (first: %s)\n",
-                        n_lsm_ext_fail, (int)ARRAY_SIZE(extra), first_lsm_ext_fail);
-        }
     } else {
-        SUSFS_LOGI("sus_path: hidden at an inline face; the LSM hooks are not installed\n");
+        SUSFS_LOGI("sus_path: lookup/open answered at inline faces; core LSM getattr/perm hooks stay off\n");
+    }
+
+    /* Name-based and metadata operations are NOT covered by the lookup/open faces:
+     * filename_lookup/path_lookupat only answer the full-name lookups they are
+     * called for, while unlink/rename/rmdir/link and statfs/xattr/inotify go
+     * through other LSM hooks (and path_openat only covers open).  These extra
+     * LSM hooks therefore have to be installed even when the inline lookup/open
+     * faces are active; leaving them out made hidden unlink/rename succeed on
+     * 6.18 (measured: 387-test fulltest, app unlink/rename of a hidden rule). */
+    {
+        struct susfs_hook *extra[] = {
+            &sus_path_reg_unlink_hook, &sus_path_reg_rmdir_hook,
+            &sus_path_reg_rename_hook, &sus_path_reg_link_hook,
+            &sus_path_reg_statfs_hook, &sus_path_reg_setattr_hook,
+            &sus_path_reg_getxattr_hook, &sus_path_reg_listxattr_hook,
+            &sus_path_reg_setxattr_hook, &sus_path_reg_removexattr_hook,
+            &sus_path_reg_notify_hook,
+            &sus_path_reg_readlink_hook,
+        };
+        int i;
+
+        for (i = 0; i < (int)ARRAY_SIZE(extra); i++) {
+            rc = susfs_hook_register(extra[i]);
+            if (rc < 0) {
+                /* Not fatal - the core two hooks are up, so a hidden path is still hidden -
+                 * but one class of operation is NOT covered, so it is counted and named in
+                 * hide_list rather than only logged. */
+                if (!n_lsm_ext_fail)
+                    first_lsm_ext_fail = extra[i]->name;
+                n_lsm_ext_fail++;
+                pr_warn("sus_path: %s hook failed %d - that operation will not be covered\n",
+                        extra[i]->name, rc);
+            } else {
+                SUSFS_LOGI("sus_path: %s hook inserted ahead of the chain (node %px)\n",
+                        extra[i]->name, (void *)extra[i]->lsm->entry);
+            }
+        }
+        if (n_lsm_ext_fail)
+            pr_warn("sus_path: %d/%d secondary hooks failed (first: %s)\n",
+                    n_lsm_ext_fail, (int)ARRAY_SIZE(extra), first_lsm_ext_fail);
     }
 
     /* The DAC probes, the syscall-entry kprobes and the path-string probes are DELETED, not

@@ -56,37 +56,60 @@ static void spoof_retire(char *s)
 	list_add_tail(&r->list, &spoof_cmdline_retired);
 }
 
-/* The two pointers advertise the fake string, and both live in read-only memory
- * (__ro_after_init): a plain store is a permission fault, measured on a 5.15 kernel as
- * "Unable to handle kernel write to read-only memory" inside spoof_cmdline_publish.  The
- * same fixmap write the text patch path uses works for them, and it does not need the page
- * to become writable. */
-static bool spoof_publish_ptr(char **slot, char *value)
+/* 6.18 puts saved_command_line in .data..ro_after_init.  A plain store there is
+ * a permission fault that panics the kernel (measured on
+ * 6.18.21-android17-5); the same physical page has to be reached through the
+ * fixmap helper the text patcher uses.  saved_boot_config is writable today
+ * (or ro_after_init on earlier kernels), so the pair is patched through the
+ * same path so neither symbol triggers a fault. */
+static int spoof_write_pointer(char **slot, char *value)
 {
-	if (!ksu_patch_text(slot, &value, sizeof(value), 0))
-		return true;
-	pr_warn("spoof_cmdline: %px is not writable - that file keeps the real string\n", slot);
-	return false;
+	return ksu_patch_text((void *)slot, &value, sizeof(value),
+			      KSU_PATCH_TEXT_FLUSH_DCACHE);
 }
 
-void spoof_cmdline_publish(char *dup)
+int spoof_cmdline_publish(char *dup)
 {
+	char *restore0 = NULL, *restore1 = NULL;
+	int rc;
+
 	mutex_lock(&spoof_cmdline_lock);
 	if (!spoof_cmdline_active) {
 		spoof_cmdline_orig = saved_boot_config;
 		spoof_cmdline_cmdline_orig = saved_command_line;
+		restore0 = spoof_cmdline_orig;
+		restore1 = spoof_cmdline_cmdline_orig;
 	} else {
-		spoof_retire(spoof_cmdline_live);
+		restore0 = spoof_cmdline_live;
+		restore1 = spoof_cmdline_live;
 	}
 
+	rc = spoof_write_pointer(&saved_boot_config, dup);
+	if (!rc)
+		rc = spoof_write_pointer(&saved_command_line, dup);
+	if (rc) {
+		/* Roll back whichever half did land.  A partially rewritten
+		 * command line is worse than no change, and the caller must
+		 * not report success. */
+		(void)spoof_write_pointer(&saved_boot_config, restore0);
+		(void)spoof_write_pointer(&saved_command_line, restore1);
+		if (!spoof_cmdline_active) {
+			spoof_cmdline_orig = NULL;
+			spoof_cmdline_cmdline_orig = NULL;
+		}
+		mutex_unlock(&spoof_cmdline_lock);
+		return rc;
+	}
+
+	if (spoof_cmdline_active)
+		spoof_retire(spoof_cmdline_live);
 	spoof_cmdline_live = dup;
-	spoof_publish_ptr(&saved_boot_config, dup);
-	spoof_publish_ptr(&saved_command_line, dup);
 	spoof_cmdline_active = true;
 	mutex_unlock(&spoof_cmdline_lock);
 
 	/* Outside the lock: the wait is unbounded and only the list needs serialising. */
 	spoof_drain_retired();
+	return 0;
 }
 
 void spoof_cmdline_restore(void)
@@ -95,14 +118,27 @@ void spoof_cmdline_restore(void)
 
 	mutex_lock(&spoof_cmdline_lock);
 	if (spoof_cmdline_active) {
-		spoof_publish_ptr(&saved_boot_config, spoof_cmdline_orig);
-		spoof_publish_ptr(&saved_command_line, spoof_cmdline_cmdline_orig);
+		int rc;
+
+		rc = spoof_write_pointer(&saved_boot_config,
+					 spoof_cmdline_orig);
+		if (!rc)
+			rc = spoof_write_pointer(&saved_command_line,
+						 spoof_cmdline_cmdline_orig);
+		if (rc) {
+			/* Do not drop the last reference to the published
+			 * buffer while a global may still point at it. */
+			pr_err("spoof_cmdline: restore write failed %d, keeping the live buffer\n",
+			       rc);
+			mutex_unlock(&spoof_cmdline_lock);
+			return;
+		}
 		spoof_cmdline_active = false;
 		spoof_cmdline_orig = NULL;
 		spoof_cmdline_cmdline_orig = NULL;
 		live = spoof_cmdline_live;
+		spoof_cmdline_live = NULL;
 	}
-	spoof_cmdline_live = NULL;
 	if (live)
 		spoof_retire(live);
 	mutex_unlock(&spoof_cmdline_lock);

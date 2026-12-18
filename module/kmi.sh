@@ -73,6 +73,17 @@ select_kmi_from_ksud() {
   kmi=$(printf '%s\n' "$out" | tr -d '\r' | sed -n '1p')
   [ -n "$kmi" ] || return 1
   case "$kmi" in android[0-9]*-[0-9]*) ;; *) return 1 ;; esac
+  if ! grep -Fqx -- "$kmi" "$dir/kmis" >/dev/null 2>&1; then
+    case "$kmi" in
+      *-kg[0-9]*)
+        suffix="${kmi##*-kg}"
+        case "$suffix" in
+          ''|*[!0-9]*) return 1 ;;
+        esac
+        kmi="${kmi%-kg*}"
+        ;;
+    esac
+  fi
   grep -Fqx -- "$kmi" "$dir/kmis" >/dev/null 2>&1 || return 1
   [ -s "$dir/lib/susfs_guard_lkm-$kmi.ko" ] || return 1
   printf '%s\n' "$kmi"

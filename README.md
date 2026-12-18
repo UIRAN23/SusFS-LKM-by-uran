@@ -2,7 +2,7 @@
 
 # SusFS LKM by uran
 
-Loadable kernel module (`susfs_guard_lkm`) implementing **SUSFS v2.4.0** for `arm64` Android GKI kernels (`android12-5.10` – `android17-6.18`), synced with [`inforcqb/susfs4ksu-lkm`](https://github.com/inforcqb/susfs4ksu-lkm) (`feat/2.4.0` @ `f9a3f97`, PRs `#259`/`#260`/`#261`) and feature-aligned with upstream [`simonpunk/susfs4ksu`](https://gitlab.com/simonpunk/susfs4ksu).
+Loadable kernel module (`susfs_guard_lkm`) implementing **SUSFS v2.4.0** for `arm64` Android GKI kernels (`android12-5.10` – `android17-6.18`), synced with [`inforcqb/susfs4ksu-lkm`](https://github.com/inforcqb/susfs4ksu-lkm) (`feat/2.4.0` @ `a1c23f8`, PRs `#259`/`#260`/`#261`) and feature-aligned with upstream [`simonpunk/susfs4ksu`](https://gitlab.com/simonpunk/susfs4ksu) (including `96e50cb` symbol hiding updates).
 
 - **Loader-only module architecture:** loads the `.ko` early, exposes standard SUSFS `reboot(2)` supercall ABIs (`0x55550`–`0x60030`) and `/proc/susfs_*` nodes, and leaves rule configuration to your root manager / `ksu_susfs`.
 - **Single-screen MD3 WebUI:** status hero card, driver/kernel/stealth telemetry, Early Load switch, KMI Override, `susfs_insmod -P`, diagnostics export, `load.log` viewer, and Settings dialog via top-right gear button (Language, Theme, Material You / Custom Color, legacy rule cleanup).
@@ -30,7 +30,7 @@ Loadable kernel module (`susfs_guard_lkm`) implementing **SUSFS v2.4.0** for `ar
 | `SUS_PATH` (+ `_LOOP`, `_UID_FILTER`) | `0x55550`, `0x55553`, `0x55554`, `/proc/susfs_path` | Lockless RCU dual-hash (`ptr` + `ino`), dirent prefilter, `create_gate`, `O_PATH` post-check |
 | `SUS_MOUNT` | `0x55561`, `/proc/susfs_hide_mounts` | Bind-mount source + `mountinfo`/`mounts`/`mountstats`/`statx`/`fdinfo` hiding & `generic_shutdown_super` cleanup |
 | `SUS_KSTAT` (+ `UPDATE`, `STATICALLY`) | `0x55570`, `0x55571`, `0x55572`, `/proc/susfs_kstat` | `stat`/`fstat`/`statx`/`compat`, `show_map_vma`, `vfs_statfs` (`f_frsize`/`f_flags`), `/proc/<pid>/fdinfo` & `inotify` fdinfo |
-| `SUS_MAP` | `0x60020`, `/proc/susfs_map` | `/proc/*/maps`, `smaps`, `map_files`, page-walk / GUP filtering |
+| `SUS_MAP` | `0x60020`, `/proc/susfs_map` | `/proc/*/maps`, `smaps`, `map_files`, `fd`, page-walk / GUP filtering |
 | `OPEN_REDIRECT` | `0x555c0`, `/proc/susfs_open_redirect` | 5 `UID_SCHEME`s, `d_path`, `vfs_statfs`, `maps`, `fdinfo` disguise |
 | `SPOOF_UNAME` | `0x55590` | `init_uts_ns` (`uts_sem`) + `newuname` syscall hooks |
 | `SPOOF_CMDLINE_OR_BOOTCONFIG` | `0x555b0` | RO pointer fixmap publishing for `/proc/cmdline` and `/proc/bootconfig` |
@@ -52,16 +52,18 @@ Loadable kernel module (`susfs_guard_lkm`) implementing **SUSFS v2.4.0** for `ar
 ### 1. KernelSU / APatch ZIP (Recommended)
 
 1. Download `SusFS-LKM-by-uran-<version>.zip` from [Releases](https://github.com/UIRAN23/SusFS-LKM-by-uran/releases).
-2. Flash in KernelSU / APatch / BakaSU / SukiSU-Nova and reboot.
+2. Flash in **KernelSU / BakaSU / FinaSU (FolkSU) / SukiSU-Nova / APatch** and reboot.
+   - **Hot install:** BakaSU, FinaSU, and SukiSU-Nova support native `MODULE_HOT_INSTALL_REQUEST` (WebUI updates immediately; reboot still loads the updated `.ko`). APatch / older managers sync `webroot/` directly.
+   - **Manager compatibility:** all listed managers drive SUSFS v2.4.0 via `0x55550`–`0x60030` (`expose_proc=1`); BakaSU and SukiSU-Nova also support `0x55554` (`sus_path_uid_filter`). On FinaSU `android17-6.18-kg5`/`-kg6` kernels, `kmi.sh` maps `ksud` output to packaged `android17-6.18`.
 3. Manage loader options in WebUI:
    - **Early Load** (`early_load`, enabled by default): loads before Zygote via `/data/adb/post-fs-data.d/00-susfs-guard-lkm.sh`. Disable via WebUI or by creating `/data/adb/modules/susfs_guard_lkm/no_early_load`.
    - **KMI Override:** keep `Auto` unless a custom kernel requires an explicit KMI (`kmi_override`).
-   - Built-in SUSFS kernels (`/proc/susfs_path` present) are automatically skipped without stacking.
+   - Built-in SUSFS kernels (`/proc/susfs_path` or `susfs_insmod -S` `SYS_reboot` probe) are automatically skipped without stacking.
 
-### 2. Managed LKM / Manual Load
+### 2. Manual / Standalone `.ko` Load
 
-- **LKM Manager (e.g., FinaSU):** download `SusFS-LKM-by-uran-<version>-<kmi>.ko` matching your kernel and load it directly.
-- **CLI:** load via `ksud insmod <file>.ko` or `bin/susfs_insmod` from the ZIP; unload via `rmmod susfs_guard_lkm`.
+- **Standalone `.ko`:** download `SusFS-LKM-by-uran-<version>-<kmi>.ko` matching your kernel for custom `.ko` loaders or CLI loading. (Note: managers such as FinaSU configure SUSFS over the supercall ABI/module system and do not auto-load third-party SUSFS `.ko` files without flashing the ZIP module.)
+- **CLI:** load via `ksud insmod <file>.ko` or `bin/susfs_insmod -p <file>.ko expose_proc=1` from the ZIP; unload via `rmmod susfs_guard_lkm`.
 
 ---
 
