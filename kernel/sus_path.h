@@ -42,6 +42,10 @@ bool sus_path_dirent_caller_active(void);
  * they resolve a path, so an empty table costs one load and nothing else. */
 bool sus_path_rules_present(void);
 
+/* Whether the no_extra switch suppressed proc node creation; a reader in
+ * another translation unit asks through this accessor. */
+bool sus_path_no_extra(void);
+
 /* Whether any ordinary (operator-supplied) sus_path rule is live.  Self-protect entries for the
  * module's own /proc nodes are deliberately excluded: the create family must stay a fast pass
  * when only those exist. */

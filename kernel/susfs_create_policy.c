@@ -53,6 +53,14 @@ static int create_view_decide(struct susfs_create_view *v,
 	v->self_protect = m.self_protect;
 	v->pending = m.pending;
 	*d = susfs_create_decide_core(v);
+	/* Keep the create view interface unchanged; a rule marked procfs at
+	 * write/resolve time maps a hidden create to ENOENT at this layer. */
+	if (m.procfs &&
+	    (d->action == SUSFS_CREATE_HIDE ||
+	     d->action == SUSFS_CREATE_HIDE_NEW)) {
+		d->err = -ENOENT;
+		d->need_parent_permission = false;
+	}
 	return 0;
 }
 
@@ -101,7 +109,16 @@ int susfs_create_name_hidden(int dfd, const char __user *path,
 	int err = 0;
 	int rc;
 
-	if (!sus_path_user_rules_present())
+	/* The create gate exists for the app-visible answer on a hidden name.
+	 * Init/zygote/system_server (and every caller below the app uid range)
+	 * create during boot: a permanently registered self-protect rule must not
+	 * turn each of their mkdirat/mknodat/symlinkat/linkat into a path lookup. */
+	if (current_uid().val < 10000)
+		return 0;
+
+	/* Self-protect rules (the module's own proc nodes) also need the create
+	 * family to answer ENOENT instead of filename_create()'s EEXIST. */
+	if (!sus_path_rules_present())
 		return 0;
 
 	if (susfs_control_visible() && sus_path_hide_from_apps() &&
