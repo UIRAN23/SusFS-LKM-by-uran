@@ -1,75 +1,90 @@
 {
-  "tag": "v2.4.0-r23",
-  "versionCode": 20456,
-  "date": "2026-12-18",
-  "zipName": "SusFS-LKM-by-uran-v2.4.0-r23.zip",
-  "zipUrl": "https://github.com/UIRAN23/SusFS-LKM-by-uran/releases/download/v2.4.0-r23/SusFS-LKM-by-uran-v2.4.0-r23.zip",
-  "zipSize": 19998329,
+  "tag": "v2.4.0-r24",
+  "versionCode": 20458,
+  "date": "2026-12-25",
+  "zipName": "SusFS-LKM-by-uran-v2.4.0-r24.zip",
+  "zipUrl": "https://github.com/UIRAN23/SusFS-LKM-by-uran/releases/download/v2.4.0-r24/SusFS-LKM-by-uran-v2.4.0-r24.zip",
+  "zipSize": 20067540,
   "assets": [
     {
       "kmi": "android12-5.10",
-      "name": "SusFS-LKM-by-uran-v2.4.0-r23-android12-5.10.ko",
-      "size": 10747376,
-      "url": "https://github.com/UIRAN23/SusFS-LKM-by-uran/releases/download/v2.4.0-r23/SusFS-LKM-by-uran-v2.4.0-r23-android12-5.10.ko"
+      "name": "SusFS-LKM-by-uran-v2.4.0-r24-android12-5.10.ko",
+      "size": 10795912,
+      "url": "https://github.com/UIRAN23/SusFS-LKM-by-uran/releases/download/v2.4.0-r24/SusFS-LKM-by-uran-v2.4.0-r24-android12-5.10.ko"
     },
     {
       "kmi": "android13-5.10",
-      "name": "SusFS-LKM-by-uran-v2.4.0-r23-android13-5.10.ko",
-      "size": 10645128,
-      "url": "https://github.com/UIRAN23/SusFS-LKM-by-uran/releases/download/v2.4.0-r23/SusFS-LKM-by-uran-v2.4.0-r23-android13-5.10.ko"
+      "name": "SusFS-LKM-by-uran-v2.4.0-r24-android13-5.10.ko",
+      "size": 10682504,
+      "url": "https://github.com/UIRAN23/SusFS-LKM-by-uran/releases/download/v2.4.0-r24/SusFS-LKM-by-uran-v2.4.0-r24-android13-5.10.ko"
     },
     {
       "kmi": "android13-5.15",
-      "name": "SusFS-LKM-by-uran-v2.4.0-r23-android13-5.15.ko",
-      "size": 10812768,
-      "url": "https://github.com/UIRAN23/SusFS-LKM-by-uran/releases/download/v2.4.0-r23/SusFS-LKM-by-uran-v2.4.0-r23-android13-5.15.ko"
+      "name": "SusFS-LKM-by-uran-v2.4.0-r24-android13-5.15.ko",
+      "size": 10849536,
+      "url": "https://github.com/UIRAN23/SusFS-LKM-by-uran/releases/download/v2.4.0-r24/SusFS-LKM-by-uran-v2.4.0-r24-android13-5.15.ko"
     },
     {
       "kmi": "android14-5.15",
-      "name": "SusFS-LKM-by-uran-v2.4.0-r23-android14-5.15.ko",
-      "size": 11858776,
-      "url": "https://github.com/UIRAN23/SusFS-LKM-by-uran/releases/download/v2.4.0-r23/SusFS-LKM-by-uran-v2.4.0-r23-android14-5.15.ko"
+      "name": "SusFS-LKM-by-uran-v2.4.0-r24-android14-5.15.ko",
+      "size": 11901056,
+      "url": "https://github.com/UIRAN23/SusFS-LKM-by-uran/releases/download/v2.4.0-r24/SusFS-LKM-by-uran-v2.4.0-r24-android14-5.15.ko"
     },
     {
       "kmi": "android14-6.1",
-      "name": "SusFS-LKM-by-uran-v2.4.0-r23-android14-6.1.ko",
-      "size": 8767784,
-      "url": "https://github.com/UIRAN23/SusFS-LKM-by-uran/releases/download/v2.4.0-r23/SusFS-LKM-by-uran-v2.4.0-r23-android14-6.1.ko"
+      "name": "SusFS-LKM-by-uran-v2.4.0-r24-android14-6.1.ko",
+      "size": 8796304,
+      "url": "https://github.com/UIRAN23/SusFS-LKM-by-uran/releases/download/v2.4.0-r24/SusFS-LKM-by-uran-v2.4.0-r24-android14-6.1.ko"
     },
     {
       "kmi": "android15-6.6",
-      "name": "SusFS-LKM-by-uran-v2.4.0-r23-android15-6.6.ko",
-      "size": 5099672,
-      "url": "https://github.com/UIRAN23/SusFS-LKM-by-uran/releases/download/v2.4.0-r23/SusFS-LKM-by-uran-v2.4.0-r23-android15-6.6.ko"
+      "name": "SusFS-LKM-by-uran-v2.4.0-r24-android15-6.6.ko",
+      "size": 5118848,
+      "url": "https://github.com/UIRAN23/SusFS-LKM-by-uran/releases/download/v2.4.0-r24/SusFS-LKM-by-uran-v2.4.0-r24-android15-6.6.ko"
     },
     {
       "kmi": "android16-6.12",
-      "name": "SusFS-LKM-by-uran-v2.4.0-r23-android16-6.12.ko",
-      "size": 6130712,
-      "url": "https://github.com/UIRAN23/SusFS-LKM-by-uran/releases/download/v2.4.0-r23/SusFS-LKM-by-uran-v2.4.0-r23-android16-6.12.ko"
+      "name": "SusFS-LKM-by-uran-v2.4.0-r24-android16-6.12.ko",
+      "size": 6148792,
+      "url": "https://github.com/UIRAN23/SusFS-LKM-by-uran/releases/download/v2.4.0-r24/SusFS-LKM-by-uran-v2.4.0-r24-android16-6.12.ko"
     },
     {
       "kmi": "android17-6.18",
-      "name": "SusFS-LKM-by-uran-v2.4.0-r23-android17-6.18.ko",
-      "size": 6426600,
-      "url": "https://github.com/UIRAN23/SusFS-LKM-by-uran/releases/download/v2.4.0-r23/SusFS-LKM-by-uran-v2.4.0-r23-android17-6.18.ko"
+      "name": "SusFS-LKM-by-uran-v2.4.0-r24-android17-6.18.ko",
+      "size": 6445056,
+      "url": "https://github.com/UIRAN23/SusFS-LKM-by-uran/releases/download/v2.4.0-r24/SusFS-LKM-by-uran-v2.4.0-r24-android17-6.18.ko"
     }
   ],
   "notes": {
     "en": [
-      "Fixed BTI faults with RET X17 inline trampolines and PSTATE.BTYPE clear on kprobe skips",
-      "Added /proc/<pid>/fd hiding (PROC_FD_LINK) and probe cache v2 invalidation",
-      "Fixed ksu_lsm_layout_verify stack buffer size, hook unregister reset, app_zygote isolated UIDs (90000+), secondary sus_path LSM hooks, OOM supercall safety, and spoof_cmdline rollback",
-      "Ported ENOTDIR/EISDIR/EROFS error-oracle fixes, safe symbol_hide additions, and android17-6.18-kgN KMI mapping in kmi.sh"
+      "Resolved saved_boot_config at runtime via boot_config_proc_show code scan and mnt_id_xa via kallsyms to fix 6.18.65 load failures",
+      "Answered hidden procfs create probes with ENOENT and skipped create_gate path lookups for system UIDs (<10000) during boot",
+      "Made no_extra a bool parameter suppressing all /proc control nodes while keeping LSM/dirent hiding active",
+      "Hardened hook teardown and failed-init rollback across HooKern, kprobe, syscall table (FP), and LSM hooks, and added FinaSU/FolkSU v2.2.0 symbol_hide entries"
     ],
     "ru": [
-      "Исправлены сбои BTI: переход на RET X17 в inline-трамплинах и сброс PSTATE.BTYPE при пропуске kprobe",
-      "Добавлено скрытие /proc/<pid>/fd (PROC_FD_LINK) и обновление кеша пробирования до v2",
-      "Исправлены буфер ksu_lsm_layout_verify, сброс при unregister, изолированные UID app_zygote (90000+), вторичные LSM-хуки sus_path, OOM-ответ supercall и откат spoof_cmdline",
-      "Портированы фиксы ENOTDIR/EISDIR/EROFS, безопасные символы symbol_hide и поддержка android17-6.18-kgN в kmi.sh"
+      "Динамический поиск saved_boot_config по коду boot_config_proc_show и mnt_id_xa через kallsyms (исправляет ошибку загрузки на 6.18.65)",
+      "Ответ ENOENT при попытке создания скрытых узлов procfs и быстрый пропуск системных UID (<10000) в create_gate при загрузке",
+      "Параметр no_extra переведён в bool и отключает создание всех /proc-узлов модуля с сохранением LSM/dirent скрытия",
+      "Усилена безопасность снятия хуков и отката при ошибках инициализации и выгрузки (HooKern, kprobe, FP, LSM), добавлены символы FinaSU/FolkSU v2.2.0 в symbol_hide"
     ]
   },
   "history": [
+    {
+      "tag": "v2.4.0-r24",
+      "en": [
+        "Resolved saved_boot_config at runtime via boot_config_proc_show code scan and mnt_id_xa via kallsyms to fix 6.18.65 load failures",
+        "Answered hidden procfs create probes with ENOENT and skipped create_gate path lookups for system UIDs (<10000) during boot",
+        "Made no_extra a bool parameter suppressing all /proc control nodes while keeping LSM/dirent hiding active",
+        "Hardened hook teardown and failed-init rollback across HooKern, kprobe, syscall table (FP), and LSM hooks, and added FinaSU/FolkSU v2.2.0 symbol_hide entries"
+      ],
+      "ru": [
+        "Динамический поиск saved_boot_config по коду boot_config_proc_show и mnt_id_xa через kallsyms (исправляет ошибку загрузки на 6.18.65)",
+        "Ответ ENOENT при попытке создания скрытых узлов procfs и быстрый пропуск системных UID (<10000) в create_gate при загрузке",
+        "Параметр no_extra переведён в bool и отключает создание всех /proc-узлов модуля с сохранением LSM/dirent скрытия",
+        "Усилена безопасность снятия хуков и отката при ошибках инициализации и выгрузки (HooKern, kprobe, FP, LSM), добавлены символы FinaSU/FolkSU v2.2.0 в symbol_hide"
+      ]
+    },
     {
       "tag": "v2.4.0-r23",
       "en": [

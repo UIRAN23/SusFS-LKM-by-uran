@@ -1,5 +1,21 @@
 # Changelog
 
+## v2.4.0-r24
+
+### English
+
+- Resolved saved_boot_config at runtime via boot_config_proc_show code scan and mnt_id_xa via kallsyms to fix 6.18.65 load failures
+- Answered hidden procfs create probes with ENOENT and skipped create_gate path lookups for system UIDs (<10000) during boot
+- Made no_extra a bool parameter suppressing all /proc control nodes while keeping LSM/dirent hiding active
+- Hardened hook teardown and failed-init rollback across HooKern, kprobe, syscall table (FP), and LSM hooks, and added FinaSU/FolkSU v2.2.0 symbol_hide entries
+
+### Русский
+
+- Динамический поиск saved_boot_config по коду boot_config_proc_show и mnt_id_xa через kallsyms (исправляет ошибку загрузки на 6.18.65)
+- Ответ ENOENT при попытке создания скрытых узлов procfs и быстрый пропуск системных UID (<10000) в create_gate при загрузке
+- Параметр no_extra переведён в bool и отключает создание всех /proc-узлов модуля с сохранением LSM/dirent скрытия
+- Усилена безопасность снятия хуков и отката при ошибках инициализации и выгрузки (HooKern, kprobe, FP, LSM), добавлены символы FinaSU/FolkSU v2.2.0 в symbol_hide
+
 ## v2.4.0-r23
 
 ### English
