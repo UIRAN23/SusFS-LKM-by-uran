@@ -39,6 +39,7 @@
 #include <linux/spinlock.h>
 #include <linux/namei.h>
 #include <linux/fs.h>
+#include <linux/sched.h>
 #include <linux/magic.h>
 #include <linux/mount.h>
 #include <linux/file.h>
@@ -1878,6 +1879,10 @@ bool sus_path_path_hidden(const struct path *path)
 
 static struct file *(*sp_fget_raw_fn)(unsigned int fd);
 static char *(*sp_d_path_fn)(const struct path *path, char *buf, int buflen);
+static atomic_t sp_absent_seq = ATOMIC_INIT(0);
+static struct dentry *(*sp_lookup_one_len_unlocked_fn)(const char *name,
+                                                       struct dentry *base,
+                                                       int len);
 
 static __nocfi noinline struct file *sp_fget_raw(unsigned int fd)
 {
@@ -1888,6 +1893,13 @@ static __nocfi noinline char *sp_d_path(const struct path *path, char *buf,
                                         int buflen)
 {
     return sp_d_path_fn ? sp_d_path_fn(path, buf, buflen) : ERR_PTR(-EOPNOTSUPP);
+}
+
+static __nocfi noinline struct dentry *
+sp_lookup_one_len_unlocked(const char *name, struct dentry *base, int len)
+{
+    return sp_lookup_one_len_unlocked_fn ?
+           sp_lookup_one_len_unlocked_fn(name, base, len) : ERR_PTR(-EOPNOTSUPP);
 }
 
 static bool enotdir_caller_eligible(void)
@@ -2157,15 +2169,47 @@ long sus_path_open_err(int dfd, const char *name, bool has_creat, long orig_err)
         res = -ENOENT;
     } else {
         struct inode *parent_inode = d_inode(parent.dentry);
+        bool parent_ro = __mnt_is_readonly(parent.mnt) ||
+                         (parent_inode && sb_rdonly(parent_inode->i_sb));
+        bool fs_lookup_err = false;
+        int lookup_err = 0;
+        int perm = 0;
 
-        if (__mnt_is_readonly(parent.mnt) ||
-            (parent_inode && sb_rdonly(parent_inode->i_sb))) {
-            res = -EROFS;
-        } else {
-            int perm = sus_path_parent_write_perm(parent_inode);
+        if (!parent_ro)
+            perm = sus_path_parent_write_perm(parent_inode);
 
-            res = perm ? perm : -EACCES;
+        /* A missing sibling's open(O_CREAT) returns the filesystem lookup
+         * error before any create permission is considered (procfs,
+         * securityfs and selinuxfs answer ENOENT for a missing name even
+         * when the parent cannot be written).  Ask the parent's own lookup
+         * with an absent name only on the two paths where that choice is
+         * observable; a writable+creatable parent keeps the hidden answer. */
+        if ((parent_ro || perm) && parent_inode && parent_inode->i_op &&
+            parent_inode->i_op->lookup && sp_lookup_one_len_unlocked_fn) {
+            char absent_name[48];
+            int nlen = scnprintf(absent_name, sizeof(absent_name),
+                                 ".susfs_absent_%d_%d", current->pid,
+                                 atomic_inc_return(&sp_absent_seq));
+            struct dentry *absent;
+
+            if (nlen > 0 && nlen < (int)sizeof(absent_name)) {
+                absent = sp_lookup_one_len_unlocked(absent_name, parent.dentry,
+                                                    nlen);
+                if (IS_ERR(absent)) {
+                    fs_lookup_err = true;
+                    lookup_err = PTR_ERR(absent);
+                } else {
+                    dput(absent);
+                }
+            }
         }
+        if (!fs_lookup_err && parent_inode &&
+            parent_inode->i_sb->s_magic == PROC_SUPER_MAGIC) {
+            fs_lookup_err = true;
+            lookup_err = -ENOENT;
+        }
+        res = sus_path_open_creat_errno(fs_lookup_err, lookup_err, parent_ro,
+                                        perm);
     }
     path_put(&parent);
 
@@ -3750,6 +3794,8 @@ int sus_path_init(void)
     WRITE_ONCE(sus_path_lifetime_watch, false);
     sp_fget_raw_fn = (void *)find_kernel_symbol_exact("fget_raw");
     sp_d_path_fn = (void *)find_kernel_symbol_exact("d_path");
+    sp_lookup_one_len_unlocked_fn =
+        (void *)find_kernel_symbol_exact("lookup_one_len_unlocked");
     rc = susfs_sb_watch_init(sus_path_sb_release);
     if (rc == -EOPNOTSUPP || rc == -ENOSYS) {
         pr_warn("sus_path: fsnotify lifetime cleanup unavailable (%d); using legacy inode holds\n",

@@ -461,7 +461,7 @@ static int sus_mount_shown_id(struct mount *mnt)
 /* Defined with the scan helpers further down; the identity test needs it here. */
 static bool sus_mount_path_is_ours(const char *s);
 
-static __nocfi bool sus_mount_uid_app(uid_t uid)
+static __nocfi noinline bool sus_mount_uid_app(uid_t uid)
 {
     uid_t appid = uid % 100000;
 
@@ -2359,6 +2359,15 @@ static void sus_mount_unregister(void)
 bool sus_mount_hide_active(void)
 {
     return mount_registered;
+}
+
+/* Cheap pre-resolution gate for the syscall-entry path face: nothing can be
+ * hidden unless SUS_MOUNT is armed and the caller is an app, so skip the
+ * pathname copy and lookup entirely otherwise. */
+bool sus_mount_path_check_needed(void)
+{
+    return READ_ONCE(mount_registered) &&
+           sus_mount_uid_app(__kuid_val(current_uid()));
 }
 
 /* Path layer (sus_path lookup consumer): is this inode's mount one of ours,
