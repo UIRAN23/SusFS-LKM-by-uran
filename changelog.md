@@ -1,5 +1,21 @@
 # Changelog
 
+## v2.4.0-r25
+
+### English
+
+- Fixed KallRecon 2MB-aligned _end symbol truncation (#294)
+- Skipped pre-syscall create_gate lookups when only self-protect /proc nodes exist and fixed linkat cross-FS error translation
+- Matched hidden-path O_CREAT and lookup-family -ENOTDIR errors to -ENOENT across 13 syscalls (with 6.12+ PACIASP landing pads)
+- Validated mount_mnt syscall arguments before pathname reads, improved root-allowed app fallback gating, and updated KernelSU selinux_hide symbol list
+
+### Русский
+
+- Исправлено обрезание 2MB-выровненного символа _end в KallRecon (#294)
+- Ускорен create_gate (пропуск предварительного резолва путей при отсутствии пользовательских правил) и исправлен код возврата linkat
+- Приведены к -ENOENT ошибки O_CREAT и -ENOTDIR для скрытых путей в 13 системных вызовах (с сохранением PACIASP на 6.12+)
+- Добавлена проверка аргументов mount_mnt до чтения путей, улучшен фолбэк видимости для root-приложений и обновлён список symbol_hide
+
 ## v2.4.0-r24
 
 ### English
